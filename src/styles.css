@@ -394,5 +394,6 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
 
 .tunnel-head .tw { display: inline-block; will-change: transform, opacity; backface-visibility: hidden; }
-.stay-card-meta h3 .ch-s { display: inline-block; will-change: transform, opacity; }
+.stay-card-meta h3 .tm { display: inline-flex; overflow: hidden; padding: 0 0.06em 4px; margin: 0 -0.06em -4px; vertical-align: bottom; }
+.stay-card-meta h3 .tmw { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
 .box-top svg { overflow: visible; }

@@ -123,14 +123,15 @@ function sharedEffects() {
   // card fade 0.6 -> 1
   $$('.stay-card').forEach((card) => {
     gsap.fromTo(card, { opacity: 0.6 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true } });
-    // title spreads open with the scroll: letters start packed tight and expand to their place
+    // title: exactly Casa's tile reveal. Each word sits in its own mask, starts 50px low and
+    // tilted 8deg from its bottom centre, and springs upright once the tile comes into view.
     const h = card.querySelector('.stay-card-meta h3');
     if (h) {
-      h.innerHTML = [...h.textContent].map((c) => `<span class="ch-s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
-      const chs = $$('.ch-s', h), mid = (chs.length - 1) / 2;
-      gsap.fromTo(chs, { x: (i) => (mid - i) * 0.55 + 'em', opacity: 0, scaleX: 0.6 },
-        { x: 0, opacity: 1, scaleX: 1, ease: 'none', stagger: { each: 0.012, from: 'center' },
-          scrollTrigger: { trigger: h, start: 'top bottom', end: 'top 62%', scrub: 1.2 } });
+      h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="tm"><span class="tmw">${w}</span></span>`).join(' ');
+      const ws = $$('.tmw', h);
+      gsap.set(ws, { y: 50, rotate: 8 });
+      ScrollTrigger.create({ trigger: h, start: 'top 92%', once: true,
+        onEnter: () => gsap.to(ws, { y: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06 }) });
     }
   });
   // statement: scroll-scrubbed word reveal
