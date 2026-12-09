@@ -37,7 +37,7 @@ const APPEAR = bezier(0.12, 0.23, 0.5, 1);
 /* ---------- smooth scroll ---------- */
 let lenis = null;
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, respectReducedMotion: false, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
