@@ -1,3 +1,4 @@
+const VER = Date.now().toString(36);
 import { site, stays, landmarks, apartmentTypes, reviews as reviewData } from '../src/data.js';
 import { readFileSync, existsSync } from 'node:fs';
 const WM = JSON.parse(readFileSync(new URL('../src/wordmark.json', import.meta.url)));
@@ -21,7 +22,7 @@ const head = (title, desc, root) => `<!DOCTYPE html>
 <meta property="og:image" content="${root}images/hero.webp">
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${root}assets/app.css">
+<link rel="stylesheet" href="${root}assets/app.css?v=${VER}">
 </head>`;
 
 const chrome = (root, { hideLogo = false, intro = false } = {}) => `
@@ -70,7 +71,7 @@ const footer = (root) => `
 
 const tail = (root, page) => `
 <script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};</script>
-<script src="${root}assets/app.js" defer></script>
+<script src="${root}assets/app.js?v=${VER}" defer></script>
 </body></html>`;
 
 const card = (s, root) => `
