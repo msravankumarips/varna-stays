@@ -600,12 +600,9 @@ const stable = () => new Promise((res) => {
   requestAnimationFrame(tick);
 });
 const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true })));
-// the Loading... screen fades away once the page is ready
+// the soft biscuit 'sound wave' glow at the bottom of the screen fades away once the page is ready
 const finishLoader = () => {
   const pl = document.querySelector('.preloader');
-  if (!pl) return Promise.resolve();
-  return (window.__plFinish ? window.__plFinish() : Promise.resolve()).then(() => {
-    pl.classList.add('is-done'); setTimeout(() => pl.remove(), 700);
-  });
+  if (pl) { pl.classList.add('is-done'); setTimeout(() => pl.remove(), 1000); }
 };
 Promise.all([document.fonts?.ready || Promise.resolve(), loaded]).then(stable).then(finishLoader).then(boot);
