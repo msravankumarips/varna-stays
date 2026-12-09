@@ -1,0 +1,408 @@
+import { site, stays, landmarks, apartmentTypes, reviews as reviewData } from '../src/data.js';
+import { readFileSync, existsSync } from 'node:fs';
+const WM = JSON.parse(readFileSync(new URL('../src/wordmark.json', import.meta.url)));
+const mark = (n, cls = '') => `<svg class="wm wm-${n} ${cls}" viewBox="0 0 ${WM[n].w} ${WM[n].h}" aria-hidden="true" focusable="false" overflow="visible">${WM[n].letters.map((d) => `<path class="ch" fill="currentColor" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
+const logo = () => `${mark('varna')}${mark('stays')}`;
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const arrow = '↗';
+const icoArea = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>';
+const icoGuest = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>';
+
+const head = (title, desc, root) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${root}images/hero.webp">
+<meta name="theme-color" content="#0e1201">
+<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${root}assets/app.css">
+</head>`;
+
+const chrome = (root, { hideLogo = false, intro = false } = {}) => `
+<div class="bg-layer" aria-hidden="true"></div>
+<div class="curtain is-cover" aria-hidden="true"></div>
+<div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ${arrow}</div></div>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="nav${hideLogo ? ' hide-logo' : ''}">
+  <a class="nav-logo" href="${root}index.html" aria-label="Varna Stays home">${logo()}</a>
+  <div class="nav-right${intro ? ' nav-intro' : ''}">
+    <nav class="nav-links" aria-label="Main">
+      <a data-roll href="${root}stays.html">Stays</a>
+      <a data-roll href="${root}about.html">About</a>
+      <a data-roll href="${root}contact.html">Contact</a>
+    </nav>
+    <a class="btn" data-roll href="${root}book.html">Book Now ${arrow}</a>
+    <button class="btn nav-menu-btn" data-menu-open aria-expanded="false">Menu</button>
+  </div>
+</header>
+<div class="menu" aria-hidden="true">
+  <button class="btn btn-cream menu-close" data-menu-close>Close</button>
+  <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
+    <a href="${root}stays.html">Stays</a><a href="${root}about.html">About</a><a href="${root}contact.html">Contact</a><a href="${root}book.html">Book Now ${arrow}</a></div>
+  <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
+    <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
+  <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
+    <a href="mailto:${site.email}" style="font-size:22px">${site.email}</a><a href="tel:${site.phone.replace(/\s/g, '')}" style="font-size:22px">${site.phone}</a></div>
+</div>`;
+
+const footer = (root) => `
+<footer class="footer" data-bg="terracotta">
+  <div class="footer-cols">
+    <div><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
+      <ul><li><a data-roll href="${root}stays.html">Stays</a></li><li><a data-roll href="${root}about.html">About</a></li><li><a data-roll href="${root}contact.html">Contact</a></li></ul></div>
+    <div><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
+      <ul><li><a data-roll href="${site.instagram}">Instagram</a></li><li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
+    <div class="right"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
+      <ul><li><a data-roll href="mailto:${site.email}">${site.email}</a></li><li><a data-roll href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a></li></ul></div>
+  </div>
+  <div class="footer-mark" aria-hidden="true"><div class="fm-track">${Array.from({ length: 4 }, () => `<div class="fm-item">${logo()}</div>`).join('')}</div></div>
+  <div class="footer-bottom">
+    <span>©2026 Varna Stays · ${site.city}</span>
+    <nav aria-label="Legal"><a data-roll href="${root}imprint.html">Imprint</a><a data-roll href="${root}terms.html">Terms</a><a data-roll href="${root}privacy.html">Privacy</a></nav>
+  </div>
+</footer>`;
+
+const tail = (root, page) => `
+<script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};</script>
+<script src="${root}assets/app.js" defer></script>
+</body></html>`;
+
+const card = (s, root) => `
+<a class="stay-card" href="${root}stays/${s.slug}.html" data-cursor="Stay Details" data-type="${s.type}">
+  <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy"></div>
+  <div class="stay-card-meta"><h3>${esc(s.name)}</h3>
+    <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
+</a>`;
+
+const statement = (lines, bg) => `
+<section class="statement" data-bg="${bg}">
+  <p class="statement-text" data-words>${lines.map(([indent, t]) => `<span class="ln">${t}</span>`).join('')}</p>
+</section>`;
+
+const pimg = (src, alt, n, label, bg) => `
+<section class="pimg" data-bg="${bg}" data-pimg>
+  <div class="pimg-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>
+  <div class="pimg-info chips"><span class="chip chip-n chip-solid">${esc(n)}</span><span class="chip">${esc(label)}</span></div>
+</section>`;
+
+const philosophy = () => `
+<section class="philo" data-bg="cream">
+  <div class="sec-head"><h2 class="sec-title fade-in">Our Philosophy</h2></div>
+  <div class="philo-grid">
+    <article class="box box-1 fade-in"><div class="box-top"><svg viewBox="0 0 80 80"><circle cx="34" cy="46" r="26"/><circle cx="34" cy="46" r="17"/><circle cx="46" cy="34" r="26"/><path d="M8 72h64"/></svg><span class="chip chip-n">1</span></div>
+      <div><h3>Design</h3><p>Lived-in, not styled for a photo. Old Hyderabad craft, honest materials and a few good pieces, so every room feels calm the moment you walk in.</p></div></article>
+    <article class="box box-2 fade-in"><div class="box-top"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="12"/>${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return `<path d="M${(40 + Math.cos(a) * 18).toFixed(1)} ${(40 + Math.sin(a) * 18).toFixed(1)}L${(40 + Math.cos(a) * 34).toFixed(1)} ${(40 + Math.sin(a) * 34).toFixed(1)}"/>`; }).join('')}</svg><span class="chip chip-n">2</span></div>
+      <div><h3>Warmth</h3><p>Lamps instead of ceiling lights, cotton that softens with every wash, chai things in the kitchen. Each stay is set up to feel like someone’s home, because it is.</p></div></article>
+    <article class="box box-3 fade-in"><div class="box-top"><svg viewBox="0 0 80 80"><path d="M14 76V34a26 26 0 0 1 52 0v42z"/><path d="M24 76V36a16 16 0 0 1 32 0v40"/><path d="M40 20v56M24 46h32M24 60h32"/><circle cx="32" cy="38" r="3"/><circle cx="48" cy="38" r="3"/><circle cx="32" cy="53" r="3"/><circle cx="48" cy="53" r="3"/></svg><span class="chip chip-n">3</span></div>
+      <div><h3>Heritage</h3><p>Jaali screens, terracotta, block prints and brass. Small nods to the city outside, mixed with modern comfort so you sleep well and wake up curious.</p></div></article>
+  </div>
+</section>`;
+
+/* ---------------- HOME ---------------- */
+export function home() {
+  const root = '';
+  const objects = ['lamp', 'cushion', 'plant', 'teacup', 'chair', 'lantern', 'vase', 'stool'];
+  const reviews = reviewData.map((r) => `
+    <article class="rev-card"><div class="rev-stars"><span class="stars">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span><span>${r.rating}.0/5</span></div>
+      <blockquote>“${esc(r.text)}”</blockquote>
+      <div class="rev-who"><span>${esc(r.name[0])}</span><span>${esc(r.name)}</span><span class="rev-stay">${esc(r.stay)}</span>${r.sample ? '<span class="rev-sample">Sample</span>' : r.source ? `<span class="rev-src">${esc(r.source)}</span>` : ''}</div></article>`).join('');
+  return `${head('Varna Stays • Boutique Apartment Stays in Hyderabad', 'Warm, design-led apartment stays in Hyderabad: Courtyard Studio, The Palm Suite and Terrace Residence.', root)}
+<body data-theme="olive">
+${chrome(root, { hideLogo: true, intro: true })}
+<main id="main">
+  <section class="hero" data-bg="olive" data-hero>
+    <div class="hero-media"><div class="hero-slides">
+      <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high">
+      <img class="hs" src="images/bedroom-door.webp" alt="" loading="lazy">
+      <img class="hs" src="images/stays/terrace-residence-2.webp" alt="" loading="lazy">
+      <img class="hs" src="images/parallax-2.webp" alt="" loading="lazy">
+      <img class="hs" src="images/stays/courtyard-studio-1.webp" alt="" loading="lazy">
+      <img class="hs" src="images/parallax-1.webp" alt="" loading="lazy">
+    </div></div>
+    <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>
+    <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
+    <div class="hero-word w2" aria-hidden="true">${mark('stays')}</div>
+    <div class="hero-tag fade-up"><p>Boutique apartment stays in the heart of Hyderabad</p><a class="btn btn-cream" data-roll href="book.html">Book Your Stay ${arrow}</a></div>
+  </section>
+
+  ${statement([[0, 'Between'], [0, 'heritage charm and warm'], [0, 'comfort, a home appears'], [0, 'where you can unwind,'], [0, 'slow down and stay.']], 'olive')}
+
+  ${pimg('images/parallax-1.webp', 'Teak writing desk with a cane chair and brass lamp in afternoon light', 'Palm N°2', 'Reading Corner', 'olive')}
+
+  <section class="stays" id="stays" data-bg="olive">
+    <div class="sec-head"><div class="chips fade-in"><span class="chip chip-n">${stays.length}</span><span class="chip">Stays</span></div><h2 class="sec-title fade-in">Stays</h2></div>
+    <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
+    <div class="stays-more fade-in"><a class="btn btn-lg" data-roll href="stays.html">View All Stays ${arrow}</a></div>
+  </section>
+
+  <section class="hood" data-bg="olive">
+    <div class="hood-text fade-in">
+      <div class="chips"><span class="chip chip-n">HYD</span><span class="chip">Neighbourhood</span></div>
+      <h2 class="sec-title">Close to everything, far from the noise</h2>
+      <p>Our apartments sit on leafy residential streets, a short ride from the lakes, cafés and old-city lanes. Step out for biryani and Irani chai, come back to a quiet room with good light.</p>
+      <a class="btn" data-roll href="about.html">About Varna ${arrow}</a>
+    </div>
+    <div class="hood-img" data-par><img src="images/dusk-2.webp" alt="Cane armchair and brass floor lamp beside a window with the Charminar at dusk" loading="lazy"></div>
+  </section>
+
+  <section class="tunnel" data-bg="olive" data-tunnel>
+    <div class="tunnel-sticky">
+      <svg class="tunnel-arch" viewBox="0 0 400 600" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
+        <path vector-effect="non-scaling-stroke" d="M30 560V240C30 120 110 40 200 12C290 40 370 120 370 240V560Z"/>
+        <path vector-effect="non-scaling-stroke" d="M62 540V250C62 150 125 85 200 56C275 85 338 150 338 250V540Z"/>
+        <path vector-effect="non-scaling-stroke" d="M200 56V540M62 300H338M62 420H338"/>
+        <path vector-effect="non-scaling-stroke" d="M94 288V258C94 190 140 135 190 110V288ZM306 288V258C306 190 260 135 210 110V288Z"/>
+        <path vector-effect="non-scaling-stroke" d="M86 320H182V404H86ZM218 320H314V404H218ZM86 440H182V524H86ZM218 440H314V524H218Z"/>
+        <path vector-effect="non-scaling-stroke" d="M10 560H390V592H10Z"/>
+      </svg>
+      <div class="tunnel-head"><h2>${'Slow mornings. Warm evenings.'.split(' ').map((w) => `<span class="twm"><span class="tw">${w}</span></span>`).join(' ')}</h2></div>
+      ${(() => {
+        // photo cut-outs; amenity images are included automatically once their files exist in public/images/objects/
+        const decor = ['lamp', 'cushion', 'plant', 'teacup', 'chair', 'lantern', 'vase', 'stool'];
+        const amen = ['sofa', 'tv', 'ac', 'wifi', 'fan', 'fridge', 'cooktop'].filter((n) => existsSync(`public/images/objects/${n}.webp`));
+        const list = [];
+        const max = Math.max(decor.length, amen.length);
+        for (let i = 0; i < max; i++) { if (decor[i]) list.push(decor[i]); if (amen[i]) list.push(amen[i]); }
+        const frames = { [Math.floor(list.length * 0.3)]: 'frame', [Math.floor(list.length * 0.72)]: 'frame2' };
+        return list.map((o, i) => (frames[i] ? `<div class="tobj" data-kind="frame"><img src="images/objects/${frames[i]}.webp" alt="" decoding="async"></div>` : '') +
+          `<div class="tobj" data-kind="obj"${['sofa', 'tv', 'ac', 'cooktop', 'fan'].includes(o) ? ' data-wide' : ''}><img src="images/objects/${o}.webp" alt="" decoding="async"></div>`).join('');
+      })()}
+    </div>
+  </section>
+
+  ${statement([[0, 'Every'], [0, 'corner chosen slowly:'], [0, 'brass that glows at dusk,'], [0, 'cotton that softens and'], [0, 'a window on the city.']], 'cream')}
+
+  ${pimg('images/parallax-2.webp', 'Bedroom with block-printed linen and a window view of the Charminar at dusk', 'Terrace N°3', 'Bedroom View', 'cream')}
+
+  ${philosophy()}
+
+  <section class="reviews" data-bg="cream">
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">${Array.from({ length: 6 }, () => '<span>Guest Reviews <i>✦</i></span>').join('')}</div></div>
+    <h2 class="sr-only">Guest reviews</h2>
+    <div class="rev-row" data-drag>${reviews}</div>
+    ${reviewData.some((r) => r.sample) ? '<p class="rev-note">Sample reviews for preview. Replace with real guest reviews in src/data.js before launch.</p>' : ''}
+    <div class="rev-stats">
+      <div><strong>${stays.length}</strong>Design-led apartments</div>
+      <div><strong>2–6</strong>Guests per stay</div>
+      <div><strong>24/7</strong>Self check-in support</div>
+    </div>
+  </section>
+
+  <section class="cta" data-bg="cream">
+    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy"></div>
+    <div class="cta-text fade-in"><h2>Your room is ready when you are.</h2><a class="btn btn-lg" data-roll href="book.html">Check Availability ${arrow}</a></div>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'home')}`;
+}
+
+/* ---------------- STAY ---------------- */
+const mapSvg = (s) => `
+<svg viewBox="0 0 680 560" role="img" aria-label="Illustrated map of Hyderabad with ${esc(s.name)}">
+  <g fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1">
+    <path d="M0 455 C120 430 200 470 300 440 S470 455 560 420 S640 440 680 430"/>
+    <path d="M40 120 L640 120 M60 0 L250 560 M380 0 L420 560 M0 260 L680 230 M0 380 L680 360 M600 0 L520 560 M150 0 L120 560"/>
+    <circle cx="340" cy="290" r="200" stroke-dasharray="3 6"/>
+  </g>
+  <path d="M0 455 C120 430 200 470 300 440 S470 455 560 420 S640 440 680 430" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M440 270 q30 -30 62 -10 q28 22 10 56 q-22 34 -58 20 q-34 -20 -14 -66z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".4"/>
+  <g font-size="13" fill="currentColor">
+    ${landmarks.map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill-opacity=".55"/><text x="${x + 9}" y="${y + 4}" fill-opacity=".75">${esc(n)}</text>`).join('')}
+    <text x="40" y="490" fill-opacity=".5" font-size="12">Musi River</text>
+  </g>
+  <g transform="translate(${s.pin[0]} ${s.pin[1]})">
+    <circle r="26" fill="#bc6f45" fill-opacity=".22"><animate attributeName="r" values="14;30;14" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle r="8" fill="#bc6f45"/>
+    <rect x="14" y="-30" rx="3" width="${s.name.length * 8 + 24}" height="26" fill="#0e1201"/>
+    <text x="26" y="-12" font-size="13" fill="#fff0ca">${esc(s.name)}</text>
+  </g>
+</svg>`;
+
+export function stay(s) {
+  const root = '../';
+  const others = stays.filter((o) => o.slug !== s.slug);
+  const [first, ...rest] = s.name.split(' ');
+  return `${head(`${s.name} • Boutique Stay in Hyderabad • Varna Stays`, s.blurb, root)}
+<body data-theme="olive">
+${chrome(root)}
+<a class="btn btn-lg sticky-cta" data-roll href="#book">Book This Stay ${arrow}</a>
+<main id="main">
+  <section class="s-top" data-bg="olive">
+    <div class="s-sticky">
+      <span class="chip fade-up">↓ Scroll to Explore</span>
+      <h1 class="s-title fade-up">${esc(first)}<br>${esc(rest.join(' ') || '')}</h1>
+      <p class="s-sub fade-up">Boutique apartment stay in Hyderabad</p>
+    </div>
+    <div class="s-gallery">
+      ${s.images.map(([cap, img], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(s.name)}: ${esc(cap)}" loading="lazy"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
+    </div>
+  </section>
+  <section class="s-desc" data-bg="cream">
+    <div class="fade-in"><span class="label">Description</span><p>${esc(s.description)}</p></div>
+    <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.name)}: ${esc(s.images[2][0])}" loading="lazy"></div>
+  </section>
+  <section class="s-features" data-bg="cream">
+    <div><h2 class="sec-title fade-in">Features</h2><p class="note">Sample details. Confirm before launch.</p></div>
+    <div class="f-list">${s.features.map(([k, v]) => `<div class="f-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
+  </section>
+  <section class="s-book" id="book" data-bg="cream">
+    <div class="s-book-intro fade-in">
+      <h2 class="sec-title">Book ${esc(s.name)}</h2>
+      <p>Pick your dates and send your booking straight to us on WhatsApp. We confirm within minutes, and with our <strong>100% booking confirmation</strong>, if these dates are taken we’ll place you in a stay just as good.</p>
+      <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoGuest}Up to ${s.guests} guests</span><span class="chip">${icoArea}${s.size} m²</span></div>
+    </div>
+    <form class="form s-book-form fade-in" id="stay-book" data-slug="${s.slug}" data-name="${esc(s.name)}" data-type="${s.type}" data-max="${s.guests}" novalidate>
+      <div class="form-row"><div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
+      <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div></div>
+      <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="form-row"><div class="field"><label for="b-name">YOUR NAME</label><input id="b-name" required autocomplete="name"></div>
+      <div class="field"><label for="b-phone">PHONE / WHATSAPP</label><input id="b-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
+      <div class="field"><label for="b-msg">MESSAGE (OPTIONAL)</label><textarea id="b-msg" placeholder="Arrival time, special requests"></textarea></div>
+      <p class="avail" id="b-avail" role="status">Choose your dates to check availability.</p>
+      <button class="btn btn-lg" data-roll type="submit">Book on WhatsApp ${arrow}</button>
+      <p class="form-msg" id="b-msg-out" role="status"></p>
+    </form>
+  </section>
+  <section class="s-map" data-bg="cream">
+    <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
+    <div class="map-wrap fade-in">${mapSvg(s)}<a class="btn map-btn" data-roll href="https://www.google.com/maps/search/Hyderabad">Open in Maps ${arrow}</a></div>
+    <p class="note">Illustrative map. The exact address is shared after booking.</p>
+  </section>
+  <section class="s-others" data-bg="olive">
+    <div class="sec-head"><h2 class="sec-title fade-in">Other Places to Stay</h2><a class="btn" data-roll href="../stays.html">All Stays ${arrow}</a></div>
+    <div class="others-grid">${others.map((o) => card(o, root)).join('')}</div>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'stay')}`;
+}
+
+/* ---------------- BOOK ---------------- */
+export function book() {
+  const root = '';
+  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Check availability for Varna Stays apartments in Hyderabad.', root)}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Book<br>Your Stay</h1></section>
+  <section data-bg="olive">
+    <form class="search" id="search">
+      <div class="field"><label for="arrive">ARRIVAL</label><input id="arrive" type="date" required></div>
+      <div class="field"><label for="depart">DEPARTURE</label><input id="depart" type="date" required></div>
+      <div class="field"><label>GUESTS</label><div class="stepper"><button type="button" data-step="-1" aria-label="Fewer guests">−</button><span id="guests">2</span> adults<button type="button" data-step="1" aria-label="More guests">+</button></div></div>
+      <button class="btn btn-cream" data-roll type="submit">Search ${arrow}</button>
+    </form>
+    <p class="cal-hint" id="cal-hint">Loading availability…</p>
+    <div class="results" id="results">
+      ${stays.map((s) => `
+      <article class="result" data-slug="${s.slug}" data-guests="${s.guests}">
+        <a class="result-img" href="stays/${s.slug}.html" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy"></a>
+        <div><div class="chips"><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
+        <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}.html#book">Book This Stay ${arrow}</a></div>
+      </article>`).join('')}
+    </div>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'book')}`;
+}
+
+/* ---------------- ABOUT ---------------- */
+export function about() {
+  const root = '';
+  return `${head('About • Varna Stays Hyderabad', 'The story and philosophy behind Varna Stays.', root)}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">About<br>Varna</h1></section>
+  ${statement([[0, 'Varna'], [0, 'began with one wish:'], [0, 'to give every visitor'], [0, 'to Hyderabad a home,'], [0, 'not just a room.']], 'olive')}
+  ${pimg('images/bedroom-door.webp', 'Warm bedroom glimpsed through an open teak door', 'Varna', 'Our Stays', 'olive')}
+  <section class="prose" data-bg="cream">
+    <h2 class="sec-title fade-in">The idea</h2>
+    <div class="fade-in"><p>Varna means colour, and our apartments are built around the colours of the city: lime-washed greens, terracotta, brass and the soft pink of evening over the old town.</p><p>Each stay is furnished slowly with teak, cane, handloom cotton and things we would want in our own home, then looked after by people who live nearby and are happy to point you to the best chai on the street.</p><p class="note">Sample copy. Replace with your own story.</p></div>
+  </section>
+  ${philosophy()}
+  ${footer(root)}
+</main>
+${tail(root, 'about')}`;
+}
+
+/* ---------------- CONTACT ---------------- */
+export function contact() {
+  const root = '';
+  return `${head('Contact • Varna Stays Hyderabad', 'Get in touch with Varna Stays.', root)}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Say<br>Hello</h1></section>
+  <section class="prose" data-bg="olive">
+    <div class="contact-list fade-in"><a data-roll href="mailto:${site.email}">${site.email}</a><a data-roll href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><a data-roll href="${site.whatsapp}">WhatsApp ${arrow}</a><p class="note">Placeholder contact details. Replace in src/data.js.</p></div>
+    <form class="form fade-in" id="contact-form" novalidate>
+      <div class="form-row"><div class="field"><label for="c-name">NAME</label><input id="c-name" required autocomplete="name"></div>
+      <div class="field"><label for="c-phone">PHONE / WHATSAPP</label><input id="c-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
+      <div class="field"><label for="c-email">EMAIL</label><input id="c-email" type="email" autocomplete="email"></div>
+      <div class="form-row"><div class="field"><label for="c-stay">STAY</label><select id="c-stay"><option value="">Any stay</option>${stays.map((s) => `<option value="${s.slug}" data-type="${s.type}">${esc(s.name)} (${s.type})</option>`).join('')}</select></div>
+      <div class="field"><label for="c-type">APARTMENT TYPE</label><select id="c-type"><option value="">Any type</option>${apartmentTypes.map((t) => `<option value="${t}">${t}</option>`).join('')}</select></div></div>
+      <p class="hint" id="c-hint">Choose a stay <strong>or</strong> an apartment type, either one is enough.</p>
+      <div class="form-row"><div class="field"><label for="c-from">CHECK-IN</label><input id="c-from" type="date"></div>
+      <div class="field"><label for="c-to">CHECK-OUT</label><input id="c-to" type="date"></div></div>
+      <div class="field"><label for="c-guests">GUESTS</label><select id="c-guests">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="field"><label for="c-msg">MESSAGE</label><textarea id="c-msg" placeholder="Anything we should know: arrival time, special requests"></textarea></div>
+      <label class="check"><input type="checkbox" id="c-partner"> <span>If Varna Stays is fully booked, I’m happy for my enquiry to be passed to a trusted stay nearby.</span></label>
+      <button class="btn btn-lg" data-roll type="submit">Send on WhatsApp ${arrow}</button>
+      <p class="note">Prefer email? Write to <a href="mailto:${site.email}">${site.email}</a></p>
+      <p class="form-msg" id="form-msg" role="status"></p>
+    </form>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'contact')}`;
+}
+
+/* ---------------- STAYS ---------------- */
+export function staysPage() {
+  const root = '';
+  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: studios, 1BHK and 2BHK homes.', root)}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive">
+    <h1 class="page-title fade-up">Our<br>Stays</h1>
+    <p class="page-sub fade-up">Studios, 1BHK, 2BHK and 3BHK homes across Hyderabad, every property type for every kind of trip. Each one is warm, design-led and ready to move into for a night or a month.</p>
+    <div class="promise fade-up">
+      <div><strong>1BHK · 2BHK · 3BHK</strong><span>Studios and every apartment size</span></div>
+      <div><strong>100% booking confirmation</strong><span>If your choice is full, we place you in a stay just as good</span></div>
+      <div><strong>Book on WhatsApp</strong><span>Real people, replies within minutes</span></div>
+    </div>
+  </section>
+  <section class="stays stays-page" data-bg="olive">
+    <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
+  </section>
+  <section class="cta" data-bg="cream">
+    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy"></div>
+    <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact.html">Ask Us ${arrow}</a></div>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'stays')}`;
+}
+
+export function legal(title) {
+  const root = '';
+  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root)}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">${title}</h1></section>
+  <section class="prose" data-bg="olive"><div></div><div><p>This page will hold the ${title.toLowerCase()} for Varna Stays. Add the final text before launch.</p></div></section>
+  ${footer(root)}
+</main>
+${tail(root, 'legal')}`;
+}

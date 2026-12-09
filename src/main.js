@@ -1,0 +1,512 @@
+import './styles.css';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { stays, site } from './data.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const PAGE = window.__PAGE__ || 'home';
+const ROOT = window.__ROOT__ || '';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const reduce = !!site.respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) document.documentElement.classList.add('rm');
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const mobile = () => innerWidth <= 810;
+const store = {
+  get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
+};
+
+/* cubic-bezier(.12,.23,.5,1): the appear ease */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    let t = x;
+    for (let i = 0; i < 6; i++) { const e = sx(t) - x; const d = dx(t); if (Math.abs(e) < 1e-5 || !d) break; t -= e / d; }
+    return sy(Math.min(1, Math.max(0, t)));
+  };
+}
+const APPEAR = bezier(0.12, 0.23, 0.5, 1);
+
+/* ---------- smooth scroll ---------- */
+let lenis = null;
+if (!reduce) {
+  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const scrollTo = (target) => (lenis ? lenis.scrollTo(target, { duration: 1.6 }) : document.querySelector(target)?.scrollIntoView());
+
+/* ---------- letter roll ---------- */
+const escHtml = (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] || c);
+$$('[data-roll]').forEach((el) => {
+  const text = el.textContent.replace(/\s+/g, ' ').trim();
+  const row = (cls, hide) => `<span class="roll-row ${cls}"${hide ? ' aria-hidden="true"' : ''}>${[...text].map((c, i) => `<span style="transition-delay:${i * 12}ms">${escHtml(c)}</span>`).join('')}</span>`;
+  el.innerHTML = `<span class="roll">${row('a')}${row('b', true)}</span>`;
+});
+
+/* ---------- cursor ---------- */
+if (fine) {
+  const c = $('.cursor');
+  const label = $('.cursor-label');
+  const xTo = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
+  const yTo = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
+  addEventListener('pointermove', (e) => { c.classList.remove('is-hidden'); xTo(e.clientX); yTo(e.clientY); });
+  document.documentElement.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('[data-cursor]');
+    if (t) { label.textContent = t.dataset.cursor; c.classList.add('is-label'); } else c.classList.remove('is-label');
+  });
+}
+
+/* ---------- theme morph ---------- */
+const setTheme = (t) => { if (document.body.dataset.theme !== t) document.body.dataset.theme = t; };
+$$('[data-bg]').forEach((sec) => {
+  ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => s.isActive && setTheme(sec.dataset.bg) });
+});
+
+/* ---------- menu ---------- */
+const menu = $('.menu');
+const openBtn = $('[data-menu-open]');
+const setMenu = (open) => {
+  menu.classList.toggle('is-open', open);
+  menu.setAttribute('aria-hidden', String(!open));
+  openBtn?.setAttribute('aria-expanded', String(open));
+  if (lenis) open ? lenis.stop() : lenis.start();
+};
+openBtn?.addEventListener('click', () => setMenu(true));
+$('[data-menu-close]')?.addEventListener('click', () => setMenu(false));
+addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+
+/* ---------- page transitions ---------- */
+const curtain = $('.curtain');
+const reveal = (delay = 0) => {
+  curtain.classList.remove('is-cover');
+  gsap.fromTo(curtain, { scaleY: 1, transformOrigin: '50% 0%' }, { scaleY: 0, duration: reduce ? 0 : 0.9, ease: 'power3.inOut', delay });
+};
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+  const href = a.getAttribute('href') || '';
+  if (/^(mailto|tel|https?):/.test(href)) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin) return;
+  const samePage = url.pathname === location.pathname || (url.pathname.endsWith('/index.html') && /\/$/.test(location.pathname));
+  if (samePage && url.hash) { e.preventDefault(); setMenu(false); scrollTo(url.hash); return; }
+  e.preventDefault();
+  setMenu(false);
+  gsap.fromTo(curtain, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: reduce ? 0 : 0.65, ease: 'power3.inOut', onComplete: () => { location.href = a.href; } });
+});
+addEventListener('pageshow', (e) => { if (e.persisted) gsap.set(curtain, { scaleY: 0 }); });
+
+/* ---------- shared scroll effects ---------- */
+function sharedEffects() {
+  // appear
+  $$('.fade-in').forEach((el) => {
+    gsap.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1, ease: APPEAR, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+  });
+  // inner image parallax
+  $$('[data-par]').forEach((wrap) => {
+    const img = $('img', wrap);
+    if (!img) return;
+    const absolute = getComputedStyle(img).position === 'absolute';
+    if (!absolute) gsap.set(img, { scale: 1.16 });
+    gsap.fromTo(img, { yPercent: absolute ? -7 : -6 }, { yPercent: absolute ? 7 : 6, ease: 'none', scrollTrigger: { trigger: wrap, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  // card fade 0.6 -> 1
+  $$('.stay-card').forEach((card) => {
+    gsap.fromTo(card, { opacity: 0.6 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true } });
+  });
+  // statement: scroll-scrubbed word reveal
+  $$('[data-words]').forEach((p) => {
+    $$('.ln', p).forEach((ln) => { ln.innerHTML = ln.textContent.split(' ').map((w) => `<span class="w">${w}</span>`).join(' '); });
+    gsap.fromTo($$('.w', p), { opacity: 0.15 }, { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 45%', scrub: true } });
+  });
+  // parallax image reveal
+  $$('[data-pimg]').forEach((sec) => {
+    const frame = $('.pimg-frame', sec), img = $('img', sec), info = $('.pimg-info', sec);
+    const rad = Math.round(innerWidth * (mobile() ? 0.12 : 0.09));
+    const inset = mobile() ? `inset(10% 6% 0% 6% round ${rad}px)` : `inset(8% 16% 0% 16% round ${rad}px)`;
+    gsap.fromTo(frame, { clipPath: inset }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true } });
+    gsap.fromTo(img, { yPercent: -10, scale: 1.12 }, { yPercent: 6, scale: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to(info, { opacity: 1, duration: 0.8, ease: APPEAR, scrollTrigger: { trigger: sec, start: 'top 15%', toggleActions: 'play none none reverse' } });
+    gsap.to(frame, { opacity: 0.75, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true } });
+  });
+  // philosophy line icons draw in
+  $$('.box').forEach((box) => {
+    const shapes = $$('path, circle', box.querySelector('svg'));
+    shapes.forEach((s) => { const l = s.getTotalLength ? s.getTotalLength() : 200; s.style.strokeDasharray = l; s.style.strokeDashoffset = l; });
+    gsap.to(shapes, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.04, scrollTrigger: { trigger: box, start: 'top 80%', once: true } });
+  });
+  // footer wordmark rises
+  const track = $('.fm-track');
+  if (track) {
+    const loop = gsap.to(track, { xPercent: -50, duration: reduce ? 0 : 28, ease: 'none', repeat: -1 });
+    if (reduce) loop.pause();
+    gsap.fromTo('.footer-mark', { yPercent: 30 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  }
+  // drag-to-scroll rows
+  $$('[data-drag]').forEach((row) => {
+    let down = false, sx = 0, sl = 0;
+    row.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; sx = e.clientX; sl = row.scrollLeft; row.classList.add('is-drag'); });
+    addEventListener('pointermove', (e) => { if (down) row.scrollLeft = sl - (e.clientX - sx); });
+    addEventListener('pointerup', () => { if (!down) return; down = false; row.classList.remove('is-drag'); });
+    row.tabIndex = 0;
+    row.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') row.scrollBy({ left: 360, behavior: 'smooth' }); if (e.key === 'ArrowLeft') row.scrollBy({ left: -360, behavior: 'smooth' }); });
+  });
+}
+
+/* fade-up group used on inner page heroes */
+const fadeUps = (delay) => gsap.to($$('.fade-up'), { opacity: 1, y: 0, duration: 1, ease: APPEAR, stagger: 0.1, delay });
+
+/* ---------- HOME ---------- */
+function home() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const hash = location.hash;
+  if (!hash) scrollTo(0);
+  const w1 = $('.w1'), w2 = $('.w2'), media = $('.hero-media'), img = $('.hero-slides'), navR = $('.nav-right'), tag = $('.hero-tag'), nav = $('.nav');
+  gsap.set(curtain, { scaleY: 0 });
+  curtain.classList.remove('is-cover');
+
+  const afterIntro = () => {
+    lenis?.start();
+    slideshow();
+    // hero scroll
+    gsap.fromTo(img, { scale: 1 }, { scale: 1.08, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(w1, { yPercent: -38, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to(w2, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom top', scrub: true } });
+    ScrollTrigger.create({ trigger: '[data-hero]', start: 'bottom 12%', onEnter: () => nav.classList.remove('hide-logo'), onLeaveBack: () => nav.classList.add('hide-logo') });
+    tunnel();
+    ScrollTrigger.refresh();
+    if (hash) setTimeout(() => scrollTo(hash), 50);
+  };
+
+  if (reduce) { gsap.set([navR, tag], { opacity: 1, y: 0 }); afterIntro(); return; }
+
+  lenis?.stop();
+  const seen = store.get('varna-intro') || hash;
+  store.set('varna-intro', '1');
+  const E_TEXT = bezier(0.52, 0, 0, 1);  // letter rise
+  const E_MOVE = bezier(0.8, 0, 0, 1);   // stage transitions
+  const W = innerWidth, H = innerHeight;
+  const r1 = w1.getBoundingClientRect(), r2 = w2.getBoundingClientRect();
+  const c1 = { x: r1.left + r1.width / 2, y: r1.top + r1.height / 2 };
+  const c2 = { x: r2.left + r2.width / 2, y: r2.top + r2.height / 2 };
+  // stage 1: both words centred on one line, same size as their final size
+  const gap = W * 0.048;
+  const s1 = Math.min(1, (W * 0.8 - gap) / (r1.width + r2.width));
+  const total = (r1.width + r2.width) * s1 + gap;
+  const sx = (W - total) / 2;
+  const S1a = { x: sx + (r1.width * s1) / 2 - c1.x, y: H / 2 - c1.y, scale: s1 };
+  const S1b = { x: sx + r1.width * s1 + gap + (r2.width * s1) / 2 - c2.x, y: H / 2 - c2.y, scale: s1 };
+  // stage 2: words glide apart to their final left/right edges, still centred vertically
+  const S2a = { x: 0, y: H / 2 - c1.y, scale: 1 };
+  const S2b = { x: 0, y: H / 2 - c2.y, scale: 1 };
+  gsap.set(w1, S1a);
+  gsap.set(w2, S1b);
+  const chA = $$('.ch', w1), chB = $$('.ch', w2);
+  gsap.set([...chA, ...chB], { y: 60, skewY: 2, opacity: 0, transformOrigin: '50% 100%' });
+  gsap.set([w1, w2], { filter: 'blur(1px)' });
+  gsap.set(media, { clipPath: 'inset(50% 50% 50% 50% round 2000px)', opacity: 0 });
+  gsap.set(img, { scale: 1.18 });
+
+  const tl = gsap.timeline({ onComplete: () => { removeEventListener('resize', skip); gsap.set(media, { clearProps: 'clipPath' }); afterIntro(); } });
+  const skip = () => tl.progress(1);
+  addEventListener('resize', skip);
+  // 1. letters rise one by one (VARNA first, then STAYS)
+  tl.to(chA, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.4)
+    .to(chB, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.6)
+    .to([w1, w2], { filter: 'blur(0px)', duration: 1, ease: E_TEXT }, 0.4)
+    // 2. words glide apart horizontally
+    .to(w1, { ...S2a, duration: 1.6, ease: E_MOVE }, 1.5)
+    .to(w2, { ...S2b, duration: 1.6, ease: E_MOVE }, 1.5)
+    // 3. image grows from a point through a pill to full screen; words glide to the corners
+    .fromTo(media, { clipPath: 'inset(50% 50% 50% 50% round 2000px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, duration: 1.6, ease: E_MOVE, immediateRender: false }, 2.9)
+    .to(img, { scale: 1, duration: 2.4, ease: E_MOVE }, 2.9)
+    .to([w1, w2], { y: 0, duration: 1.6, ease: E_MOVE }, 2.9)
+    // 4. nav and tagline
+    .to(navR, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.0)
+    .to(tag, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.1);
+  if (seen) tl.timeScale(1.15);
+}
+
+function slideshow() {
+  const slides = $$('.hero-slides .hs');
+  if (slides.length < 2 || reduce) return;
+  let i = 0;
+  gsap.fromTo(slides[0], { scale: 1.06 }, { scale: 1, duration: 7, ease: 'none' });
+  const next = () => {
+    const cur = slides[i]; i = (i + 1) % slides.length; const nx = slides[i];
+    gsap.set(nx, { zIndex: 2 }); gsap.set(cur, { zIndex: 1 });
+    gsap.fromTo(nx, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 2.2, ease: 'power2.inOut', overwrite: true });
+    gsap.to(nx, { scale: 0.98, duration: 7, ease: 'none', delay: 2.2 });
+    gsap.to(cur, { opacity: 0, duration: 2.2, ease: 'power2.inOut', delay: 0.4 });
+  };
+  let timer = setInterval(next, 5200);
+  ScrollTrigger.create({ trigger: '[data-hero]', start: 'top top', end: 'bottom top', onLeave: () => clearInterval(timer), onEnterBack: () => { clearInterval(timer); timer = setInterval(next, 5200); } });
+}
+
+function tunnel() {
+  const tun = $('[data-tunnel]');
+  if (!tun) return;
+  const objs = $$('.tobj', tun);
+  const words = $$('.tw', tun);
+  const arch = $('.tunnel-arch', tun);
+  const rx = () => innerWidth * (mobile() ? 0.34 : 0.27);
+  const ry = () => innerHeight * 0.26;
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
+
+  // headline: words rise together on one baseline, a quick ripple left to right
+  tl.fromTo(words, { yPercent: 120, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.06, stagger: 0.018, ease: 'power3.out' }, 0.02);
+
+  // line-drawn arch zooms toward the viewer behind the text
+  tl.fromTo(arch, { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 0.32, duration: 0.16, ease: 'power1.out' }, 0.32)
+    .to(arch, { scale: 7, opacity: 0.18, duration: 0.42, ease: 'power2.in' }, 0.48)
+    .to(arch, { opacity: 0, duration: 0.06 }, 0.86);
+
+  // objects: a true depth tunnel. Every item sits at its own distance; all of them move toward
+  // the viewer together, so each one emerges from the dark as a speck near the centre, grows,
+  // drifts outward and fades as it passes the camera.
+  const n = objs.length;
+  const BASE = 30; // vw: render size before perspective scaling (kept large so images stay crisp)
+  const K = mobile() ? 2.4 : 1.2; // vw: on-screen width of a size-1 item at distance 1
+  const depth = objs.map((o, i) => {
+    const kind = o.dataset.kind;
+    const sf = kind === 'frame' ? 1.6 : 'wide' in o.dataset ? 1.55 : 1 + ((i * 7) % 4) * 0.12;
+    const ang = (i * 137.5 + 15) * (Math.PI / 180);
+    const rad = 0.55 + ((i * 0.31) % 0.45);
+    o.style.width = `${BASE}vw`;
+    o.style.setProperty('--w', `${BASE}vw`);
+    gsap.set(o, { xPercent: -50, yPercent: -50, opacity: 0, transformOrigin: '50% 50%' });
+    const sy = Math.sin(ang) >= 0 ? 1 : -1;
+    return { o, sf, z0: 0.32 + i * 0.1, ox: Math.cos(ang) * rad * 3.4, oy: sy * (0.7 + Math.abs(Math.sin(ang)) * rad * 1.6) };
+  });
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const SPEED = 0.32 + (n - 1) * 0.1; // the last item reaches the camera at the end of the section
+  const render = (p) => {
+    const vw = innerWidth / 100;
+    const intro = clamp01(p / 0.12); // whole cloud fades in as the section starts
+    for (const d of depth) {
+      const z = d.z0 - p * SPEED;
+      if (z <= 0.015) { d.o.style.opacity = 0; continue; }
+      const sc = ((K * d.sf) / BASE) / z;
+      const op = intro * clamp01((0.8 - z) / 0.42) * clamp01((z - 0.02) / 0.06);
+      d.o.style.opacity = op.toFixed(3);
+      d.o.style.transform = `translate(-50%, -50%) translate(${((d.ox * vw) / z).toFixed(1)}px, ${((d.oy * vw) / z).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      d.o.style.zIndex = String(Math.round(1000 - z * 900));
+    }
+  };
+  const prog = { p: 0 };
+  render(0);
+  gsap.to(prog, { p: 1, ease: 'none', onUpdate: () => render(prog.p), scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1 } });
+  addEventListener('resize', () => render(prog.p));
+
+  // headline leaves the same way it came in
+  tl.to(words, { yPercent: -120, rotate: -4, duration: 0.05, stagger: 0.015, ease: 'power3.in' }, 0.9);
+  tl.to({}, { duration: 0.04 });
+}
+
+/* ---------- STAY ---------- */
+function stay() {
+  reveal();
+  fadeUps(0.45);
+  gsap.fromTo('.s-sticky', { opacity: 1 }, { opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.s-gallery', start: 'top 70%', end: 'top 5%', scrub: true } });
+  $$('[data-gitem]').forEach((g, i) => {
+    gsap.fromTo(g, { yPercent: 8 + (i % 3) * 6 }, { yPercent: -(8 + (i % 3) * 6), ease: 'none', scrollTrigger: { trigger: g, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  stayBooking();
+  const cta = $('.sticky-cta');
+  ScrollTrigger.create({ trigger: '.footer', start: 'top bottom', onToggle: (s) => cta.classList.toggle('is-hidden', s.isActive) });
+}
+
+function stayBooking() {
+  const f = $('#stay-book');
+  if (!f) return;
+  const from = $('#b-from'), to = $('#b-to'), guests = $('#b-guests'), avail = $('#b-avail'), out = $('#b-msg-out');
+  const slug = f.dataset.slug, name = f.dataset.name;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  from.min = iso(today);
+  const free = new Set((demoAvailability(today, 365)[slug] || {}).free || []);
+  const p = new URLSearchParams(location.search);
+  if (p.get('from')) from.value = p.get('from');
+  if (p.get('to')) to.value = p.get('to');
+  if (p.get('guests') && [...guests.options].some((o) => o.value === p.get('guests'))) guests.value = p.get('guests');
+  const check = () => {
+    avail.className = 'avail';
+    if (!from.value || !to.value) { avail.textContent = 'Choose your dates to check availability.'; return null; }
+    if (to.value <= from.value) { avail.classList.add('no'); avail.textContent = 'Check-out must be after check-in.'; return null; }
+    const nights = [];
+    for (let d = new Date(from.value + 'T00:00'); iso(d) < to.value; d.setDate(d.getDate() + 1)) nights.push(iso(d));
+    const ok = nights.every((n) => free.has(n));
+    avail.classList.add(ok ? 'ok' : 'no');
+    avail.textContent = ok
+      ? `Available · ${nights.length} night${nights.length > 1 ? 's' : ''}`
+      : `Some of these nights look booked. Send it anyway: with our 100% booking confirmation we’ll find you an equally good stay.`;
+    return { nights: nights.length, ok };
+  };
+  from.addEventListener('change', () => { if (from.value) { const d = new Date(from.value + 'T00:00'); d.setDate(d.getDate() + 1); to.min = iso(d); if (!to.value || to.value <= from.value) to.value = iso(d); } check(); });
+  to.addEventListener('change', check);
+  check();
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    out.classList.remove('err');
+    const r = check();
+    const v = (el) => el.value.trim();
+    if (!r) { out.classList.add('err'); out.textContent = 'Please choose your check-in and check-out dates.'; return; }
+    if (!v($('#b-name')) || !v($('#b-phone'))) { out.classList.add('err'); out.textContent = 'Please add your name and phone number.'; return; }
+    const lines = [
+      '*New booking request: Varna Stays*', '',
+      `Stay: ${name} (${f.dataset.type})`,
+      `Check-in: ${fmtDate(from.value)}`, `Check-out: ${fmtDate(to.value)}`, `Nights: ${r.nights}`,
+      `Guests: ${guests.value}`,
+      `Name: ${v($('#b-name'))}`, `Phone: ${v($('#b-phone'))}`,
+      `Availability shown: ${r.ok ? 'Available' : 'Some nights booked (needs alternative)'}`,
+      v($('#b-msg')) ? `\nMessage: ${v($('#b-msg'))}` : '',
+    ].filter(Boolean);
+    sendWhatsApp(lines.join('\n'), out);
+  });
+}
+
+/* ---------- BOOK ---------- */
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function demoAvailability(from, days) {
+  // deterministic sample bookings so the UI can be tested before a real backend exists
+  const out = {};
+  stays.forEach((s, si) => {
+    const free = [];
+    let seed = si * 977 + 13;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let blocked = 0;
+    for (let i = 0; i < days; i++) {
+      if (blocked > 0) { blocked--; continue; }
+      if (rnd() < 0.11) { blocked = 1 + Math.floor(rnd() * 5); continue; }
+      const d = new Date(from); d.setDate(d.getDate() + i); free.push(iso(d));
+    }
+    out[s.slug] = { free };
+  });
+  return out;
+}
+async function book() {
+  reveal();
+  fadeUps(0.45);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const arrive = $('#arrive'), depart = $('#depart'), hint = $('#cal-hint'), gEl = $('#guests');
+  arrive.min = iso(today);
+  let guests = 2, avail = null, live = false;
+  $$('[data-step]').forEach((b) => b.addEventListener('click', () => { guests = Math.min(8, Math.max(1, guests + Number(b.dataset.step))); gEl.textContent = guests; }));
+  arrive.addEventListener('change', () => { if (!arrive.value) return; const d = new Date(arrive.value + 'T00:00'); d.setDate(d.getDate() + 1); depart.min = iso(d); if (!depart.value || depart.value <= arrive.value) depart.value = iso(d); });
+  const to = new Date(today); to.setDate(to.getDate() + 365);
+  try {
+    const r = await fetch(`${ROOT}api/availability?from=${iso(today)}&to=${iso(to)}`, { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error('no api');
+    const j = await r.json();
+    avail = j.stays; live = true;
+  } catch {
+    avail = demoAvailability(today, 365);
+  }
+  hint.textContent = live ? 'Live availability.' : 'Demo availability. Connect your booking system in api/availability.js to show real dates.';
+  const params = new URLSearchParams(location.search);
+  const pre = params.get('stay');
+  if (pre) { const el = $(`.result[data-slug="${pre}"]`); if (el) setTimeout(() => scrollTo(el), 900); }
+  $('#search').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!arrive.value || !depart.value || depart.value <= arrive.value) { hint.textContent = 'Choose an arrival date and a later departure date.'; return; }
+    const nights = [];
+    for (let d = new Date(arrive.value + 'T00:00'); iso(d) < depart.value; d.setDate(d.getDate() + 1)) nights.push(iso(d));
+    $$('.result').forEach((res) => {
+      const slug = res.dataset.slug, max = Number(res.dataset.guests), status = $('[data-status]', res), req = $('[data-request]', res);
+      const free = new Set(avail[slug]?.free || []);
+      const ok = nights.every((n) => free.has(n));
+      status.className = '';
+      if (guests > max) { status.textContent = `Sleeps up to ${max} guests`; status.classList.add('no'); }
+      else if (ok) { status.textContent = `Available · ${nights.length} night${nights.length > 1 ? 's' : ''}`; status.classList.add('ok'); }
+      else { status.textContent = 'Booked on some of these nights'; status.classList.add('no'); }
+      req.href = `${ROOT}stays/${slug}.html?from=${arrive.value}&to=${depart.value}&guests=${guests}#book`;
+    });
+    hint.textContent = `${nights.length} night${nights.length > 1 ? 's' : ''}, ${guests} guest${guests > 1 ? 's' : ''}. ${live ? '' : '(Demo availability)'}`;
+  });
+}
+
+/* ---------- CONTACT ---------- */
+/* open a WhatsApp chat with the business, message prefilled */
+function sendWhatsApp(text, out) {
+  const url = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  if (out) { out.classList.remove('err'); out.innerHTML = `WhatsApp is opening with your details. Just press send. Not opening? <a href="${url}" target="_blank" rel="noopener">Tap here</a>.`; }
+}
+const fmtDate = (v) => (v ? new Date(v + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '?');
+const nightsBetween = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
+
+function contact() {
+  reveal();
+  fadeUps(0.45);
+  const p = new URLSearchParams(location.search);
+  const stay = $('#c-stay'), type = $('#c-type');
+  // choosing a stay sets its apartment type; choosing a different type clears the stay
+  stay.addEventListener('change', () => { const t = stay.selectedOptions[0]?.dataset.type; if (t) type.value = t; });
+  type.addEventListener('change', () => { const t = stay.selectedOptions[0]?.dataset.type; if (t && t !== type.value) stay.value = ''; });
+  if (p.get('stay')) { stay.value = p.get('stay'); stay.dispatchEvent(new Event('change')); }
+  if (p.get('type')) type.value = p.get('type');
+  if (p.get('from')) $('#c-from').value = p.get('from');
+  if (p.get('to')) $('#c-to').value = p.get('to');
+  if (p.get('guests')) $('#c-guests').value = p.get('guests');
+  const today = iso(new Date());
+  $('#c-from').min = today;
+  $('#c-from').addEventListener('change', () => { $('#c-to').min = $('#c-from').value; });
+  $('#contact-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const out = $('#form-msg'), hint = $('#c-hint');
+    hint.classList.remove('err'); out.classList.remove('err');
+    if (!v('#c-name') || !v('#c-phone')) { out.classList.add('err'); out.textContent = 'Please add your name and phone number.'; return; }
+    if (!stay.value && !type.value) { hint.classList.add('err'); hint.innerHTML = 'Please choose a stay <strong>or</strong> an apartment type (either one is enough).'; return; }
+    const st = stay.value ? stay.selectedOptions[0].text : 'Any stay';
+    const ty = type.value || 'Any type';
+    const from = v('#c-from'), to = v('#c-to');
+    const lines = [
+      '*New enquiry: Varna Stays*', '',
+      `Name: ${v('#c-name')}`, `Phone: ${v('#c-phone')}`, v('#c-email') ? `Email: ${v('#c-email')}` : '',
+      `Stay: ${st}`, `Apartment type: ${ty}`,
+      `Dates: ${fmtDate(from)} → ${fmtDate(to)}${from && to ? ` (${nightsBetween(from, to)} nights)` : ''}`,
+      `Guests: ${v('#c-guests')}`,
+      `OK to refer to a partner stay if full: ${$('#c-partner').checked ? 'Yes' : 'No'}`,
+      v('#c-msg') ? `\nMessage: ${v('#c-msg')}` : '',
+    ].filter(Boolean);
+    sendWhatsApp(lines.join('\n'), out);
+  });
+}
+
+/* ---------- STAYS PAGE ---------- */
+function staysPage() {
+  reveal();
+  fadeUps(0.45);
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  sharedEffects();
+  if (PAGE === 'home') home();
+  else if (PAGE === 'stay') stay();
+  else if (PAGE === 'book') book();
+  else if (PAGE === 'contact') contact();
+  else if (PAGE === 'stays') staysPage();
+  else { reveal(); fadeUps(0.45); }
+  addEventListener('load', () => ScrollTrigger.refresh());
+}
+// wait for fonts, the load event and a stable viewport size (embedded previews resize while opening)
+const stable = () => new Promise((res) => {
+  let w = innerWidth, h = innerHeight, n = 0;
+  const tick = () => { if (innerWidth === w && innerHeight === h) n++; else { n = 0; w = innerWidth; h = innerHeight; } n >= 8 ? res() : requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+});
+const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true })));
+Promise.all([document.fonts?.ready || Promise.resolve(), loaded]).then(stable).then(boot);
