@@ -10,27 +10,32 @@
 <meta property="og:image" content="images/hero.webp">
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/app.css?v=mxgqlcwp">
+<link rel="stylesheet" href="assets/app.css?v=mxgqq04a">
 </head>
 <body data-theme="olive">
 
 <div class="bg-layer" aria-hidden="true"></div>
 <div class="preloader" aria-hidden="true">
-  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-svg{width:min(34vw,150px);height:auto;overflow:visible}.pl-track{fill:none;stroke:#f3dfae;stroke-opacity:.22;stroke-width:1.5}.pl-arc{fill:none;stroke:#f3dfae;stroke-width:2.2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 50px}.pl-fill{fill:#f3dfae;transform-origin:50px 50px}</style>
+  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-svg{width:min(36vw,160px);height:auto;overflow:visible}.pl-dots{fill:none;stroke:#f3dfae;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:0 4.87}.pl-dots.dim{stroke-opacity:.3}.pl-needle{stroke:#f3dfae;stroke-width:1.8;stroke-linecap:round}.pl-hub{fill:#f3dfae}</style>
   <svg class="pl-svg" viewBox="0 0 100 100">
-    <circle class="pl-fill" cx="50" cy="50" r="46.5" style="transform:scale(0)"/>
-    <circle class="pl-track" cx="50" cy="50" r="46.5"/>
-    <circle class="pl-arc" cx="50" cy="50" r="46.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <defs><clipPath id="pl-clip"><path class="pl-wedge-clip" d="M50 50Z"/></clipPath></defs>
+    <path class="pl-wedge" fill="#f3dfae" d="M50 50Z"/>
+    <circle class="pl-dots dim" cx="50" cy="50" r="46.5" pathLength="300"/>
+    <circle class="pl-dots" cx="50" cy="50" r="46.5" pathLength="300" clip-path="url(#pl-clip)"/>
     <svg x="31" y="31" width="38" height="38" viewBox="-2 -2 146 144"><path class="pl-v" fill="#f3dfae" fill-rule="evenodd" d="M67.85 139.54C67.34 139.07 65.36 135.02 63.50 130.67C62.97 129.43 62.00 127.28 61.36 125.88C60.71 124.49 59.72 122.32 59.17 121.05C58.61 119.79 57.49 117.36 56.67 115.67C55.85 113.97 54.66 111.38 54.03 109.92C52.99 107.52 50.72 102.64 48.75 98.58C48.35 97.76 47.97 96.90 47.91 96.67C47.84 96.44 47.62 95.95 47.41 95.58C47.19 95.22 46.75 94.29 46.42 93.52C46.09 92.75 45.27 90.95 44.60 89.52C43.93 88.09 43.11 86.28 42.77 85.50C42.43 84.72 41.96 83.71 41.72 83.25C41.48 82.79 40.78 81.29 40.16 79.92C38.42 76.05 36.93 72.82 35.59 70.00C34.91 68.58 33.82 66.22 33.16 64.75C32.50 63.28 31.12 60.32 30.09 58.17C29.06 56.01 27.93 53.61 27.59 52.83C27.25 52.05 26.68 50.85 26.32 50.15C25.97 49.45 25.46 48.32 25.19 47.65C24.52 45.99 23.92 44.65 22.16 41.00C20.39 37.29 18.31 32.86 16.97 29.92C15.01 25.60 13.20 22.30 10.50 18.08C9.79 16.98 8.78 15.37 8.25 14.50C6.94 12.35 5.10 9.63 4.16 8.42C3.73 7.87 3.01 6.82 2.57 6.08C2.12 5.35 1.36 4.20 0.88 3.52C-0.36 1.80 -0.33 0.68 0.96 0.36C2.01 0.09 45.16 0.20 45.63 0.47C46.35 0.88 46.38 1.35 45.77 3.21C44.72 6.41 44.46 8.01 44.15 13.17C43.85 18.00 44.39 22.56 45.66 25.99C46.79 29.02 47.50 30.84 48.08 32.17C48.42 32.95 48.87 34.00 49.08 34.50C49.29 35.00 49.78 36.13 50.16 37.00C50.55 37.87 51.34 39.67 51.92 41.00C52.50 42.33 53.32 44.20 53.75 45.17C54.45 46.74 55.30 48.77 56.92 52.75C57.22 53.48 57.87 54.95 58.38 56.00C59.84 59.08 60.96 61.53 61.22 62.25C61.36 62.62 61.77 63.59 62.13 64.42C62.50 65.24 63.35 67.15 64.01 68.67C65.87 72.91 67.05 75.57 68.00 77.67C68.48 78.72 69.24 80.45 69.70 81.50C70.16 82.55 70.59 83.49 70.67 83.58C70.74 83.67 71.14 84.57 71.55 85.58C72.29 87.41 73.58 90.32 74.51 92.29C74.78 92.86 75.00 93.37 75.00 93.43C75.00 93.48 76.05 95.77 77.33 98.51C78.62 101.25 79.67 103.56 79.67 103.63C79.67 103.93 80.45 104.51 80.72 104.40C81.00 104.30 82.00 102.40 82.00 101.98C82.01 101.85 82.35 100.92 82.77 99.92C83.59 97.98 84.43 95.77 85.52 92.75C85.88 91.74 86.58 89.90 87.07 88.67C89.39 82.86 89.95 81.42 91.08 78.33C91.97 75.92 93.79 71.27 94.38 69.92C94.62 69.37 95.08 68.20 95.42 67.33C95.75 66.46 96.17 65.38 96.36 64.92C96.55 64.46 97.15 62.96 97.69 61.58C98.23 60.21 98.93 58.48 99.24 57.75C99.55 57.02 100.18 55.40 100.64 54.17C101.10 52.93 101.87 50.90 102.34 49.67C102.81 48.43 103.52 46.47 103.92 45.32C104.67 43.14 106.75 37.81 107.36 36.50C107.55 36.09 108.03 34.84 108.42 33.73C108.81 32.62 109.29 31.41 109.48 31.04C109.67 30.67 109.98 29.79 110.17 29.08C110.36 28.38 110.65 27.53 110.82 27.19C111.43 26.00 112.55 22.04 112.94 19.75C113.56 16.07 113.36 11.19 112.50 8.75C112.31 8.20 112.01 7.15 111.83 6.41C111.66 5.67 111.25 4.32 110.93 3.41C110.20 1.38 110.18 0.94 110.78 0.55C111.21 0.27 112.14 0.25 125.77 0.25C140.28 0.25 140.31 0.25 140.78 0.60C141.53 1.16 141.52 2.20 140.76 3.26C140.43 3.71 139.63 4.87 138.97 5.83C138.31 6.80 137.50 7.96 137.16 8.42C136.50 9.32 133.36 14.86 130.51 20.17C129.89 21.31 129.23 22.52 129.03 22.84C128.84 23.16 128.50 23.95 128.28 24.59C127.89 25.71 126.59 28.78 125.42 31.33C124.35 33.67 121.30 41.25 120.67 43.17C120.50 43.67 120.14 44.65 119.87 45.33C118.11 49.80 117.40 51.55 116.97 52.58C116.69 53.23 116.26 54.35 116.00 55.08C115.75 55.82 115.34 56.83 115.11 57.33C114.70 58.20 113.28 61.79 112.40 64.17C112.18 64.76 111.81 65.66 111.58 66.17C111.36 66.67 110.72 68.25 110.16 69.67C109.60 71.09 108.78 73.07 108.33 74.08C107.14 76.76 106.68 77.93 106.26 79.33C106.06 80.02 105.74 80.88 105.55 81.25C105.36 81.62 104.96 82.55 104.66 83.33C104.36 84.11 103.72 85.72 103.24 86.92C102.01 89.96 101.26 91.89 100.78 93.25C99.94 95.67 99.16 97.70 98.78 98.46C98.56 98.89 98.07 100.08 97.69 101.10C97.31 102.12 96.66 103.73 96.24 104.68C95.82 105.64 95.14 107.32 94.74 108.42C93.82 110.95 92.51 114.16 91.94 115.28C91.51 116.13 88.66 123.56 88.08 125.33C87.92 125.84 87.50 126.81 87.16 127.50C86.81 128.19 86.44 129.09 86.33 129.50C86.22 129.91 85.95 130.61 85.72 131.05C85.50 131.49 85.10 132.53 84.83 133.35C83.84 136.36 82.47 139.36 81.92 139.69C81.45 139.98 80.94 140.00 74.88 140.00L68.34 140.00L67.85 139.54Z"/></svg>
+    <line class="pl-needle" x1="50" y1="50" x2="50" y2="5"/>
+    <circle class="pl-hub" cx="50" cy="50" r="1.9"/>
   </svg>
-  <script>(function(){var r=document.currentScript.parentNode,arc=r.querySelector('.pl-arc'),fill=r.querySelector('.pl-fill'),v=r.querySelector('.pl-v'),p=0,target=.86,done=null,t0=performance.now();
+  <script>(function(){var r=document.currentScript.parentNode,w=r.querySelector('.pl-wedge'),wc=r.querySelector('.pl-wedge-clip'),nd=r.querySelector('.pl-needle'),v=r.querySelector('.pl-v'),p=0,target=.88,done=null,t0=performance.now();
+  function wedge(R,a){if(a<=0)return 'M50 50Z';if(a>=6.2831)return 'M50 '+(50-R)+'A'+R+' '+R+' 0 1 1 49.999 '+(50-R)+'Z';var x=50+R*Math.sin(a),y=50-R*Math.cos(a);return 'M50 50L50 '+(50-R)+'A'+R+' '+R+' 0 '+(a>Math.PI?1:0)+' 1 '+x.toFixed(3)+' '+y.toFixed(3)+'Z'}
   function mix(a,b,k){return Math.round(a+(b-a)*k)}
-  function frame(now){var dt=Math.min(64,now-t0);t0=now;var speed=done?0.0055:0.00045;p+=(target-p)*Math.min(1,dt*speed);if(done&&p>.995)p=1;
-  var e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;arc.setAttribute('stroke-dashoffset',(100-100*p).toFixed(2));fill.style.transform='scale('+(e).toFixed(4)+')';fill.style.opacity=(0.15+0.85*e).toFixed(3);
-  v.setAttribute('fill','rgb('+mix(243,150,e)+','+mix(223,67,e)+','+mix(174,23,e)+')');
-  if(p<1)requestAnimationFrame(frame);else if(done)done()}
+  function frame(now){var dt=Math.min(64,now-t0);t0=now;var speed=done?0.0055:0.00045;p+=(target-p)*Math.min(1,dt*speed);if(done&&p>.996)p=1;
+  var a=p*6.28319;w.setAttribute('d',wedge(45.2,a));wc.setAttribute('d',wedge(52,a));
+  nd.setAttribute('x2',(50+45*Math.sin(a)).toFixed(3));nd.setAttribute('y2',(50-45*Math.cos(a)).toFixed(3));
+  v.setAttribute('fill','rgb('+mix(243,150,p)+','+mix(223,67,p)+','+mix(174,23,p)+')');
+  if(p<1)requestAnimationFrame(frame);else{nd.style.opacity=0;if(done)done()}}
   requestAnimationFrame(frame);
-  window.__plFinish=function(){return new Promise(function(res){target=1;done=function(){setTimeout(res,260)};})};})();</script>
+  window.__plFinish=function(){return new Promise(function(res){target=1;done=function(){setTimeout(res,280)};})};})();</script>
 </div>
 <div class="curtain is-cover" aria-hidden="true"></div>
 <div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ↗</div></div>
@@ -96,5 +101,5 @@
 </main>
 
 <script>window.__PAGE__="contact";window.__ROOT__="";</script>
-<script src="assets/app.js?v=mxgqlcwp" defer></script>
+<script src="assets/app.js?v=mxgqq04a" defer></script>
 </body></html>
