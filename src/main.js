@@ -263,8 +263,13 @@ function tunnel() {
   const ry = () => innerHeight * 0.26;
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
 
-  // headline: words rise together on one baseline, a quick ripple left to right
-  tl.fromTo(words, { yPercent: 120, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.06, stagger: 0.018, ease: 'power3.out' }, 0.02);
+  // headline: time-based like Casa. The words rise once, in order, on one baseline when the
+  // section arrives, then hold still while the tunnel scrolls. They are never left half-way.
+  gsap.set(words, { yPercent: 120, rotate: 4 });
+  const wIn = () => gsap.to(words, { yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.09, ease: 'expo.out', overwrite: true });
+  const wOut = (dir) => gsap.to(words, { yPercent: dir * 120, rotate: dir * 4, duration: 0.6, stagger: 0.04, ease: 'power3.in', overwrite: true });
+  ScrollTrigger.create({ trigger: tun, start: 'top 35%', end: 'bottom 75%',
+    onEnter: wIn, onEnterBack: wIn, onLeave: () => wOut(-1), onLeaveBack: () => wOut(1) });
 
   // line-drawn arch zooms toward the viewer behind the text
   tl.fromTo(arch, { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 0.32, duration: 0.16, ease: 'power1.out' }, 0.32)
@@ -308,8 +313,6 @@ function tunnel() {
   gsap.to(prog, { p: 1, ease: 'none', onUpdate: () => render(prog.p), scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1 } });
   addEventListener('resize', () => render(prog.p));
 
-  // headline leaves the same way it came in
-  tl.to(words, { yPercent: -120, rotate: -4, duration: 0.05, stagger: 0.015, ease: 'power3.in' }, 0.9);
   tl.to({}, { duration: 0.04 });
 }
 
