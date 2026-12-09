@@ -27,6 +27,13 @@ const head = (title, desc, root) => `<!DOCTYPE html>
 
 const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="bg-layer" aria-hidden="true"></div>
+<div class="preloader" aria-hidden="true">
+  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;color:#fff1c9;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-wrap{position:relative;width:min(46vw,210px);aspect-ratio:1;display:grid;place-items:center}.pl-ring{position:absolute;inset:0;width:100%;height:100%;animation:plspin 1.6s linear infinite}.pl-ring circle{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}.pl-ring .t{opacity:.16}.pl-ring .h{stroke-dasharray:70 300;animation:pldash 1.6s ease-in-out infinite}.pl-logo{display:flex;flex-direction:column;align-items:center;gap:.28em;height:auto;animation:plbreathe 2.4s ease-in-out infinite}.pl-logo svg{height:clamp(13px,1.5vw,18px);width:auto;fill:currentColor}@keyframes plspin{to{transform:rotate(360deg)}}@keyframes pldash{0%{stroke-dasharray:20 300}50%{stroke-dasharray:120 300}100%{stroke-dasharray:20 300}}@keyframes plbreathe{50%{opacity:.6}}</style>
+  <div class="pl-wrap">
+    <svg class="pl-ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="47"/><circle class="h" cx="50" cy="50" r="47"/></svg>
+    <div class="pl-logo">${logo()}</div>
+  </div>
+</div>
 <div class="curtain is-cover" aria-hidden="true"></div>
 <div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ${arrow}</div></div>
 <a class="sr-only" href="#main">Skip to content</a>

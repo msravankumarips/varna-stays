@@ -584,6 +584,8 @@ function staysPage() {
 
 /* ---------- boot ---------- */
 function boot() {
+  const pl = document.querySelector('.preloader');
+  if (pl) { pl.classList.add('is-done'); setTimeout(() => pl.remove(), 800); }
   sharedEffects();
   if (PAGE === 'home') home();
   else if (PAGE === 'stay') stay();
