@@ -392,3 +392,5 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
   .sec-head { flex-direction: column-reverse; align-items: flex-start; }
 }
 .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
+
+.tunnel-head .tw { display: inline-block; will-change: transform, opacity; backface-visibility: hidden; }

@@ -267,12 +267,12 @@ function tunnel() {
   // "Slow" rises, then "mornings.", then "Warm", then "evenings.", each only after the one before
   // has landed. Once all four are in they hold still while the tunnel plays, and leave only at
   // the very end of the section. Scrolling back simply runs this in reverse.
-  const wt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true } });
-  gsap.set(words, { yPercent: 120, rotate: 5, opacity: 0 });
+  const wt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1.8, invalidateOnRefresh: true } });
+  gsap.set(words, { yPercent: 110, rotate: 3, opacity: 0, force3D: true });
   words.forEach((w, i) => {
-    wt.to(w, { yPercent: 0, rotate: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, 0.35 + i * 0.45);
+    wt.to(w, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.1, ease: 'sine.out' }, 0.3 + i * 0.55);
   });
-  wt.to(words, { yPercent: -120, rotate: -4, opacity: 0, duration: 0.4, stagger: 0.12, ease: 'power2.in' }, 9.3);
+  wt.to(words, { yPercent: -110, rotate: -3, opacity: 0, duration: 0.8, stagger: 0.18, ease: 'sine.in' }, 8.9);
   wt.to({}, { duration: 0.05 }, 9.95);
 
   // line-drawn arch zooms toward the viewer behind the text
