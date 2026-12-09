@@ -271,12 +271,13 @@ function slideshow() {
   const slides = $$('.hero-slides .hs');
   if (slides.length < 2 || reduce) return;
   let i = 0;
-  gsap.fromTo(slides[0], { scale: 1.06 }, { scale: 1, duration: 7, ease: 'none' });
+  // continue from wherever the intro left the first slide (no jump), then drift slowly like the rest
+  gsap.to(slides[0], { scale: 1.06, duration: 7, ease: 'none' });
   const next = () => {
     const cur = slides[i]; i = (i + 1) % slides.length; const nx = slides[i];
     gsap.set(nx, { zIndex: 2 }); gsap.set(cur, { zIndex: 1 });
-    gsap.fromTo(nx, { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 2.2, ease: 'power2.inOut', overwrite: true });
-    gsap.to(nx, { scale: 0.98, duration: 7, ease: 'none', delay: 2.2 });
+    gsap.fromTo(nx, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.05, duration: 2.2, ease: 'power2.inOut', overwrite: true });
+    gsap.to(nx, { scale: 1, duration: 7, ease: 'none', delay: 2.2 });
     gsap.to(cur, { opacity: 0, duration: 2.2, ease: 'power2.inOut', delay: 0.4 });
   };
   let timer = setInterval(next, 5200);
