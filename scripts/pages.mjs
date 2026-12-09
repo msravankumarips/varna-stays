@@ -370,18 +370,13 @@ ${tail(root, 'contact')}`;
 /* ---------------- STAYS ---------------- */
 export function staysPage() {
   const root = '';
-  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: studios, 1BHK and 2BHK homes.', root)}
+  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: 1BHK, 2BHK and 3BHK homes with 100% booking confirmation.', root)}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
   <section class="page-hero" data-bg="olive">
     <h1 class="page-title fade-up">Our<br>Stays</h1>
-    <p class="page-sub fade-up">Studios, 1BHK, 2BHK and 3BHK homes across Hyderabad, every property type for every kind of trip. Each one is warm, design-led and ready to move into for a night or a month.</p>
-    <div class="promise fade-up">
-      <div><strong>1BHK · 2BHK · 3BHK</strong><span>Studios and every apartment size</span></div>
-      <div><strong>100% booking confirmation</strong><span>If your choice is full, we place you in a stay just as good</span></div>
-      <div><strong>Book on WhatsApp</strong><span>Real people, replies within minutes</span></div>
-    </div>
+    <p class="page-sub fade-up">1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
   </section>
   <section class="stays stays-page" data-bg="olive">
     <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
