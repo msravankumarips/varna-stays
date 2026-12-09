@@ -28,11 +28,21 @@ const head = (title, desc, root) => `<!DOCTYPE html>
 const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="bg-layer" aria-hidden="true"></div>
 <div class="preloader" aria-hidden="true">
-  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;color:#fff1c9;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-wrap{position:relative;width:min(46vw,210px);aspect-ratio:1;display:grid;place-items:center}.pl-ring{position:absolute;inset:0;width:100%;height:100%;animation:plspin 1.6s linear infinite}.pl-ring circle{fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round}.pl-ring .t{opacity:.16}.pl-ring .h{stroke-dasharray:70 300;animation:pldash 1.6s ease-in-out infinite}.pl-logo{display:flex;flex-direction:column;align-items:center;gap:.28em;height:auto;animation:plbreathe 2.4s ease-in-out infinite}.pl-logo svg{height:clamp(13px,1.5vw,18px);width:auto;fill:currentColor}@keyframes plspin{to{transform:rotate(360deg)}}@keyframes pldash{0%{stroke-dasharray:20 300}50%{stroke-dasharray:120 300}100%{stroke-dasharray:20 300}}@keyframes plbreathe{50%{opacity:.6}}</style>
-  <div class="pl-wrap">
-    <svg class="pl-ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="47"/><circle class="h" cx="50" cy="50" r="47"/></svg>
-    <div class="pl-logo">${logo()}</div>
-  </div>
+  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-svg{width:min(34vw,150px);height:auto;overflow:visible}.pl-track{fill:none;stroke:#f3dfae;stroke-opacity:.22;stroke-width:1.5}.pl-arc{fill:none;stroke:#f3dfae;stroke-width:2.2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 50px}.pl-fill{fill:#f3dfae;transform-origin:50px 50px}</style>
+  <svg class="pl-svg" viewBox="0 0 100 100">
+    <circle class="pl-fill" cx="50" cy="50" r="46.5" style="transform:scale(0)"/>
+    <circle class="pl-track" cx="50" cy="50" r="46.5"/>
+    <circle class="pl-arc" cx="50" cy="50" r="46.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <svg x="31" y="31" width="38" height="38" viewBox="-2 -2 146 144"><path class="pl-v" fill="#f3dfae" fill-rule="evenodd" d="${WM.varna.letters[0]}"/></svg>
+  </svg>
+  <script>(function(){var r=document.currentScript.parentNode,arc=r.querySelector('.pl-arc'),fill=r.querySelector('.pl-fill'),v=r.querySelector('.pl-v'),p=0,target=.86,done=null,t0=performance.now();
+  function mix(a,b,k){return Math.round(a+(b-a)*k)}
+  function frame(now){var dt=Math.min(64,now-t0);t0=now;var speed=done?0.0055:0.00045;p+=(target-p)*Math.min(1,dt*speed);if(done&&p>.995)p=1;
+  var e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;arc.setAttribute('stroke-dashoffset',(100-100*p).toFixed(2));fill.style.transform='scale('+(e).toFixed(4)+')';fill.style.opacity=(0.15+0.85*e).toFixed(3);
+  v.setAttribute('fill','rgb('+mix(243,150,e)+','+mix(223,67,e)+','+mix(174,23,e)+')');
+  if(p<1)requestAnimationFrame(frame);else if(done)done()}
+  requestAnimationFrame(frame);
+  window.__plFinish=function(){return new Promise(function(res){target=1;done=function(){setTimeout(res,260)};})};})();</script>
 </div>
 <div class="curtain is-cover" aria-hidden="true"></div>
 <div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ${arrow}</div></div>

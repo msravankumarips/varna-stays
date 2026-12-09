@@ -584,8 +584,6 @@ function staysPage() {
 
 /* ---------- boot ---------- */
 function boot() {
-  const pl = document.querySelector('.preloader');
-  if (pl) { pl.classList.add('is-done'); setTimeout(() => pl.remove(), 800); }
   sharedEffects();
   if (PAGE === 'home') home();
   else if (PAGE === 'stay') stay();
@@ -602,4 +600,12 @@ const stable = () => new Promise((res) => {
   requestAnimationFrame(tick);
 });
 const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true })));
-Promise.all([document.fonts?.ready || Promise.resolve(), loaded]).then(stable).then(boot);
+// the loader's ring completes, the circle fills with biscuit and the V turns brown, then it fades
+const finishLoader = () => {
+  const pl = document.querySelector('.preloader');
+  if (!pl) return Promise.resolve();
+  return (window.__plFinish ? window.__plFinish() : Promise.resolve()).then(() => {
+    pl.classList.add('is-done'); setTimeout(() => pl.remove(), 700);
+  });
+};
+Promise.all([document.fonts?.ready || Promise.resolve(), loaded]).then(stable).then(finishLoader).then(boot);
