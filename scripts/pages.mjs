@@ -189,8 +189,8 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <div class="rev-row" data-drag>${reviews}</div>
     ${reviewData.some((r) => r.sample) ? '<p class="rev-note">Sample reviews for preview. Replace with real guest reviews in src/data.js before launch.</p>' : ''}
     <div class="rev-stats">
-      <div><strong>${stays.length}</strong>Design-led apartments</div>
-      <div><strong>2–6</strong>Guests per stay</div>
+      <div><strong>Studio–3BHK</strong>Every stay type, one trusted host</div>
+      <div><strong>100%</strong>Booking confirmation</div>
       <div><strong>24/7</strong>Self check-in support</div>
     </div>
   </section>
