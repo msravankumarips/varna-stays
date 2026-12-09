@@ -112,7 +112,8 @@ document.addEventListener('click', (e) => {
   if (/^(mailto|tel|https?):/.test(href)) return;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin) return;
-  const samePage = url.pathname === location.pathname || (url.pathname.endsWith('/index.html') && /\/$/.test(location.pathname));
+  const clean = (p) => p.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+  const samePage = clean(url.pathname) === clean(location.pathname);
   if (samePage && url.hash) { e.preventDefault(); setMenu(false); scrollTo(url.hash); return; }
   e.preventDefault();
   setMenu(false);
@@ -533,7 +534,7 @@ async function book() {
       if (guests > max) { status.textContent = `Sleeps up to ${max} guests`; status.classList.add('no'); }
       else if (ok) { status.textContent = `Available · ${nights.length} night${nights.length > 1 ? 's' : ''}`; status.classList.add('ok'); }
       else { status.textContent = 'Booked on some of these nights'; status.classList.add('no'); }
-      req.href = `${ROOT}stays/${slug}.html?from=${arrive.value}&to=${depart.value}&guests=${guests}#book`;
+      req.href = `${ROOT}stays/${slug}?from=${arrive.value}&to=${depart.value}&guests=${guests}#book`;
     });
     hint.textContent = `${nights.length} night${nights.length > 1 ? 's' : ''}, ${guests} guest${guests > 1 ? 's' : ''}. ${live ? '' : '(Demo availability)'}`;
   });

@@ -36,21 +36,21 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ${arrow}</div></div>
 <a class="sr-only" href="#main">Skip to content</a>
 <header class="nav${hideLogo ? ' hide-logo' : ''}">
-  <a class="nav-logo" href="${root}index.html" aria-label="Varna Stays home">${logo()}</a>
+  <a class="nav-logo" href="${root || './'}" aria-label="Varna Stays home">${logo()}</a>
   <div class="nav-right${intro ? ' nav-intro' : ''}">
     <nav class="nav-links" aria-label="Main">
-      <a data-roll href="${root}stays.html">Stays</a>
-      <a data-roll href="${root}about.html">About</a>
-      <a data-roll href="${root}contact.html">Contact</a>
+      <a data-roll href="${root}stays">Stays</a>
+      <a data-roll href="${root}about">About</a>
+      <a data-roll href="${root}contact">Contact</a>
     </nav>
-    <a class="btn" data-roll href="${root}book.html">Book Now ${arrow}</a>
+    <a class="btn" data-roll href="${root}book">Book Now ${arrow}</a>
     <button class="btn nav-menu-btn" data-menu-open aria-expanded="false">Menu</button>
   </div>
 </header>
 <div class="menu" aria-hidden="true">
   <button class="btn btn-cream menu-close" data-menu-close>Close</button>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-    <a href="${root}stays.html">Stays</a><a href="${root}about.html">About</a><a href="${root}contact.html">Contact</a><a href="${root}book.html">Book Now ${arrow}</a></div>
+    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
     <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -61,7 +61,7 @@ const footer = (root) => `
 <footer class="footer" data-bg="terracotta">
   <div class="footer-cols">
     <div><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-      <ul><li><a data-roll href="${root}stays.html">Stays</a></li><li><a data-roll href="${root}about.html">About</a></li><li><a data-roll href="${root}contact.html">Contact</a></li></ul></div>
+      <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul></div>
     <div><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
       <ul><li><a data-roll href="${site.instagram}">Instagram</a></li><li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
     <div class="right"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -70,7 +70,7 @@ const footer = (root) => `
   <div class="footer-mark" aria-hidden="true"><div class="fm-track">${Array.from({ length: 4 }, () => `<div class="fm-item">${logo()}</div>`).join('')}</div></div>
   <div class="footer-bottom">
     <span>©2026 Varna Stays · ${site.city}</span>
-    <nav aria-label="Legal"><a data-roll href="${root}imprint.html">Imprint</a><a data-roll href="${root}terms.html">Terms</a><a data-roll href="${root}privacy.html">Privacy</a></nav>
+    <nav aria-label="Legal"><a data-roll href="${root}imprint">Imprint</a><a data-roll href="${root}terms">Terms</a><a data-roll href="${root}privacy">Privacy</a></nav>
   </div>
 </footer>`;
 
@@ -80,7 +80,7 @@ const tail = (root, page) => `
 </body></html>`;
 
 const card = (s, root) => `
-<a class="stay-card" href="${root}stays/${s.slug}.html" data-cursor="Stay Details" data-type="${s.type}">
+<a class="stay-card" href="${root}stays/${s.slug}" data-cursor="Stay Details" data-type="${s.type}">
   <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy" decoding="async"></div>
   <div class="stay-card-meta"><h3>${esc(s.name)}</h3>
     <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
@@ -134,7 +134,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
     <div class="hero-word w2" aria-hidden="true">${mark('stays')}</div>
-    <div class="hero-tag fade-up"><p>Boutique apartment stays in the heart of Hyderabad</p><a class="btn btn-cream" data-roll href="book.html">Book Your Stay ${arrow}</a></div>
+    <div class="hero-tag fade-up"><p>Boutique apartment stays in the heart of Hyderabad</p><a class="btn btn-cream" data-roll href="book">Book Your Stay ${arrow}</a></div>
   </section>
 
   ${statement([[0, 'Between'], [0, 'heritage charm and warm'], [0, 'comfort, a home appears'], [0, 'where you can unwind,'], [0, 'slow down and stay.']], 'olive')}
@@ -144,7 +144,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
   <section class="stays" id="stays" data-bg="olive">
     <div class="sec-head"><div class="chips fade-in"><span class="chip chip-n">${stays.length}</span><span class="chip">Stays</span></div><h2 class="sec-title fade-in">Stays</h2></div>
     <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
-    <div class="stays-more fade-in"><a class="btn btn-lg" data-roll href="stays.html">View All Stays ${arrow}</a></div>
+    <div class="stays-more fade-in"><a class="btn btn-lg" data-roll href="stays">View All Stays ${arrow}</a></div>
   </section>
 
   <section class="hood" data-bg="olive">
@@ -152,7 +152,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
       <div class="chips"><span class="chip chip-n">HYD</span><span class="chip">Neighbourhood</span></div>
       <h2 class="sec-title">Close to everything, far from the noise</h2>
       <p>Our apartments sit on leafy residential streets, a short ride from the lakes, cafés and old-city lanes. Step out for biryani and Irani chai, come back to a quiet room with good light.</p>
-      <a class="btn" data-roll href="about.html">About Varna ${arrow}</a>
+      <a class="btn" data-roll href="about">About Varna ${arrow}</a>
     </div>
     <div class="hood-img" data-par><img src="images/dusk-2.webp" alt="Cane armchair and brass floor lamp beside a window with the Charminar at dusk" loading="lazy" decoding="async"></div>
   </section>
@@ -202,7 +202,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
 
   <section class="cta" data-bg="cream">
     <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
-    <div class="cta-text fade-in"><h2>Your room is ready when you are.</h2><a class="btn btn-lg" data-roll href="book.html">Check Availability ${arrow}</a></div>
+    <div class="cta-text fade-in"><h2>Your room is ready when you are.</h2><a class="btn btn-lg" data-roll href="book">Check Availability ${arrow}</a></div>
   </section>
   ${footer(root)}
 </main>
@@ -282,7 +282,7 @@ ${chrome(root)}
     <p class="note">Illustrative map. The exact address is shared after booking.</p>
   </section>
   <section class="s-others" data-bg="olive">
-    <div class="sec-head"><h2 class="sec-title fade-in">Other Places to Stay</h2><a class="btn" data-roll href="../stays.html">All Stays ${arrow}</a></div>
+    <div class="sec-head"><h2 class="sec-title fade-in">Other Places to Stay</h2><a class="btn" data-roll href="../stays">All Stays ${arrow}</a></div>
     <div class="others-grid">${others.map((o) => card(o, root)).join('')}</div>
   </section>
   ${footer(root)}
@@ -309,9 +309,9 @@ ${chrome(root)}
     <div class="results" id="results">
       ${stays.map((s) => `
       <article class="result" data-slug="${s.slug}" data-guests="${s.guests}">
-        <a class="result-img" href="stays/${s.slug}.html" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy" decoding="async"></a>
+        <a class="result-img" href="stays/${s.slug}" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy" decoding="async"></a>
         <div><div class="chips"><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
-        <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}.html#book">Book This Stay ${arrow}</a></div>
+        <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}#book">Book This Stay ${arrow}</a></div>
       </article>`).join('')}
     </div>
   </section>
@@ -388,7 +388,7 @@ ${chrome(root)}
   </section>
   <section class="cta" data-bg="cream">
     <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
-    <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact.html">Ask Us ${arrow}</a></div>
+    <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact">Ask Us ${arrow}</a></div>
   </section>
   ${footer(root)}
 </main>
