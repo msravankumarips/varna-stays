@@ -36,8 +36,9 @@ const APPEAR = bezier(0.12, 0.23, 0.5, 1);
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
+const BASE_LERP = 0.065; // lower = lazier, silkier glide (Lenis default is 0.1)
 if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1, respectReducedMotion: false, anchors: true });
+  lenis = new Lenis({ lerp: BASE_LERP, smoothWheel: true, wheelMultiplier: 0.9, respectReducedMotion: false, anchors: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -383,8 +384,8 @@ function tunnel() {
       let f = 1;
       if (scroll > z.A && scroll <= z.B) f = 1 - (1 - MIN) * smooth((scroll - z.A) / (z.B - z.A));
       else if (scroll > z.B && scroll < z.C) f = MIN + (1 - MIN) * smooth((scroll - z.B) / (z.C - z.B));
-      lenis.virtualScroll.options.wheelMultiplier = f;
-      lenis.options.lerp = 0.1 * (0.45 + 0.55 * f);
+      lenis.virtualScroll.options.wheelMultiplier = 0.9 * f;
+      lenis.options.lerp = BASE_LERP * (0.45 + 0.55 * f);
     });
     let braking = false;
     ScrollTrigger.create({
