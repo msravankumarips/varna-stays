@@ -81,7 +81,7 @@ const tail = (root, page) => `
 
 const card = (s, root) => `
 <a class="stay-card" href="${root}stays/${s.slug}.html" data-cursor="Stay Details" data-type="${s.type}">
-  <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy"></div>
+  <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy" decoding="async"></div>
   <div class="stay-card-meta"><h3>${esc(s.name)}</h3>
     <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
 </a>`;
@@ -93,7 +93,7 @@ const statement = (lines, bg) => `
 
 const pimg = (src, alt, n, label, bg) => `
 <section class="pimg" data-bg="${bg}" data-pimg>
-  <div class="pimg-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy"></div>
+  <div class="pimg-frame"><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></div>
   <div class="pimg-info chips"><span class="chip chip-n chip-solid">${esc(n)}</span><span class="chip">${esc(label)}</span></div>
 </section>`;
 
@@ -124,7 +124,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
 <main id="main">
   <section class="hero" data-bg="olive" data-hero>
     <div class="hero-media"><div class="hero-slides">
-      <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high">
+      <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high" decoding="async">
       <img class="hs" src="images/bedroom-door.webp" alt="" decoding="async">
       <img class="hs" src="images/stays/terrace-residence-2.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-2.webp" alt="" decoding="async">
@@ -154,7 +154,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
       <p>Our apartments sit on leafy residential streets, a short ride from the lakes, cafés and old-city lanes. Step out for biryani and Irani chai, come back to a quiet room with good light.</p>
       <a class="btn" data-roll href="about.html">About Varna ${arrow}</a>
     </div>
-    <div class="hood-img" data-par><img src="images/dusk-2.webp" alt="Cane armchair and brass floor lamp beside a window with the Charminar at dusk" loading="lazy"></div>
+    <div class="hood-img" data-par><img src="images/dusk-2.webp" alt="Cane armchair and brass floor lamp beside a window with the Charminar at dusk" loading="lazy" decoding="async"></div>
   </section>
 
   <section class="tunnel" data-bg="olive" data-tunnel>
@@ -201,7 +201,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
   </section>
 
   <section class="cta" data-bg="cream">
-    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy"></div>
+    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
     <div class="cta-text fade-in"><h2>Your room is ready when you are.</h2><a class="btn btn-lg" data-roll href="book.html">Check Availability ${arrow}</a></div>
   </section>
   ${footer(root)}
@@ -247,12 +247,12 @@ ${chrome(root)}
       <p class="s-sub fade-up">Boutique apartment stay in Hyderabad</p>
     </div>
     <div class="s-gallery">
-      ${s.images.map(([cap, img], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(s.name)}: ${esc(cap)}" loading="lazy"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
+      ${s.images.map(([cap, img], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(s.name)}: ${esc(cap)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
     </div>
   </section>
   <section class="s-desc" data-bg="cream">
     <div class="fade-in"><span class="label">Description</span><p>${esc(s.description)}</p></div>
-    <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.name)}: ${esc(s.images[2][0])}" loading="lazy"></div>
+    <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.name)}: ${esc(s.images[2][0])}" loading="lazy" decoding="async"></div>
   </section>
   <section class="s-features" data-bg="cream">
     <div><h2 class="sec-title fade-in">Features</h2><p class="note">Sample details. Confirm before launch.</p></div>
@@ -309,7 +309,7 @@ ${chrome(root)}
     <div class="results" id="results">
       ${stays.map((s) => `
       <article class="result" data-slug="${s.slug}" data-guests="${s.guests}">
-        <a class="result-img" href="stays/${s.slug}.html" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy"></a>
+        <a class="result-img" href="stays/${s.slug}.html" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy" decoding="async"></a>
         <div><div class="chips"><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
         <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}.html#book">Book This Stay ${arrow}</a></div>
       </article>`).join('')}
@@ -387,7 +387,7 @@ ${chrome(root)}
     <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
   </section>
   <section class="cta" data-bg="cream">
-    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy"></div>
+    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
     <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact.html">Ask Us ${arrow}</a></div>
   </section>
   ${footer(root)}

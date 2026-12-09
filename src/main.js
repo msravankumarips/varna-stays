@@ -47,10 +47,9 @@ if (!reduce) {
   lenis.options.virtualScroll = (data) => {
     if (!data.event || !data.event.type.includes('wheel')) return true;
     let d = Math.max(-STEP, Math.min(STEP, data.deltaY));
-    const ahead = lenis.targetScroll - lenis.animatedScroll;
-    if (d > 0 && ahead > LEAD()) d = 0;
-    if (d < 0 && ahead < -LEAD()) d = 0;
-    data.deltaY = d;
+    const ahead = (lenis.targetScroll - lenis.animatedScroll) * Math.sign(d || 1);
+    const room = Math.max(0, 1 - Math.max(0, ahead) / LEAD()); // fades smoothly to 0 near the limit
+    data.deltaY = d * room * room;
     return true;
   };
   lenis.on('scroll', ScrollTrigger.update);
@@ -606,7 +605,16 @@ function boot() {
   else if (PAGE === 'contact') contact();
   else if (PAGE === 'stays') staysPage();
   else { reveal(); fadeUps(0.45); }
-  addEventListener('load', () => ScrollTrigger.refresh());
+  // when the last images finish loading, re-measure only if the page height really changed,
+  // and wait until scrolling has come to rest so nothing jumps under the visitor
+  let h0 = document.documentElement.scrollHeight;
+  const settleRefresh = () => {
+    const h1 = document.documentElement.scrollHeight;
+    if (Math.abs(h1 - h0) < 2) return;
+    const tryNow = () => { if (lenis && Math.abs(lenis.velocity) > 0.5) return setTimeout(tryNow, 200); h0 = h1; ScrollTrigger.refresh(); };
+    tryNow();
+  };
+  addEventListener('load', settleRefresh);
   document.documentElement.classList.add('booted');
 }
 // wait for fonts, the load event and a stable viewport size (embedded previews resize while opening)
