@@ -290,9 +290,9 @@ function tunnel() {
   const objs = $$('.tobj', tun);
   const words = $$('.tw', tun);
   const arch = $('.tunnel-arch', tun);
-  // the tunnel's animation finishes at HOLD; the rest of the section is a quiet dark pause
-  // (desktop 960vh with 780vh of animation, mobile 480vh with 340vh)
-  const HOLD = mobile() ? 240 / 380 : 680 / 860;
+  // the tunnel's animation finishes at HOLD; a short dark beat follows
+  // (desktop 820vh with 780vh of animation, mobile 380vh with 340vh)
+  const HOLD = mobile() ? 240 / 280 : 680 / 720;
   const rx = () => innerWidth * (mobile() ? 0.34 : 0.27);
   const ry = () => innerHeight * 0.26;
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
@@ -352,20 +352,42 @@ function tunnel() {
   gsap.to(prog, { p: 1, ease: 'none', onUpdate: () => render(Math.min(1, prog.p / HOLD)), scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1 } });
   addEventListener('resize', () => render(Math.min(1, prog.p / HOLD)));
 
-  // speed breaker: a fast flick through the tunnel is caught at the end of the animation and
-  // held for a moment in the calm dark, so the next section never shoots past.
-  let braking = false;
-  ScrollTrigger.create({
-    trigger: tun,
-    start: () => `top+=${(tun.offsetHeight - innerHeight) * HOLD} top`,
-    onEnter: (self) => {
-      if (!lenis || braking || Math.abs(self.getVelocity()) < 900) return;
-      braking = true;
-      lenis.scrollTo(self.start + 2, { immediate: true, force: true });
-      lenis.stop();
-      setTimeout(() => { lenis.start(); braking = false; }, 750);
-    },
-  });
+  // speed breaker: as the tunnel ends the page gets "heavier". Wheel input is damped and the
+  // smoothing softens, strongest right at the end of the tunnel, then eases back to normal over
+  // the first part of the next section. A hard flick is also caught at the end of the tunnel.
+  if (lenis && lenis.virtualScroll) {
+    const next = tun.nextElementSibling;
+    const zone = () => {
+      const range = tun.offsetHeight - innerHeight;
+      const B = tun.offsetTop + range * HOLD;
+      return { A: tun.offsetTop + range * HOLD * 0.86, B, C: (next ? next.offsetTop : B + innerHeight) + innerHeight * 0.55 };
+    };
+    let z = zone();
+    addEventListener('resize', () => { z = zone(); });
+    ScrollTrigger.addEventListener('refresh', () => { z = zone(); });
+    const MIN = 0.22;
+    const smooth = (t) => t * t * (3 - 2 * t);
+    lenis.on('scroll', ({ scroll }) => {
+      let f = 1;
+      if (scroll > z.A && scroll <= z.B) f = 1 - (1 - MIN) * smooth((scroll - z.A) / (z.B - z.A));
+      else if (scroll > z.B && scroll < z.C) f = MIN + (1 - MIN) * smooth((scroll - z.B) / (z.C - z.B));
+      lenis.virtualScroll.options.wheelMultiplier = f;
+      lenis.options.lerp = 0.1 * (0.45 + 0.55 * f);
+    });
+    let braking = false;
+    ScrollTrigger.create({
+      trigger: tun,
+      start: () => `top+=${(tun.offsetHeight - innerHeight) * HOLD} top`,
+      onEnter: (self) => {
+        if (braking || Math.abs(self.getVelocity()) < 900) return;
+        braking = true;
+        lenis.scrollTo(self.start + 2, { immediate: true, force: true });
+        lenis.stop();
+        setTimeout(() => { lenis.start(); braking = false; }, 450);
+      },
+    });
+  }
+
 
   tl.to({}, { duration: 0.04 });
 }
