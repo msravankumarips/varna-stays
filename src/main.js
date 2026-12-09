@@ -570,10 +570,10 @@ function contact() {
   $('#contact-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = (id) => $(id).value.trim();
-    const out = $('#form-msg'), hint = $('#c-hint');
-    hint.classList.remove('err'); out.classList.remove('err');
+    const out = $('#form-msg');
+    out.classList.remove('err');
     if (!v('#c-name') || !v('#c-phone')) { out.classList.add('err'); out.textContent = 'Please add your name and phone number.'; return; }
-    if (!stay.value && !type.value) { hint.classList.add('err'); hint.innerHTML = 'Please choose a stay <strong>or</strong> an apartment type (either one is enough).'; return; }
+    if (!stay.value && !type.value) { out.classList.add('err'); out.innerHTML = 'Please choose a stay <strong>or</strong> an apartment type.'; stay.focus(); return; }
     const st = stay.value ? stay.selectedOptions[0].text : 'Any stay';
     const ty = type.value || 'Any type';
     const from = v('#c-from'), to = v('#c-to');

@@ -399,3 +399,6 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 
 /* nothing of the hero shows before the opening animation takes over */
 html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.booted) .hero-tag { opacity: 0; }
+.form-or { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.or-word { padding: 0 10px; font-size: 18px; opacity: 0.75; }
+@media (max-width: 760px) { .form-or { grid-template-columns: minmax(0, 1fr); } .or-word { padding: 2px 0; text-align: center; } }

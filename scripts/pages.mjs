@@ -354,9 +354,9 @@ ${chrome(root)}
       <div class="form-row"><div class="field"><label for="c-name">NAME</label><input id="c-name" required autocomplete="name"></div>
       <div class="field"><label for="c-phone">PHONE / WHATSAPP</label><input id="c-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
       <div class="field"><label for="c-email">EMAIL</label><input id="c-email" type="email" autocomplete="email"></div>
-      <div class="form-row"><div class="field"><label for="c-stay">STAY</label><select id="c-stay"><option value="">Any stay</option>${stays.map((s) => `<option value="${s.slug}" data-type="${s.type}">${esc(s.name)} (${s.type})</option>`).join('')}</select></div>
+      <div class="form-row form-or"><div class="field"><label for="c-stay">STAY</label><select id="c-stay"><option value="">Any stay</option>${stays.map((s) => `<option value="${s.slug}" data-type="${s.type}">${esc(s.name)} (${s.type})</option>`).join('')}</select></div>
+      <span class="or-word" aria-hidden="true">or</span>
       <div class="field"><label for="c-type">APARTMENT TYPE</label><select id="c-type"><option value="">Any type</option>${apartmentTypes.map((t) => `<option value="${t}">${t}</option>`).join('')}</select></div></div>
-      <p class="hint" id="c-hint">Choose a stay <strong>or</strong> an apartment type, either one is enough.</p>
       <div class="form-row"><div class="field"><label for="c-from">CHECK-IN</label><input id="c-from" type="date"></div>
       <div class="field"><label for="c-to">CHECK-OUT</label><input id="c-to" type="date"></div></div>
       <div class="field"><label for="c-guests">GUESTS</label><select id="c-guests">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
