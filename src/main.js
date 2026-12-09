@@ -600,7 +600,7 @@ const stable = () => new Promise((res) => {
   requestAnimationFrame(tick);
 });
 const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true })));
-// the loader's ring completes, the circle fills with biscuit and the V turns brown, then it fades
+// the Loading... screen fades away once the page is ready
 const finishLoader = () => {
   const pl = document.querySelector('.preloader');
   if (!pl) return Promise.resolve();

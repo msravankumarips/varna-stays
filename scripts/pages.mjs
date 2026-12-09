@@ -28,26 +28,8 @@ const head = (title, desc, root) => `<!DOCTYPE html>
 const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="bg-layer" aria-hidden="true"></div>
 <div class="preloader" aria-hidden="true">
-  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-svg{width:min(36vw,160px);height:auto;overflow:visible}.pl-dots{fill:none;stroke:#f3dfae;stroke-width:2.1;stroke-linecap:round;stroke-dasharray:0 4.87}.pl-dots.dim{stroke-opacity:.3}.pl-needle{stroke:#f3dfae;stroke-width:1.8;stroke-linecap:round}.pl-hub{fill:#f3dfae}</style>
-  <svg class="pl-svg" viewBox="0 0 100 100">
-    <defs><clipPath id="pl-clip"><path class="pl-wedge-clip" d="M50 50Z"/></clipPath></defs>
-    <path class="pl-wedge" fill="#f3dfae" d="M50 50Z"/>
-    <circle class="pl-dots dim" cx="50" cy="50" r="46.5" pathLength="300"/>
-    <circle class="pl-dots" cx="50" cy="50" r="46.5" pathLength="300" clip-path="url(#pl-clip)"/>
-    <svg x="31" y="31" width="38" height="38" viewBox="-2 -2 146 144"><path class="pl-v" fill="#f3dfae" fill-rule="evenodd" d="${WM.varna.letters[0]}"/></svg>
-    <line class="pl-needle" x1="50" y1="50" x2="50" y2="5"/>
-    <circle class="pl-hub" cx="50" cy="50" r="1.9"/>
-  </svg>
-  <script>(function(){var r=document.currentScript.parentNode,w=r.querySelector('.pl-wedge'),wc=r.querySelector('.pl-wedge-clip'),nd=r.querySelector('.pl-needle'),v=r.querySelector('.pl-v'),p=0,target=.88,done=null,t0=performance.now();
-  function wedge(R,a){if(a<=0)return 'M50 50Z';if(a>=6.2831)return 'M50 '+(50-R)+'A'+R+' '+R+' 0 1 1 49.999 '+(50-R)+'Z';var x=50+R*Math.sin(a),y=50-R*Math.cos(a);return 'M50 50L50 '+(50-R)+'A'+R+' '+R+' 0 '+(a>Math.PI?1:0)+' 1 '+x.toFixed(3)+' '+y.toFixed(3)+'Z'}
-  function mix(a,b,k){return Math.round(a+(b-a)*k)}
-  function frame(now){var dt=Math.min(64,now-t0);t0=now;var speed=done?0.0055:0.00045;p+=(target-p)*Math.min(1,dt*speed);if(done&&p>.996)p=1;
-  var a=p*6.28319;w.setAttribute('d',wedge(45.2,a));wc.setAttribute('d',wedge(52,a));
-  nd.setAttribute('x2',(50+45*Math.sin(a)).toFixed(3));nd.setAttribute('y2',(50-45*Math.cos(a)).toFixed(3));
-  v.setAttribute('fill','rgb('+mix(243,150,p)+','+mix(223,67,p)+','+mix(174,23,p)+')');
-  if(p<1)requestAnimationFrame(frame);else{nd.style.opacity=0;if(done)done()}}
-  requestAnimationFrame(frame);
-  window.__plFinish=function(){return new Promise(function(res){target=1;done=function(){setTimeout(res,280)};})};})();</script>
+  <style>.preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0e1201;transition:opacity .6s cubic-bezier(.12,.23,.5,1),visibility .6s}.preloader.is-done{opacity:0;visibility:hidden}.pl-word{font-family:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;font-size:clamp(28px,3.4vw,52px);letter-spacing:-.02em;line-height:1;display:flex;align-items:baseline}.pl-word span,.pl-word i{display:inline-block;font-style:normal;color:#f3dfae;animation:plc 1.8s cubic-bezier(.65,0,.35,1) infinite}.pl-word i{animation-name:pld}@keyframes plc{0%,100%{color:#f3dfae;transform:translateY(0)}35%{color:#bc6f45;transform:translateY(-.12em)}60%{color:#964317;transform:translateY(0)}}@keyframes pld{0%,100%{color:#f3dfae;opacity:.25}40%{color:#bc6f45;opacity:1}70%{color:#964317;opacity:1}}</style>
+  <div class="pl-word"><span style="animation-delay:0.00s">L</span><span style="animation-delay:0.09s">o</span><span style="animation-delay:0.18s">a</span><span style="animation-delay:0.27s">d</span><span style="animation-delay:0.36s">i</span><span style="animation-delay:0.45s">n</span><span style="animation-delay:0.54s">g</span><i style="animation-delay:0.63s">.</i><i style="animation-delay:0.81s">.</i><i style="animation-delay:0.99s">.</i></div>
 </div>
 <div class="curtain is-cover" aria-hidden="true"></div>
 <div class="cursor is-hidden" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-pill"><span class="cursor-label"></span> ${arrow}</div></div>
