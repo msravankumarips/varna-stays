@@ -290,6 +290,9 @@ function tunnel() {
   const objs = $$('.tobj', tun);
   const words = $$('.tw', tun);
   const arch = $('.tunnel-arch', tun);
+  // the tunnel's animation finishes at HOLD; the rest of the section is a quiet dark pause
+  // (desktop 960vh with 780vh of animation, mobile 480vh with 340vh)
+  const HOLD = mobile() ? 240 / 380 : 680 / 860;
   const rx = () => innerWidth * (mobile() ? 0.34 : 0.27);
   const ry = () => innerHeight * 0.26;
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
@@ -303,14 +306,14 @@ function tunnel() {
   words.forEach((w, i) => {
     wt.to(w, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.1, ease: 'sine.out' }, 0.3 + i * 0.55);
   });
-  wt.to(words, { yPercent: -110, rotate: -3, opacity: 0, duration: 0.8, stagger: 0.18, ease: 'sine.in' }, 7.9);
+  wt.to(words, { yPercent: -110, rotate: -3, opacity: 0, duration: 0.8, stagger: 0.18, ease: 'sine.in' }, HOLD * 10 - 1.45);
   wt.to({}, { duration: 0.05 }, 9.95);
 
   // line-drawn arch zooms toward the viewer behind the text
   tl.fromTo(arch, { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 0.32, duration: 0.16, ease: 'power1.out' }, 0.32)
     .to(arch, { scale: 7, opacity: 0.18, duration: 0.42, ease: 'power2.in' }, 0.48)
     .to(arch, { opacity: 0, duration: 0.06 }, 0.86)
-    .to({}, { duration: 0.12 }, 0.92); // a calm, empty beat before the next section
+    .to({}, { duration: 0.92 / HOLD - 0.92 }, 0.92); // a calm, empty beat before the next section
 
   // objects: a true depth tunnel. Every item sits at its own distance; all of them move toward
   // the viewer together, so each one emerges from the dark as a speck near the centre, grows,
@@ -330,7 +333,6 @@ function tunnel() {
     return { o, sf, z0: 0.32 + i * 0.1, ox: Math.cos(ang) * rad * 3.4, oy: sy * (0.7 + Math.abs(Math.sin(ang)) * rad * 1.6) };
   });
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const HOLD = 0.885; // the tunnel finishes here; the rest of the section is a short quiet pause
   const SPEED = 0.32 + (n - 1) * 0.1; // the last item reaches the camera at the end of the section
   const render = (p) => {
     const vw = innerWidth / 100;
@@ -349,6 +351,21 @@ function tunnel() {
   render(0);
   gsap.to(prog, { p: 1, ease: 'none', onUpdate: () => render(Math.min(1, prog.p / HOLD)), scrollTrigger: { trigger: tun, start: 'top top', end: 'bottom bottom', scrub: 1 } });
   addEventListener('resize', () => render(Math.min(1, prog.p / HOLD)));
+
+  // speed breaker: a fast flick through the tunnel is caught at the end of the animation and
+  // held for a moment in the calm dark, so the next section never shoots past.
+  let braking = false;
+  ScrollTrigger.create({
+    trigger: tun,
+    start: () => `top+=${(tun.offsetHeight - innerHeight) * HOLD} top`,
+    onEnter: (self) => {
+      if (!lenis || braking || Math.abs(self.getVelocity()) < 900) return;
+      braking = true;
+      lenis.scrollTo(self.start + 2, { immediate: true, force: true });
+      lenis.stop();
+      setTimeout(() => { lenis.start(); braking = false; }, 750);
+    },
+  });
 
   tl.to({}, { duration: 0.04 });
 }

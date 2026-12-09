@@ -175,7 +175,7 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 .hood-img img { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; object-fit: cover; }
 
 /* tunnel */
-.tunnel { position: relative; height: 880vh; }
+.tunnel { position: relative; height: 960vh; }
 .tunnel-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .tunnel-head { position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 var(--pad); }
 .tunnel-head h2 { font-size: clamp(40px, 6.4vw, 116px); white-space: nowrap; letter-spacing: -0.03em; line-height: 1; }
@@ -379,7 +379,7 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
   .footer-cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .footer-cols .right { text-align: left; }
   .footer-cols .right .chips, .footer-cols .right ul { justify-content: flex-start; align-items: flex-start; }
-  .tunnel { height: 400vh; }
+  .tunnel { height: 480vh; }
   .tunnel-head h2 { white-space: normal; font-size: 12vw; flex-wrap: wrap; row-gap: 0.1em; }
   .rev-stats { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .g-item, .g-item:nth-child(n) { width: 86%; margin: 0; }
