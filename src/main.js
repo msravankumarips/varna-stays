@@ -123,15 +123,14 @@ function sharedEffects() {
   // card fade 0.6 -> 1
   $$('.stay-card').forEach((card) => {
     gsap.fromTo(card, { opacity: 0.6 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true } });
-    // title: exactly Casa's tile reveal. Each word sits in its own mask, starts 50px low and
-    // tilted 8deg from its bottom centre, and springs upright once the tile comes into view.
+    // title: a soft fade that sweeps in from the left. The letters themselves never move;
+    // a feathered mask slides across and uncovers them.
     const h = card.querySelector('.stay-card-meta h3');
     if (h) {
-      h.innerHTML = h.textContent.trim().split(/\s+/).map((w) => `<span class="tm"><span class="tmw">${w}</span></span>`).join(' ');
-      const ws = $$('.tmw', h);
-      gsap.set(ws, { y: 50, rotate: 8 });
+      h.classList.add('fade-wipe');
+      gsap.set(h, { '--wipe': '100%' });
       ScrollTrigger.create({ trigger: h, start: 'top 92%', once: true,
-        onEnter: () => gsap.to(ws, { y: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06 }) });
+        onEnter: () => gsap.to(h, { '--wipe': '0%', duration: 1.4, ease: 'power2.out' }) });
     }
   });
   // statement: scroll-scrubbed word reveal
