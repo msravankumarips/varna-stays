@@ -123,6 +123,15 @@ function sharedEffects() {
   // card fade 0.6 -> 1
   $$('.stay-card').forEach((card) => {
     gsap.fromTo(card, { opacity: 0.6 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 55%', scrub: true } });
+    // title spreads open with the scroll: letters start packed tight and expand to their place
+    const h = card.querySelector('.stay-card-meta h3');
+    if (h) {
+      h.innerHTML = [...h.textContent].map((c) => `<span class="ch-s">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+      const chs = $$('.ch-s', h), mid = (chs.length - 1) / 2;
+      gsap.fromTo(chs, { x: (i) => (mid - i) * 0.55 + 'em', opacity: 0, scaleX: 0.6 },
+        { x: 0, opacity: 1, scaleX: 1, ease: 'none', stagger: { each: 0.012, from: 'center' },
+          scrollTrigger: { trigger: h, start: 'top bottom', end: 'top 62%', scrub: 1.2 } });
+    }
   });
   // statement: scroll-scrubbed word reveal
   $$('[data-words]').forEach((p) => {
@@ -139,11 +148,32 @@ function sharedEffects() {
     gsap.to(info, { opacity: 1, duration: 0.8, ease: APPEAR, scrollTrigger: { trigger: sec, start: 'top 15%', toggleActions: 'play none none reverse' } });
     gsap.to(frame, { opacity: 0.75, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true } });
   });
-  // philosophy line icons draw in
-  $$('.box').forEach((box) => {
-    const shapes = $$('path, circle', box.querySelector('svg'));
+  // philosophy icons: the lines draw themselves with the scroll, then each icon keeps a quiet
+  // life of its own (rings orbit, the sun turns and breathes, the door's lamps glow in turn)
+  $$('.box').forEach((box, bi) => {
+    const svg = box.querySelector('svg');
+    if (!svg) return;
+    const shapes = $$('path, circle', svg);
     shapes.forEach((s) => { const l = s.getTotalLength ? s.getTotalLength() : 200; s.style.strokeDasharray = l; s.style.strokeDashoffset = l; });
-    gsap.to(shapes, { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.04, scrollTrigger: { trigger: box, start: 'top 80%', once: true } });
+    gsap.to(shapes, { strokeDashoffset: 0, ease: 'none', stagger: 0.05,
+      scrollTrigger: { trigger: box, start: 'top 90%', end: 'top 35%', scrub: 1.2 } });
+    gsap.fromTo(svg, { scale: 0.7, rotate: -20, transformOrigin: '50% 50%' }, { scale: 1, rotate: 0, ease: 'none',
+      scrollTrigger: { trigger: box, start: 'top 90%', end: 'top 35%', scrub: 1.2 } });
+    const circles = $$('circle', svg);
+    if (bi % 3 === 0) {
+      circles.forEach((c, i) => gsap.to(c, { rotate: i % 2 ? -360 : 360, svgOrigin: '40 40', duration: 14 + i * 4, ease: 'none', repeat: -1 }));
+      gsap.to(circles, { attr: { r: '+=2' }, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.5 });
+    } else if (bi % 3 === 1) {
+      const rays = $$('path', svg);
+      gsap.to(rays, { rotate: 360, svgOrigin: '40 40', duration: 30, ease: 'none', repeat: -1 });
+      gsap.to(rays, { scale: 0.82, svgOrigin: '40 40', duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: 0.08, repeat: -1, yoyo: true } });
+      gsap.to(circles, { attr: { r: 14 }, duration: 2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    } else {
+      const knobs = circles;
+      gsap.set(knobs, { fill: 'currentColor', fillOpacity: 0 });
+      gsap.to(knobs, { fillOpacity: 0.9, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: { each: 0.45, repeat: -1, yoyo: true } });
+      gsap.to(svg, { y: -3, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    }
   });
   // footer wordmark rises
   const track = $('.fm-track');

@@ -394,3 +394,5 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
 
 .tunnel-head .tw { display: inline-block; will-change: transform, opacity; backface-visibility: hidden; }
+.stay-card-meta h3 .ch-s { display: inline-block; will-change: transform, opacity; }
+.box-top svg { overflow: visible; }
