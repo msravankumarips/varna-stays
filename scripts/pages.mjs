@@ -10,20 +10,39 @@ const arrow = '↗';
 const icoArea = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>';
 const icoGuest = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>';
 
-const head = (title, desc, root) => `<!DOCTYPE html>
+const SITE = 'https://varnastays.com';
+const head = (title, desc, root, path = '/', image = 'default') => {
+  const url = SITE + path, img = `${SITE}/images/og/${image}.jpg`;
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Varna Stays">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${root}images/hero.webp">
+<meta property="og:image" content="${img}">
+<meta property="og:image:secure_url" content="${img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Varna Stays: warm, design-led apartment stays in Hyderabad">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${img}">
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${SITE}/images/og/default.jpg">
 <link rel="stylesheet" href="${root}assets/app.css?v=${VER}">
 </head>`;
+};
 
 const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="bg-layer" aria-hidden="true"></div>
@@ -118,7 +137,7 @@ export function home() {
     <article class="rev-card"><div class="rev-stars"><span class="stars">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span><span>${r.rating}.0/5</span></div>
       <blockquote>“${esc(r.text)}”</blockquote>
       <div class="rev-who"><span>${esc(r.name[0])}</span><span>${esc(r.name)}</span><span class="rev-stay">${esc(r.stay)}</span>${r.sample ? '<span class="rev-sample">Sample</span>' : r.source ? `<span class="rev-src">${esc(r.source)}</span>` : ''}</div></article>`).join('');
-  return `${head('Varna Stays • Boutique Apartment Stays in Hyderabad', 'Warm, design-led apartment stays in Hyderabad: Courtyard Studio, The Palm Suite and Terrace Residence.', root)}
+  return `${head('Varna Stays • Boutique Apartment Stays in Hyderabad', 'Warm, design-led 1BHK, 2BHK and 3BHK apartment stays in Hyderabad. 100% booking confirmation, self check-in any time from 11 AM. Book on WhatsApp.', root, '/')}
 <body data-theme="olive">
 ${chrome(root, { hideLogo: true, intro: true })}
 <main id="main">
@@ -235,7 +254,7 @@ export function stay(s) {
   const root = '../';
   const others = stays.filter((o) => o.slug !== s.slug);
   const [first, ...rest] = s.name.split(' ');
-  return `${head(`${s.name} • Boutique Stay in Hyderabad • Varna Stays`, s.blurb, root)}
+  return `${head(`${s.name} • Boutique Stay in Hyderabad • Varna Stays`, s.blurb, root, `/stays/${s.slug}`, s.slug)}
 <body data-theme="olive">
 ${chrome(root)}
 <a class="btn btn-lg sticky-cta" data-roll href="#book">Book This Stay ${arrow}</a>
@@ -293,7 +312,7 @@ ${tail(root, 'stay')}`;
 /* ---------------- BOOK ---------------- */
 export function book() {
   const root = '';
-  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Check availability for Varna Stays apartments in Hyderabad.', root)}
+  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Check availability and book a Varna Stays apartment in Hyderabad on WhatsApp. 100% booking confirmation.', root, '/book')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -323,7 +342,7 @@ ${tail(root, 'book')}`;
 /* ---------------- ABOUT ---------------- */
 export function about() {
   const root = '';
-  return `${head('About • Varna Stays Hyderabad', 'The story and philosophy behind Varna Stays.', root)}
+  return `${head('About • Varna Stays Hyderabad', 'How Varna Stays began with one apartment and a family wedding, and why every stay should feel like coming home.', root, '/about')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -343,7 +362,7 @@ ${tail(root, 'about')}`;
 /* ---------------- CONTACT ---------------- */
 export function contact() {
   const root = '';
-  return `${head('Contact • Varna Stays Hyderabad', 'Get in touch with Varna Stays.', root)}
+  return `${head('Contact • Varna Stays Hyderabad', 'Ask about a stay, dates or an apartment type. Varna Stays replies on WhatsApp within minutes.', root, '/contact')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -375,7 +394,7 @@ ${tail(root, 'contact')}`;
 /* ---------------- STAYS ---------------- */
 export function staysPage() {
   const root = '';
-  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: 1BHK, 2BHK and 3BHK homes with 100% booking confirmation.', root)}
+  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: 1BHK, 2BHK and 3BHK homes with 100% booking confirmation.', root, '/stays')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -397,7 +416,7 @@ ${tail(root, 'stays')}`;
 
 export function legal(title) {
   const root = '';
-  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root)}
+  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root, '/' + title.toLowerCase())}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
