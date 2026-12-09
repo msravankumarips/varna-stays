@@ -120,11 +120,11 @@ ${chrome(root, { hideLogo: true, intro: true })}
   <section class="hero" data-bg="olive" data-hero>
     <div class="hero-media"><div class="hero-slides">
       <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high">
-      <img class="hs" src="images/bedroom-door.webp" alt="" loading="lazy">
-      <img class="hs" src="images/stays/terrace-residence-2.webp" alt="" loading="lazy">
-      <img class="hs" src="images/parallax-2.webp" alt="" loading="lazy">
-      <img class="hs" src="images/stays/courtyard-studio-1.webp" alt="" loading="lazy">
-      <img class="hs" src="images/parallax-1.webp" alt="" loading="lazy">
+      <img class="hs" src="images/bedroom-door.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/terrace-residence-2.webp" alt="" decoding="async">
+      <img class="hs" src="images/parallax-2.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/courtyard-studio-1.webp" alt="" decoding="async">
+      <img class="hs" src="images/parallax-1.webp" alt="" decoding="async">
     </div></div>
     <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>

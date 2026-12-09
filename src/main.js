@@ -225,6 +225,7 @@ function home() {
   store.set('varna-intro', '1');
   const E_TEXT = bezier(0.52, 0, 0, 1);  // letter rise
   const E_MOVE = bezier(0.8, 0, 0, 1);   // stage transitions
+  const E_SOFT = bezier(0.65, 0, 0.35, 1); // smooth in-out for the split and the opening
   const W = innerWidth, H = innerHeight;
   const r1 = w1.getBoundingClientRect(), r2 = w2.getBoundingClientRect();
   const c1 = { x: r1.left + r1.width / 2, y: r1.top + r1.height / 2 };
@@ -254,16 +255,18 @@ function home() {
   tl.to(chA, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.4)
     .to(chB, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.6)
     .to([w1, w2], { filter: 'blur(0px)', duration: 1, ease: E_TEXT }, 0.4)
-    // 2. words glide apart horizontally
-    .to(w1, { ...S2a, duration: 1.6, ease: E_MOVE }, 1.5)
-    .to(w2, { ...S2b, duration: 1.6, ease: E_MOVE }, 1.5)
-    // 3. image grows from a point through a pill to full screen; words glide to the corners
-    .fromTo(media, { clipPath: 'inset(50% 50% 50% 50% round 2000px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, duration: 1.6, ease: E_MOVE, immediateRender: false }, 2.9)
-    .to(img, { scale: 1, duration: 2.4, ease: E_MOVE }, 2.9)
-    .to([w1, w2], { y: 0, duration: 1.6, ease: E_MOVE }, 2.9)
+    // 2. words glide far apart horizontally on a soft in-out curve
+    .to(w1, { x: S2a.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
+    .to(w2, { x: S2b.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
+    // 3. while they are still travelling, VARNA drifts up and STAYS down to the corners and the
+    //    image opens from a point through a pill to full screen: one continuous motion
+    .fromTo(media, { clipPath: 'inset(50% 50% 50% 50% round 2000px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, duration: 2.1, ease: E_SOFT, immediateRender: false }, 2.55)
+    .fromTo(w1, { y: S2a.y }, { y: 0, duration: 2.1, ease: E_SOFT, immediateRender: false }, 2.55)
+    .fromTo(w2, { y: S2b.y }, { y: 0, duration: 2.1, ease: E_SOFT, immediateRender: false }, 2.55)
+    .to(img, { scale: 1, duration: 2.8, ease: 'power2.out' }, 2.55)
     // 4. nav and tagline
-    .to(navR, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.0)
-    .to(tag, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.1);
+    .to(navR, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.2)
+    .to(tag, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.3);
   if (seen) tl.timeScale(1.15);
 }
 
@@ -273,12 +276,21 @@ function slideshow() {
   let i = 0;
   // continue from wherever the intro left the first slide (no jump), then drift slowly like the rest
   gsap.to(slides[0], { scale: 1.06, duration: 7, ease: 'none' });
-  const next = () => {
-    const cur = slides[i]; i = (i + 1) % slides.length; const nx = slides[i];
-    gsap.set(nx, { zIndex: 2 }); gsap.set(cur, { zIndex: 1 });
-    gsap.fromTo(nx, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1.05, duration: 2.2, ease: 'power2.inOut', overwrite: true });
-    gsap.to(nx, { scale: 1, duration: 7, ease: 'none', delay: 2.2 });
-    gsap.to(cur, { opacity: 0, duration: 2.2, ease: 'power2.inOut', delay: 0.4 });
+  // warm every slide up front so none of them pops in half-decoded
+  slides.forEach((im) => { if (im.decode) im.decode().catch(() => {}); });
+  let busy = false;
+  const next = async () => {
+    if (busy) return;
+    const cur = slides[i]; const ni = (i + 1) % slides.length; const nx = slides[ni];
+    busy = true;
+    try { if (nx.decode) await nx.decode(); } catch (e) { /* show it anyway */ }
+    i = ni;
+    gsap.killTweensOf(nx);
+    gsap.set(nx, { zIndex: 2, opacity: 0, scale: 1.1 }); gsap.set(cur, { zIndex: 1 });
+    // the new slide fades in fully on top of the old one (no dark dip between them),
+    // then the old one is hidden underneath
+    gsap.to(nx, { opacity: 1, duration: 2.2, ease: 'power2.inOut', onComplete: () => { gsap.killTweensOf(cur); gsap.set(cur, { opacity: 0, scale: 1 }); cur.classList.remove('is-on'); busy = false; } });
+    gsap.to(nx, { scale: 1, duration: 9, ease: 'power1.out' });
   };
   let timer = setInterval(next, 5200);
   ScrollTrigger.create({ trigger: '[data-hero]', start: 'top top', end: 'bottom top', onLeave: () => clearInterval(timer), onEnterBack: () => { clearInterval(timer); timer = setInterval(next, 5200); } });
