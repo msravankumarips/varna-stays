@@ -396,3 +396,6 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 .tunnel-head .tw { display: inline-block; will-change: transform, opacity; backface-visibility: hidden; }
 .fade-wipe { --wipe: 0%; -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%); mask-image: linear-gradient(90deg, #000 0%, #000 40%, transparent 60%, transparent 100%); -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: var(--wipe) 0; mask-position: var(--wipe) 0; }
 .box-top svg { overflow: visible; }
+
+/* nothing of the hero shows before the opening animation takes over */
+html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.booted) .hero-tag { opacity: 0; }

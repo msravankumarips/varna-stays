@@ -252,9 +252,9 @@ function home() {
   const skip = () => tl.progress(1);
   addEventListener('resize', skip);
   // 1. letters rise one by one (VARNA first, then STAYS)
-  tl.to(chA, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.4)
-    .to(chB, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.6)
-    .to([w1, w2], { filter: 'blur(0px)', duration: 1, ease: E_TEXT }, 0.4)
+  tl.to(chA, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.15)
+    .to(chB, { y: 0, skewY: 0, opacity: 1, duration: 1, ease: E_TEXT, stagger: 0.03 }, 0.35)
+    .to([w1, w2], { filter: 'blur(0px)', duration: 1, ease: E_TEXT }, 0.15)
     // 2. words glide far apart horizontally on a soft in-out curve
     .to(w1, { x: S2a.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
     .to(w2, { x: S2b.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
@@ -592,14 +592,25 @@ function boot() {
   else if (PAGE === 'stays') staysPage();
   else { reveal(); fadeUps(0.45); }
   addEventListener('load', () => ScrollTrigger.refresh());
+  document.documentElement.classList.add('booted');
 }
 // wait for fonts, the load event and a stable viewport size (embedded previews resize while opening)
 const stable = () => new Promise((res) => {
   let w = innerWidth, h = innerHeight, n = 0;
-  const tick = () => { if (innerWidth === w && innerHeight === h) n++; else { n = 0; w = innerWidth; h = innerHeight; } n >= 8 ? res() : requestAnimationFrame(tick); };
+  const tick = () => { if (innerWidth === w && innerHeight === h) n++; else { n = 0; w = innerWidth; h = innerHeight; } n >= 4 ? res() : requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 });
-const loaded = new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true })));
+// start as soon as the first picture the visitor sees is ready, instead of waiting for every
+// image on the page (the hero slideshow loads the rest in the background)
+const firstImg = document.querySelector('.hero-slides .hs, .page-hero img, main img');
+const loaded = Promise.race([
+  new Promise((res) => (document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true }))),
+  new Promise((res) => {
+    const go = () => (firstImg && firstImg.decode ? firstImg.decode().then(res, res) : res());
+    document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go, { once: true }) : go();
+  }),
+  new Promise((res) => setTimeout(res, 2500)),
+]);
 // the soft biscuit 'sound wave' glow at the bottom of the screen fades away once the page is ready
 const finishLoader = () => {
   const pl = document.querySelector('.preloader');
