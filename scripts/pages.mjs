@@ -331,8 +331,8 @@ ${chrome(root)}
   ${statement([[0, 'Varna'], [0, 'began with one wish:'], [0, 'to give every visitor'], [0, 'to Hyderabad a home,'], [0, 'not just a room.']], 'olive')}
   ${pimg('images/bedroom-door.webp', 'Warm bedroom glimpsed through an open teak door', 'Varna', 'Our Stays', 'olive')}
   <section class="prose" data-bg="cream">
-    <h2 class="sec-title fade-in">The idea</h2>
-    <div class="fade-in"><p>Varna means colour, and our apartments are built around the colours of the city: lime-washed greens, terracotta, brass and the soft pink of evening over the old town.</p><p>Each stay is furnished slowly with teak, cane, handloom cotton and things we would want in our own home, then looked after by people who live nearby and are happy to point you to the best chai on the street.</p><p class="note">Sample copy. Replace with your own story.</p></div>
+    <h2 class="sec-title fade-in">Our story</h2>
+    <div class="fade-in"><p>It started with one apartment and a family wedding. Our relatives flew into Hyderabad, and every option was either a cold hotel room or a rental that looked nothing like its photos.</p><p>So we set up a spare 1BHK the way we would want it: soft lamps, cotton sheets, a stocked kitchen, chai things by the stove. Guests stayed longer than planned. Friends of friends started asking for it.</p><p>Today Varna Stays is a small family of homes across the city, from studios to 3BHKs, still looked after by us and by people who live nearby. The idea has not changed: a stay in Hyderabad should feel like coming home.</p></div>
   </section>
   ${philosophy()}
   ${footer(root)}
