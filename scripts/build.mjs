@@ -15,7 +15,7 @@ await build({
   format: 'iife',
   target: 'es2019',
   outdir: `${out}/assets`,
-  loader: { '.woff': 'file', '.woff2': 'file' },
+  loader: { '.woff': 'file', '.woff2': 'file', '.png': 'file' },
   assetNames: '[name]-[hash]',
   logLevel: 'info',
 });

@@ -51,6 +51,8 @@ export const stays = [
       ['Parking', 'Street Parking'],
     ],
     pin: [395, 330],
+    geo: [17.4126, 78.4386],
+    area: 'Banjara Hills',
   },
   {
     slug: 'palm-suite',
@@ -87,6 +89,8 @@ export const stays = [
       ['Parking', 'Free Parking'],
     ],
     pin: [330, 300],
+    geo: [17.4325, 78.4073],
+    area: 'Jubilee Hills',
   },
   {
     slug: 'terrace-residence',
@@ -123,6 +127,8 @@ export const stays = [
       ['Parking', 'Free Parking'],
     ],
     pin: [470, 240],
+    geo: [17.4447, 78.4664],
+    area: 'Begumpet',
   },
 ];
 

@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { stays, site } from './data.js';
+import { datePickers } from './datepicker.js';
+import { stayMaps } from './stay-map.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -646,6 +648,8 @@ function staysPage() {
 
 /* ---------- boot ---------- */
 function boot() {
+  datePickers();
+  stayMaps(ROOT);
   sharedEffects();
   if (PAGE === 'home') home();
   else if (PAGE === 'stay') stay();

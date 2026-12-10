@@ -297,7 +297,7 @@ ${chrome(root)}
   </section>
   <section class="s-map" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
-    <div class="map-wrap fade-in">${mapSvg(s)}<a class="btn map-btn" data-roll href="https://www.google.com/maps/search/Hyderabad">Open in Maps ${arrow}</a></div>
+    <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}">Open in Maps ${arrow}</a></div>
     <p class="note">Illustrative map. The exact address is shared after booking.</p>
   </section>
   <section class="s-others" data-bg="olive">
