@@ -1,4 +1,4 @@
-// Real street map for each stay page (OpenStreetMap data, CARTO light tiles), tinted into the
+// Real street map for each stay page (OpenStreetMap tiles), tinted into the
 // Varna palette: cream land, biscuit roads, olive labels, a terracotta pin for the stay and
 // small brown dots for the other Varna homes. Scroll-zoom is off so page scrolling stays smooth.
 import L from 'leaflet';
@@ -14,9 +14,10 @@ export function stayMaps(root = '') {
       scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: false, attributionControl: true,
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd', maxZoom: 19, detectRetina: true,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
     }).addTo(map);
     // the stay's neighbourhood: a soft area circle (we share the exact address after booking)
     L.circle([lat, lng], { radius: 650, color: '#964317', weight: 1.2, dashArray: '4 6', fillColor: '#bc6f45', fillOpacity: 0.1 }).addTo(map);
