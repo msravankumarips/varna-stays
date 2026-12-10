@@ -91,7 +91,7 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 .cursor.is-label .cursor-dot { transform: translate(-50%, -50%) scale(0); }
 .cursor.is-label .cursor-pill { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 .cursor.is-hidden { opacity: 0; }
-@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+html:not(.has-mouse) .cursor { display: none; }
 
 /* nav */
 .nav {

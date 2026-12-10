@@ -12,7 +12,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const reduce = !!site.respectReducedMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) document.documentElement.classList.add('rm');
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const fine = matchMedia('(any-pointer: fine)').matches || matchMedia('(any-hover: hover)').matches;
 const mobile = () => innerWidth <= 810;
 const store = {
   get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
@@ -67,12 +67,18 @@ $$('[data-roll]').forEach((el) => {
 });
 
 /* ---------- cursor ---------- */
-if (fine) {
+{ // the round cursor is always wired up; it only shows once a real mouse moves
   const c = $('.cursor');
   const label = $('.cursor-label');
   const xTo = gsap.quickTo(c, 'x', { duration: 0.45, ease: 'power3' });
   const yTo = gsap.quickTo(c, 'y', { duration: 0.45, ease: 'power3' });
-  addEventListener('pointermove', (e) => { c.classList.remove('is-hidden'); xTo(e.clientX); yTo(e.clientY); });
+  // show the round cursor as soon as a real mouse or trackpad moves (works on touchscreen laptops too)
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    document.documentElement.classList.add('has-mouse');
+    c.classList.remove('is-hidden'); xTo(e.clientX); yTo(e.clientY);
+  });
+  addEventListener('touchstart', () => document.documentElement.classList.remove('has-mouse'), { passive: true });
   document.documentElement.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor]');
