@@ -79,6 +79,41 @@ $$('[data-roll]').forEach((el) => {
     c.classList.remove('is-hidden'); xTo(e.clientX); yTo(e.clientY);
   });
   addEventListener('touchstart', () => document.documentElement.classList.remove('has-mouse'), { passive: true });
+
+  // the ball always contrasts with what is under it: brown on biscuit/cream/orange, biscuit on
+  // dark olive, brown or on photos, so it never blends into the background or the letters
+  const BROWN = '#964317', DEEP = '#5a2409', BISCUIT = '#f3dfae';
+  const bgLayer = $('.bg-layer');
+  const parse = (str) => { const m = str.match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number); if (str.startsWith('color(')) { v[0] *= 255; v[1] *= 255; v[2] *= 255; } return v; };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const pick = (x, y) => {
+    let el = document.elementFromPoint(x, y);
+    while (el && el !== document.documentElement && el !== document.body) {
+      if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'CANVAS') return BISCUIT;
+      const cs = getComputedStyle(el);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none' && !cs.backgroundImage.includes('gradient')) return BISCUIT;
+      const c = parse(cs.backgroundColor);
+      if ((c[3] === undefined ? 1 : c[3]) > 0.5) return colourFor(c);
+      el = el.parentElement;
+    }
+    return colourFor(parse(getComputedStyle(bgLayer || document.body).backgroundColor));
+  };
+  const colourFor = (c) => {
+    const L = lum(c), warm = c[0] - c[2] > 60;
+    if (L > 0.45) return BROWN;           // cream, biscuit, sand
+    if (L > 0.16 && warm) return DEEP;    // terracotta / orange
+    return BISCUIT;                       // dark olive, brown, rust
+  };
+  let px = -1, py = -1, queued = false, last = '';
+  const update = () => {
+    queued = false;
+    const col = pick(px, py);
+    if (col !== last) { last = col; c.style.setProperty('--cur', col); c.style.setProperty('--cur-ring', col === BISCUIT ? 'rgba(14,18,1,.35)' : 'rgba(255,240,202,.4)'); }
+  };
+  const queue = (e) => { if (e) { px = e.clientX; py = e.clientY; } if (!queued && px >= 0) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('pointermove', queue, { passive: true });
+  addEventListener('scroll', () => queue(), { passive: true });
+  if (lenis) lenis.on('scroll', () => queue());
   document.documentElement.addEventListener('pointerleave', () => c.classList.add('is-hidden'));
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest('[data-cursor]');

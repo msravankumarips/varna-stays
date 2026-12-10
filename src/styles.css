@@ -82,7 +82,7 @@ a:hover .roll-row.b span, button:hover .roll-row.b span { transform: translateY(
 /* cursor */
 .cursor { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; }
 .cursor-dot, .cursor-pill { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); transition: transform 0.4s var(--ease-io), opacity 0.3s; }
-.cursor-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--fg); transition: transform 0.4s var(--ease-io), background-color 0.7s; }
+.cursor-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--cur, var(--fg)); box-shadow: 0 0 0 1.5px var(--cur-ring, transparent); transition: transform 0.4s var(--ease-io), background-color 0.35s, box-shadow 0.35s; }
 .cursor-pill {
   height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 6px; white-space: nowrap;
   border-radius: 4px; background: var(--olive); color: var(--cream); font-size: 14px;
