@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://varnastays.com/images/og/default.jpg">
-<link rel="stylesheet" href="assets/app.css?v=mxhvffo5">
+<link rel="stylesheet" href="assets/app.css?v=mxhw30j5">
 </head>
 <body data-theme="olive">
 
@@ -60,31 +60,88 @@
     <a href="mailto:hello@varnastays.com" style="font-size:22px">hello@varnastays.com</a><a href="tel:+910000000000" style="font-size:22px">+91 00000 00000</a></div>
 </div>
 <main id="main">
-  <section class="page-hero" data-bg="olive">
+  <section class="sx-hero" data-bg="olive">
     <h1 class="page-title fade-up">Our<br>Stays</h1>
-    <p class="page-sub fade-up">1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
+    <div class="sx-intro fade-up">
+      <p>1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
+      <div class="sx-filter" role="group" aria-label="Filter stays by type"><button type="button" class="sx-pill is-on" data-filter="all">All <sup>3</sup></button><button type="button" class="sx-pill" data-filter="Studio">Studio <sup>1</sup></button><button type="button" class="sx-pill" data-filter="1BHK">1BHK <sup>1</sup></button><button type="button" class="sx-pill" data-filter="2BHK">2BHK <sup>1</sup></button><button type="button" class="sx-pill" data-filter="3BHK">3BHK <sup>on request</sup></button></div>
+    </div>
   </section>
-  <section class="stays stays-page" data-bg="olive">
-    <div class="stays-grid">
-<a class="stay-card" href="stays/courtyard-studio" data-cursor="Stay Details" data-type="Studio">
-  <div class="stay-card-img" data-par><img src="images/stays/courtyard-studio-1.webp" alt="Courtyard Studio: Bedroom" loading="lazy" decoding="async"></div>
-  <div class="stay-card-meta"><h3>Courtyard Studio</h3>
-    <div class="chips"><span class="chip">Studio</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>38 m²</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>2</span><span class="chip">Private Courtyard</span></div></div>
-</a>
-<a class="stay-card" href="stays/palm-suite" data-cursor="Stay Details" data-type="1BHK">
-  <div class="stay-card-img" data-par><img src="images/stays/palm-suite-1.webp" alt="The Palm Suite: Living Room" loading="lazy" decoding="async"></div>
-  <div class="stay-card-meta"><h3>The Palm Suite</h3>
-    <div class="chips"><span class="chip">1BHK</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>55 m²</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>3</span><span class="chip">Balcony</span></div></div>
-</a>
-<a class="stay-card" href="stays/terrace-residence" data-cursor="Stay Details" data-type="2BHK">
-  <div class="stay-card-img" data-par><img src="images/stays/terrace-residence-1.webp" alt="Terrace Residence: Living Room" loading="lazy" decoding="async"></div>
-  <div class="stay-card-meta"><h3>Terrace Residence</h3>
-    <div class="chips"><span class="chip">2BHK</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>110 m²</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>6</span><span class="chip">Private Terrace</span></div></div>
-</a></div>
+  <section class="sx-list" data-bg="cream">
+    
+    <article class="sx-item" data-type="Studio">
+      <a class="sx-media" href="stays/courtyard-studio" data-cursor="View Stay" aria-label="Courtyard Studio">
+        <div class="sx-big"><img src="images/stays/courtyard-studio-1.webp" alt="Courtyard Studio: Bedroom" loading="lazy" decoding="async"></div>
+        <div class="sx-small"><img src="images/stays/courtyard-studio-3.webp" alt="Courtyard Studio: Bedside" loading="lazy" decoding="async"></div>
+      </a>
+      <div class="sx-text">
+        <div class="sx-top"><span class="sx-num">01</span><span class="sx-area">Banjara Hills</span></div>
+        <h2 class="sx-name"><a href="stays/courtyard-studio">Courtyard Studio</a></h2>
+        <p class="sx-blurb">A green-walled studio that opens straight onto a quiet courtyard of mango and terracotta pots. Mornings start with filtered light, a cane armchair and chai at the bedside.</p>
+        <dl class="sx-facts">
+          <div><dt>Type</dt><dd>Studio</dd></div>
+          <div><dt>Space</dt><dd>38 m²</dd></div>
+          <div><dt>Guests</dt><dd>Up to 2</dd></div>
+          <div><dt>Best bit</dt><dd>Private Courtyard</dd></div>
+        </dl>
+        <div class="sx-actions">
+          <a class="btn" data-roll href="stays/courtyard-studio">View Stay ↗</a>
+          <a class="sx-link" href="stays/courtyard-studio#book">Check dates</a>
+        </div>
+      </div>
+    </article>
+    <article class="sx-item is-flip" data-type="1BHK">
+      <a class="sx-media" href="stays/palm-suite" data-cursor="View Stay" aria-label="The Palm Suite">
+        <div class="sx-big"><img src="images/stays/palm-suite-1.webp" alt="The Palm Suite: Living Room" loading="lazy" decoding="async"></div>
+        <div class="sx-small"><img src="images/stays/palm-suite-3.webp" alt="The Palm Suite: Reading Corner" loading="lazy" decoding="async"></div>
+      </a>
+      <div class="sx-text">
+        <div class="sx-top"><span class="sx-num">02</span><span class="sx-area">Jubilee Hills</span></div>
+        <h2 class="sx-name"><a href="stays/palm-suite">The Palm Suite</a></h2>
+        <p class="sx-blurb">Velvet green sofa, an old wooden trunk for a table and a tall palm that catches the afternoon. A one-bedroom suite made for long, slow city stays.</p>
+        <dl class="sx-facts">
+          <div><dt>Type</dt><dd>1BHK</dd></div>
+          <div><dt>Space</dt><dd>55 m²</dd></div>
+          <div><dt>Guests</dt><dd>Up to 3</dd></div>
+          <div><dt>Best bit</dt><dd>Balcony</dd></div>
+        </dl>
+        <div class="sx-actions">
+          <a class="btn" data-roll href="stays/palm-suite">View Stay ↗</a>
+          <a class="sx-link" href="stays/palm-suite#book">Check dates</a>
+        </div>
+      </div>
+    </article>
+    <article class="sx-item" data-type="2BHK">
+      <a class="sx-media" href="stays/terrace-residence" data-cursor="View Stay" aria-label="Terrace Residence">
+        <div class="sx-big"><img src="images/stays/terrace-residence-1.webp" alt="Terrace Residence: Living Room" loading="lazy" decoding="async"></div>
+        <div class="sx-small"><img src="images/stays/terrace-residence-3.webp" alt="Terrace Residence: Evening Chai" loading="lazy" decoding="async"></div>
+      </a>
+      <div class="sx-text">
+        <div class="sx-top"><span class="sx-num">03</span><span class="sx-area">Begumpet</span></div>
+        <h2 class="sx-name"><a href="stays/terrace-residence">Terrace Residence</a></h2>
+        <p class="sx-blurb">A wooden jhoola in the living room, terracotta arches and a terrace that spills over with bougainvillea. Room for the whole family, and a table that seats six.</p>
+        <dl class="sx-facts">
+          <div><dt>Type</dt><dd>2BHK</dd></div>
+          <div><dt>Space</dt><dd>110 m²</dd></div>
+          <div><dt>Guests</dt><dd>Up to 6</dd></div>
+          <div><dt>Best bit</dt><dd>Private Terrace</dd></div>
+        </dl>
+        <div class="sx-actions">
+          <a class="btn" data-roll href="stays/terrace-residence">View Stay ↗</a>
+          <a class="sx-link" href="stays/terrace-residence#book">Check dates</a>
+        </div>
+      </div>
+    </article>
+    <article class="sx-empty" hidden>
+      <h2>Looking for a <span data-empty-type>3BHK</span>?</h2>
+      <p>We arrange more homes across Hyderabad than we list here. Tell us your dates and group size and we’ll confirm one for you.</p>
+      <a class="btn btn-lg" data-roll href="contact">Ask on WhatsApp ↗</a>
+    </article>
   </section>
-  <section class="cta" data-bg="cream">
-    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
-    <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact">Ask Us ↗</a></div>
+  <section class="sx-end" data-bg="terracotta">
+    <p class="sx-end-kicker fade-in">Bigger group? Longer stay?</p>
+    <h2 class="sx-end-title fade-in">We’ll find the right home for you.</h2>
+    <a class="btn btn-lg fade-in" data-roll href="contact">Ask Us ↗</a>
   </section>
   
 <footer class="footer" data-bg="terracotta">
@@ -105,5 +162,5 @@
 </main>
 
 <script>window.__PAGE__="stays";window.__ROOT__="";</script>
-<script src="assets/app.js?v=mxhvffo5" defer></script>
+<script src="assets/app.js?v=mxhw30j5" defer></script>
 </body></html>
