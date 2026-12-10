@@ -462,8 +462,8 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .vmap-label { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #0e1201; color: #fff0ca; padding: 8px 14px; border-radius: 4px; font-size: 15px; line-height: 1.15; }
 .vmap-label em { display: block; font-style: normal; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #f3dfae; opacity: 0.7; margin-top: 2px; }
 .vmap-other span { position: absolute; inset: 0; border-radius: 50%; background: #964317; box-shadow: 0 0 0 2px #fff0ca; }
-.vmap-other a { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; color: #0e1201; background: rgba(255, 240, 202, 0.9); padding: 3px 8px; border-radius: 3px; text-decoration: none; }
-.vmap-other a:hover { background: #964317; color: #fff0ca; }
+.vmap.leaflet-container .vmap-other a, .vmap-other a { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; color: #0e1201; background: rgba(255, 240, 202, 0.9); padding: 3px 8px; border-radius: 3px; text-decoration: none; }
+.vmap.leaflet-container .vmap-other a:hover { background: #964317; color: #fff0ca; }
 .vmap-hint { position: absolute; inset: 0; z-index: 500; display: grid; place-items: center; background: rgba(14, 18, 1, 0.45); color: #fff0ca; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 .vmap.show-hint .vmap-hint { opacity: 1; }
 .map-wrap .map-btn { z-index: 600; }
