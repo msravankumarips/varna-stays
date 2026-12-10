@@ -253,8 +253,12 @@ function home() {
   const S1a = { x: sx + (r1.width * s1) / 2 - c1.x, y: H / 2 - c1.y, scale: s1 };
   const S1b = { x: sx + r1.width * s1 + gap + (r2.width * s1) / 2 - c2.x, y: H / 2 - c2.y, scale: s1 };
   // stage 2: words glide apart to their final left/right edges, still centred vertically
-  const S2a = { x: 0, y: H / 2 - c1.y, scale: 1 };
-  const S2b = { x: 0, y: H / 2 - c2.y, scale: 1 };
+  //          on narrow screens the final left/right spans overlap, so VARNA also lifts a little and
+  //          STAYS drops a little while they separate; they never cross each other
+  const clash = r2.left < r1.right + gap;
+  const lift = clash ? (Math.max(r1.height, r2.height) / 2) + H * 0.025 : 0;
+  const S2a = { x: 0, y: H / 2 - c1.y - lift, scale: 1 };
+  const S2b = { x: 0, y: H / 2 - c2.y + lift, scale: 1 };
   gsap.set(w1, S1a);
   gsap.set(w2, S1b);
   const chA = $$('.ch', w1), chB = $$('.ch', w2);
@@ -273,6 +277,8 @@ function home() {
     // 2. words glide far apart horizontally on a soft in-out curve
     .to(w1, { x: S2a.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
     .to(w2, { x: S2b.x, scale: 1, duration: 1.9, ease: E_SOFT }, 1.45)
+    .to(w1, { y: S2a.y, duration: 1.1, ease: E_SOFT }, 1.45)
+    .to(w2, { y: S2b.y, duration: 1.1, ease: E_SOFT }, 1.45)
     // 3. while they are still travelling, VARNA drifts up and STAYS down to the corners and the
     //    image opens from a point through a pill to full screen: one continuous motion
     .fromTo(media, { clipPath: 'inset(50% 50% 50% 50% round 2000px)', opacity: 0 }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 1, duration: 2.1, ease: E_SOFT, immediateRender: false }, 2.55)
