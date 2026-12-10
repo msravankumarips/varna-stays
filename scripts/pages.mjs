@@ -394,20 +394,55 @@ ${tail(root, 'contact')}`;
 /* ---------------- STAYS ---------------- */
 export function staysPage() {
   const root = '';
+  const types = ['Studio', '1BHK', '2BHK', '3BHK'];
+  const count = (t) => stays.filter((x) => x.type === t).length;
+  const pills = [`<button type="button" class="sx-pill is-on" data-filter="all">All <sup>${stays.length}</sup></button>`]
+    .concat(types.map((t) => `<button type="button" class="sx-pill" data-filter="${t}">${t} <sup>${count(t) || 'on request'}</sup></button>`)).join('');
+  const item = (x, i) => `
+    <article class="sx-item${i % 2 ? ' is-flip' : ''}" data-type="${x.type}">
+      <a class="sx-media" href="${root}stays/${x.slug}" data-cursor="View Stay" aria-label="${esc(x.name)}">
+        <div class="sx-big"><img src="${root}images/stays/${x.slug}-1.webp" alt="${esc(x.name)}: ${esc(x.images[0][0])}" loading="lazy" decoding="async"></div>
+        <div class="sx-small"><img src="${root}images/stays/${x.slug}-3.webp" alt="${esc(x.name)}: ${esc((x.images[2] || x.images[0])[0])}" loading="lazy" decoding="async"></div>
+      </a>
+      <div class="sx-text">
+        <div class="sx-top"><span class="sx-num">${String(i + 1).padStart(2, '0')}</span><span class="sx-area">${esc(x.area || 'Hyderabad')}</span></div>
+        <h2 class="sx-name"><a href="${root}stays/${x.slug}">${esc(x.name)}</a></h2>
+        <p class="sx-blurb">${esc(x.blurb)}</p>
+        <dl class="sx-facts">
+          <div><dt>Type</dt><dd>${esc(x.type)}</dd></div>
+          <div><dt>Space</dt><dd>${x.size} m²</dd></div>
+          <div><dt>Guests</dt><dd>Up to ${x.guests}</dd></div>
+          <div><dt>Best bit</dt><dd>${esc(x.tag)}</dd></div>
+        </dl>
+        <div class="sx-actions">
+          <a class="btn" data-roll href="${root}stays/${x.slug}">View Stay ${arrow}</a>
+          <a class="sx-link" href="${root}stays/${x.slug}#book">Check dates</a>
+        </div>
+      </div>
+    </article>`;
   return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: 1BHK, 2BHK and 3BHK homes with 100% booking confirmation.', root, '/stays')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
-  <section class="page-hero" data-bg="olive">
+  <section class="sx-hero" data-bg="olive">
     <h1 class="page-title fade-up">Our<br>Stays</h1>
-    <p class="page-sub fade-up">1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
+    <div class="sx-intro fade-up">
+      <p>1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
+      <div class="sx-filter" role="group" aria-label="Filter stays by type">${pills}</div>
+    </div>
   </section>
-  <section class="stays stays-page" data-bg="olive">
-    <div class="stays-grid">${stays.map((s) => card(s, root)).join('')}</div>
+  <section class="sx-list" data-bg="cream">
+    ${stays.map(item).join('')}
+    <article class="sx-empty" hidden>
+      <h2>Looking for a <span data-empty-type>3BHK</span>?</h2>
+      <p>We arrange more homes across Hyderabad than we list here. Tell us your dates and group size and we’ll confirm one for you.</p>
+      <a class="btn btn-lg" data-roll href="${root}contact">Ask on WhatsApp ${arrow}</a>
+    </article>
   </section>
-  <section class="cta" data-bg="cream">
-    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
-    <div class="cta-text fade-in"><h2>Not sure which one?</h2><a class="btn btn-lg" data-roll href="contact">Ask Us ${arrow}</a></div>
+  <section class="sx-end" data-bg="terracotta">
+    <p class="sx-end-kicker fade-in">Bigger group? Longer stay?</p>
+    <h2 class="sx-end-title fade-in">We’ll find the right home for you.</h2>
+    <a class="btn btn-lg fade-in" data-roll href="${root}contact">Ask Us ${arrow}</a>
   </section>
   ${footer(root)}
 </main>

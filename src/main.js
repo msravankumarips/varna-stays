@@ -644,6 +644,42 @@ function contact() {
 function staysPage() {
   reveal();
   fadeUps(0.45);
+  const items = $$('.sx-item');
+  // each stay reveals like a chapter: the big photo unveils upwards, the small one follows,
+  // then the number, name and details settle in
+  items.forEach((it) => {
+    const big = $('.sx-big', it), small = $('.sx-small', it), txt = $$('.sx-top, .sx-name, .sx-blurb, .sx-facts, .sx-actions', it);
+    gsap.set(big, { clipPath: 'inset(100% 0% 0% 0%)' });
+    gsap.set(small, { clipPath: 'inset(100% 0% 0% 0%)', y: 40 });
+    gsap.set(txt, { y: 30, opacity: 0 });
+    const tl = gsap.timeline({ paused: true })
+      .to(big, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.out' })
+      .to($('img', big), { scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
+      .to(small, { clipPath: 'inset(0% 0% 0% 0%)', y: 0, duration: 1.2, ease: 'expo.out' }, 0.25)
+      .to(txt, { y: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.08 }, 0.2);
+    gsap.set($('img', big), { scale: 1.15 });
+    ScrollTrigger.create({ trigger: it, start: 'top 78%', once: true, onEnter: () => tl.play() });
+    // gentle depth: the small photo drifts against the big one while scrolling
+    gsap.fromTo(small, { yPercent: 12 }, { yPercent: -12, ease: 'none', immediateRender: false, scrollTrigger: { trigger: it, start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo($('img', small), { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: it, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  // type filter
+  const empty = $('.sx-empty');
+  $$('.sx-pill').forEach((p) => p.addEventListener('click', () => {
+    const f = p.dataset.filter;
+    $$('.sx-pill').forEach((q) => q.classList.toggle('is-on', q === p));
+    const show = items.filter((it) => f === 'all' || it.dataset.type === f);
+    const hide = items.filter((it) => !show.includes(it));
+    gsap.to(hide, { opacity: 0, y: 20, duration: 0.3, ease: 'power2.in', onComplete: () => hide.forEach((h) => (h.hidden = true)) });
+    gsap.delayedCall(hide.length ? 0.32 : 0, () => {
+      show.forEach((it, k) => { it.hidden = false; it.classList.toggle('is-flip', k % 2 === 1); });
+      gsap.fromTo(show, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08 });
+      empty.hidden = show.length > 0;
+      if (!show.length) { $('[data-empty-type]', empty).textContent = f; gsap.fromTo(empty, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }); }
+      ScrollTrigger.refresh();
+      lenis?.scrollTo($('.sx-list'), { offset: -120, duration: 1.2 });
+    });
+  }));
 }
 
 /* ---------- boot ---------- */
