@@ -38,14 +38,14 @@ const APPEAR = bezier(0.12, 0.23, 0.5, 1);
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
-const BASE_LERP = 0.085; // lower = lazier, silkier glide (Lenis default is 0.1)
+const BASE_LERP = 0.067; // lower = lazier, silkier glide (Lenis default is 0.1)
 if (!reduce) {
   lenis = new Lenis({ lerp: BASE_LERP, smoothWheel: true, wheelMultiplier: 1, respectReducedMotion: false, anchors: true });
   // lazy scrolling with a speed limit: every wheel/trackpad step is capped, and the page is never
   // allowed to run far ahead of where it currently is. A hard, fast flick therefore turns into the
   // same calm glide as a gentle scroll, with no sudden bursts of speed.
-  const STEP = 160;                      // max px a single wheel event may add
-  const LEAD = () => innerHeight * 1.2;  // max distance the target may run ahead of the page
+  const STEP = 105;                      // max px a single wheel event may add
+  const LEAD = () => innerHeight * 0.75; // max distance the target may run ahead of the page
   lenis.options.virtualScroll = (data) => {
     if (!data.event || !data.event.type.includes('wheel')) return true;
     let d = Math.max(-STEP, Math.min(STEP, data.deltaY));
@@ -127,7 +127,7 @@ $$('[data-roll]').forEach((el) => {
 function navOnScroll() {
   const nav = $('.nav'), logo = $('.nav-logo'), links = $('.nav-links');
   if (!nav || !logo) return;
-  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word');
+  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word, .g-tile, .nb-highlights div, .nb-key, .nb-all summary, .f-row, .faq-item summary');
   const hit = (a, r, pad = 6) => r.width > 0 && r.top < a.bottom + pad && r.bottom > a.top - pad && r.left < a.right + pad && r.right > a.left - pad;
   let queued = false;
   const check = () => {
@@ -543,7 +543,7 @@ function nearbyChart() {
   ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tl.play() });
   const show = (pt) => {
     pts.forEach((p) => p.classList.toggle('is-on', p === pt));
-    if (!pt) { tipBox.classList.remove('is-on'); return; }
+    if (!pt || innerWidth > 760) { tipBox.classList.remove('is-on'); return; }
     const d = $('.nb-dot', pt).getBoundingClientRect(), c = chart.getBoundingClientRect();
     tipBox.innerHTML = `<strong>${pt.dataset.name}</strong><span>${pt.dataset.min} drive</span>`;
     tipBox.style.left = `${d.left + d.width / 2 - c.left}px`;

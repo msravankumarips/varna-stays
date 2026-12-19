@@ -260,47 +260,46 @@ const NB_GROUPS = [
 ];
 const minTxt = (m) => (m >= 60 ? 'about 1 hr' : `${m} min`);
 const nearbyDiagram = (s) => {
-  const W = 1200, H = 1040, CX = 600, CY = 520, R = 450, lat0 = s.geo[0], lng0 = s.geo[1];
-  const rOf = (t) => Math.max(0.2, Math.sqrt(Math.min(t, 60) / 60)) * R;
-  const pts = s.nearby.map((n, i) => {
-    const [lat, lng] = n[4];
-    const b = Math.atan2((lng - lng0) * Math.cos((lat0 * Math.PI) / 180), lat - lat0);
-    const r = rOf(n[1]);
-    const x = CX + Math.sin(b) * r, y = CY - Math.cos(b) * r;
-    const deg = ((b * 180) / Math.PI + 360) % 360;
-    const right = x >= CX;
-    const label = n[2] || n[0];
-    return { i, n, x, y, deg, right, label, w: label.length * 10.4 + 8, ly: y, col: NB_GROUPS.find((g) => g[0] === n[3])[2] };
-  });
-  // spread labels: same side, overlapping vertically -> push apart (simple relaxation)
-  for (let k = 0; k < 400; k++) {
-    let moved = false;
-    for (const a of pts) for (const c of pts) {
-      if (a === c || a.right !== c.right) continue;
-      const ax = a.right ? a.x + 14 : a.x - 14 - a.w, cx = c.right ? c.x + 14 : c.x - 14 - c.w;
-      if (ax + a.w < cx || cx + c.w < ax) continue;
-      const d = a.ly - c.ly, need = 26;
-      if (Math.abs(d) < need) { const push = (need - Math.abs(d)) / 2 + 0.2; const sgn = d === 0 ? (a.i < c.i ? -1 : 1) : Math.sign(d); a.ly += sgn * push; c.ly -= sgn * push; moved = true; }
+  // Calm, evenly spaced rings: each ring is a drive-time band, and the places on it are spaced
+  // equally around it (not by map direction), each labelled with its name and minutes.
+  const W = 1200, H = 1040, CX = 600, CY = 520;
+  const BANDS = [[10, 150, '10 min'], [15, 228, '15 min'], [20, 306, '20 min'], [26, 384, '25 min'], [999, 462, '30+ min']];
+  // place ring by ring, turning each ring to the angle where its labels clash least with what is already placed
+  const pts = [], boxes = BANDS.map(([, r, l]) => ({ x0: CX - 34, x1: CX + 34, y0: CY - r - 10, y1: CY - r + 10 }));
+  boxes.push({ x0: CX - 70, x1: CX + 70, y0: CY - 70, y1: CY + 70 });
+  const boxOf = (x, y, label, m) => { const w = label.length * 8.9 + String(m).length * 8 + 22; return [{ x0: x - 10, x1: x + 10, y0: y - 10, y1: y + 10 }, { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + 11, y1: y + 35 }]; };
+  const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  BANDS.forEach(([max, r], bi) => {
+    const lo = bi ? BANDS[bi - 1][0] : -1;
+    const items = s.nearby.filter((n) => n[1] > lo && n[1] <= max);
+    const step = 360 / items.length;
+    let best = null;
+    for (let shift = 0; shift < step; shift += 1) {
+      let cost = 0;
+      const cand = items.map((n, i) => {
+        const deg = ((i + 0.5) * step + shift) % 360, t = (deg * Math.PI) / 180;
+        const x = CX + Math.sin(t) * r, y = CY - Math.cos(t) * r, label = n[2] || n[0];
+        return { n, deg, x, y, label, bx: boxOf(x, y, label, n[1]) };
+      });
+      for (const c of cand) for (const b of c.bx) {
+        for (const o of boxes) cost += over(b, o);
+        for (const d of cand) if (d !== c) for (const e of d.bx) cost += over(b, e) / 2;
+        if (b.x0 < 10 || b.x1 > W - 10 || b.y1 > H - 4) cost += 5000;
+      }
+      if (!best || cost < best.cost) best = { cost, cand };
     }
-    if (!moved) break;
-  }
-  const rings = [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 hr']];
-  return `<svg class="nb-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map-style diagram of ${pts.length} places around The Sunleaf. North is up; distance from the centre shows drive time.">
-    <defs><linearGradient id="nbSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bc6f45" stop-opacity="0"/><stop offset="1" stop-color="#bc6f45" stop-opacity=".35"/></linearGradient></defs>
-    <g class="nb-rings">${rings.map(([t, l]) => `<circle cx="${CX}" cy="${CY}" r="${rOf(t).toFixed(1)}"/><text x="${(CX - rOf(t) * Math.sin((25 * Math.PI) / 180)).toFixed(1)}" y="${(CY - rOf(t) * Math.cos((25 * Math.PI) / 180) - 5).toFixed(1)}" text-anchor="middle">${l}</text>`).join('')}
-      <line x1="${CX}" y1="${CY - R - 12}" x2="${CX}" y2="${CY + R + 12}"/><line x1="${CX - R - 12}" y1="${CY}" x2="${CX + R + 12}" y2="${CY}"/>
-      <text class="nb-n" x="${CX}" y="${CY - R - 22}" text-anchor="middle">N</text></g>
-    <path class="nb-sweep" d="M${CX} ${CY} L${CX} ${CY - R} A${R} ${R} 0 0 1 ${(CX + R * Math.sin(Math.PI / 5)).toFixed(1)} ${(CY - R * Math.cos(Math.PI / 5)).toFixed(1)} Z" fill="url(#nbSweep)"/>
-    <g class="nb-pts">${pts.map((p) => {
-      const lx = p.right ? p.x + 14 : p.x - 14;
-      const lead = Math.abs(p.ly - p.y) > 4 ? `<path class="nb-lead" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${(p.right ? p.x + 8 : p.x - 8).toFixed(1)} ${p.ly.toFixed(1)} L${(p.right ? lx - 2 : lx + 2).toFixed(1)} ${p.ly.toFixed(1)}"/>` : '';
-      return `<g class="nb-pt" data-g="${p.n[3]}" data-b="${p.deg.toFixed(1)}" data-name="${esc(p.n[0])}" data-min="${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
-        ${lead}<circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18"/>
-        <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="${p.col}"/>
-        <text class="nb-label" x="${lx.toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="${p.right ? 'start' : 'end'}" dominant-baseline="middle">${esc(p.label)}</text>
-      </g>`;
-    }).join('')}</g>
-    <g class="nb-home"><circle class="nb-pulse" cx="${CX}" cy="${CY}" r="50"/><circle cx="${CX}" cy="${CY}" r="50" fill="#bc6f45"/><text x="${CX}" y="${CY - 5}" text-anchor="middle">The</text><text x="${CX}" y="${CY + 18}" text-anchor="middle">Sunleaf</text></g>
+    best.cand.forEach((c) => { boxes.push(...c.bx); pts.push({ ...c, col: NB_GROUPS.find((g) => g[0] === c.n[3])[2] }); });
+  });
+  return `<svg class="nb-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram of ${pts.length} places around The Sunleaf, grouped in rings by drive time.">
+    <defs><linearGradient id="nbSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bc6f45" stop-opacity="0"/><stop offset="1" stop-color="#bc6f45" stop-opacity=".3"/></linearGradient></defs>
+    <g class="nb-rings">${BANDS.map(([, r, l]) => `<circle cx="${CX}" cy="${CY}" r="${r}"/>`).join('')}${BANDS.map(([, r, l]) => `<text x="${CX}" y="${CY - r + 5}" text-anchor="middle">${l}</text>`).join('')}</g>
+    <path class="nb-sweep" d="M${CX} ${CY} L${CX} ${CY - 462} A462 462 0 0 1 ${(CX + 462 * Math.sin(Math.PI / 5)).toFixed(1)} ${(CY - 462 * Math.cos(Math.PI / 5)).toFixed(1)} Z" fill="url(#nbSweep)"/>
+    <g class="nb-pts">${pts.map((p) => `<g class="nb-pt" data-g="${p.n[3]}" data-b="${p.deg.toFixed(1)}" data-name="${esc(p.n[0])}" data-min="${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
+        <circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="22"/>
+        <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.col}"/>
+        <text class="nb-label" x="${p.x.toFixed(1)}" y="${(p.y + 25).toFixed(1)}" text-anchor="middle">${esc(p.label)}<tspan class="nb-min" dx="7">${p.n[1] >= 60 ? '1 hr' : `${p.n[1]}m`}</tspan></text>
+      </g>`).join('')}</g>
+    <g class="nb-home"><circle class="nb-pulse" cx="${CX}" cy="${CY}" r="62"/><circle cx="${CX}" cy="${CY}" r="62" fill="#bc6f45"/><text x="${CX}" y="${CY - 5}" text-anchor="middle">The</text><text x="${CX}" y="${CY + 19}" text-anchor="middle">Sunleaf</text></g>
   </svg>`;
 };
 const nearbySection = (s) => `
@@ -308,7 +307,7 @@ const nearbySection = (s) => `
     <div class="nb-head">
       <span class="label fade-in">What’s nearby</span>
       <h2 class="sec-title fade-in">Minutes from<br>everything.</h2>
-      <p class="nb-sub fade-in">Every dot is a real place, in its real direction from The Sunleaf. The further out, the longer the drive. Hover or tap a dot.</p>
+      <p class="nb-sub fade-in">Each ring is a drive time. The closer the ring, the quicker you are there.</p>
     </div>
     <div class="nb-wrap">
       <div class="nb-chart" data-nb>${nearbyDiagram(s)}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
@@ -399,7 +398,7 @@ ${chrome(root)}
   ${faqs.length ? block('FAQs', `<div class="faq">${faqs.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>`) : ''}
   <section class="s-map" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
-    <div class="map-wrap fade-in"><div class="vmap" data-lenis-prevent data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}">Open in Maps ${arrow}</a></div>
+    <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="${s.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}`}">Open in Maps ${arrow}</a></div>
     <p class="note">Approximate area. The exact address is shared after booking.</p>
   </section>
   ${others.length ? `

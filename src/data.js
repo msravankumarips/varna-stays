@@ -149,8 +149,8 @@ export const stays = [
       ['Check-out by', '10:00 am'],
       ['Photo ID', 'Valid government photo ID for every guest before check-in'],
       ['Security Camera', 'One exterior camera covers the main entrance door and corridor only, never inside the home'],
-      ['Parties', 'No parties or events'],
-      ['Smoking', 'No smoking indoors'],
+      ['Parties, events & shoots', 'Welcome, with music at a decent volume so neighbours are not disturbed'],
+      ['Smoking', 'Only on the balcony, never inside the home'],
       ['Neighbours', 'Please respect quiet hours'],
     ],
     // Your listing links. Leave empty ('') to hide a button.
@@ -166,7 +166,8 @@ export const stays = [
       ['Do you allow long stays?', 'Yes. Weekly and monthly stays are very welcome, and the kitchen, washing machine and big wardrobe make longer stays easy.'],
     ],
     pin: [95, 300],
-    geo: [17.4401, 78.3489], // approximate: Gachibowli. Replace with your exact pin if you want.
+    geo: [17.4396035, 78.3267957], // Urmila Enclave, from the Google Business Profile pin
+    mapsUrl: 'https://maps.app.goo.gl/1wgzB68oBH3YEnDv6',
     area: 'Gachibowli',
   },
 ];

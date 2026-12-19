@@ -1,6 +1,6 @@
 // Real street map for each stay page (OpenStreetMap tiles), tinted into the
 // Varna palette: cream land, biscuit roads, olive labels, a terracotta pin for the stay and
-// small brown dots for the other Varna homes. Works like a real map: scroll or pinch to zoom, drag to move.
+// small brown dots for the other Varna homes. Zoom with + / −, double-click or pinch; drag to move. The mouse wheel scrolls the page, not the map.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { stays } from './data.js';
@@ -10,7 +10,7 @@ export function stayMaps(root = '') {
     const lat = +el.dataset.lat, lng = +el.dataset.lng;
     const map = L.map(el, {
       center: [lat, lng], zoom: 14, minZoom: 11, maxZoom: 17,
-      scrollWheelZoom: true, wheelPxPerZoomLevel: 90, dragging: true, touchZoom: true, doubleClickZoom: true, tap: false, zoomControl: false, attributionControl: true,
+      scrollWheelZoom: false, dragging: true, touchZoom: true, doubleClickZoom: true, tap: false, zoomControl: false, attributionControl: true,
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.attributionControl.setPrefix(false);

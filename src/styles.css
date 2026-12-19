@@ -600,7 +600,7 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .nb-lead { fill: none; stroke: var(--c); stroke-opacity: 0.45; stroke-width: 1; }
 .nb-hit { fill: transparent; cursor: pointer; }
 .nb-dot { pointer-events: none; transition: r 0.3s var(--ease); }
-.nb-label { font-size: 19px; fill: currentColor; opacity: 0.85; pointer-events: none; transition: opacity 0.3s, fill 0.3s; }
+.nb-label { font-size: 17px; fill: currentColor; opacity: 0.85; pointer-events: none; transition: opacity 0.3s, fill 0.3s; }
 .nb-pt { outline: none; transition: opacity 0.3s; cursor: pointer; }
 .nb-pt:hover .nb-dot, .nb-pt:focus .nb-dot, .nb-pt.is-on .nb-dot { r: 10; }
 .nb-pt:hover .nb-label, .nb-pt.is-on .nb-label { opacity: 1; fill: var(--c); }
@@ -660,3 +660,17 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
    does the logo softly fade out (and the menu pill turns solid), so the two never mix. ---------- */
 .nav.is-over .nav-logo { opacity: 0; transform: translateY(-10px); pointer-events: none; }
 .nav.is-over-r .nav-links { background: var(--bg); }
+
+/* nearby diagram v2: evenly spaced rings, name + minutes on each label, no pop-up box on desktop */
+.nb-rings circle { stroke-dasharray: none; stroke-opacity: 0.1; }
+.nb-rings circle:first-of-type { fill: rgba(188, 111, 69, 0.06); stroke-opacity: 0.18; }
+.nb-rings text { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.4; paint-order: stroke; stroke: #0e1201; stroke-width: 8px; }
+.nb-min { fill: #e8b48a; font-size: 14px; }
+.nb-svg:has(.nb-pt:hover) .nb-pt:not(:hover), .nb-svg:has(.nb-pt:focus) .nb-pt:not(:focus) { opacity: 0.35 !important; }
+@media (min-width: 761px) { .nb-tipbox { display: none; } }
+
+/* FAQs and other accordions open and close smoothly */
+:root { interpolate-size: allow-keywords; }
+.faq-item::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
+.faq-item[open]::details-content { block-size: auto; }
+.faq-item summary:hover { color: #bc6f45; }
