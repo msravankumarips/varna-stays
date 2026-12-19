@@ -127,7 +127,7 @@ $$('[data-roll]').forEach((el) => {
 function navOnScroll() {
   const nav = $('.nav'), logo = $('.nav-logo'), links = $('.nav-links');
   if (!nav || !logo) return;
-  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word, .g-tile, .nb-highlights div, .nb-cat, .f-row, .faq-item summary');
+  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word, .g-tile, .nb-highlights div, .nb-pick, .f-row, .faq-item summary');
   const hit = (a, r, pad = 6) => r.width > 0 && r.top < a.bottom + pad && r.bottom > a.top - pad && r.left < a.right + pad && r.right > a.left - pad;
   let queued = false;
   const check = () => {
@@ -564,11 +564,26 @@ function nearbyChart() {
   const tls = new Map(views.map((v, i) => [v, intro($('svg', v), i > 0)]));
   ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).play() });
   // category chips: swap to that category's rings, where its places are spread out by drive time
+  // the dropdown
+  const dd = $('.nb-dd'), ddBtn = $('.nb-dd-btn'), ddList = $('.nb-dd-list'), ddVal = $('.nb-dd-v');
+  const openDd = (yes) => { ddList.hidden = !yes; ddBtn.setAttribute('aria-expanded', yes); dd.classList.toggle('is-open', yes); if (yes) ($('.nb-cat.is-on', ddList) || $('.nb-cat', ddList)).focus(); };
+  ddBtn.addEventListener('click', (e) => { e.stopPropagation(); openDd(ddList.hidden); });
+  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) openDd(false); });
+  ddList.addEventListener('keydown', (e) => {
+    const items = $$('.nb-cat', ddList), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.activeElement.click(); }
+    if (e.key === 'Escape') { openDd(false); ddBtn.focus(); }
+  });
   $$('.nb-cat').forEach((btn) => btn.addEventListener('click', () => {
+    openDd(false);
+    ddVal.textContent = btn.firstChild.nodeType === 3 ? btn.firstChild.textContent : btn.childNodes[1].textContent;
     const next = views.find((v) => v.dataset.cat === btn.dataset.cat), cur = views.find((v) => v.classList.contains('is-on'));
     if (!next || next === cur) return;
     $$('.nb-cat').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-selected', b === btn); });
     show(null);
+    ddBtn.focus({ preventScroll: true });
     gsap.to(cur, { opacity: 0, duration: 0.25, onComplete: () => {
       cur.classList.remove('is-on'); cur.hidden = true;
       next.hidden = false; next.classList.add('is-on');

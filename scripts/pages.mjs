@@ -341,7 +341,10 @@ const nearbySection = (s) => `
       <p class="nb-sub fade-in">Pick what you need. Each ring is a drive time, so the closer the ring, the quicker you are there.</p>
     </div>
     <div class="nb-wrap">
-      <div class="nb-cats fade-in" role="tablist" aria-label="Show places by type"><button type="button" class="nb-cat is-on" data-cat="all" role="tab" aria-selected="true">All</button>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g, l, c]) => `<button type="button" class="nb-cat" data-cat="${g}" role="tab" aria-selected="false"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+      <div class="nb-pick fade-in"><span class="nb-pick-l">Show</span><div class="nb-dd">
+        <button type="button" class="nb-dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="nb-dd-v">All places</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <ul class="nb-dd-list" role="listbox" hidden><li role="option" class="nb-cat is-on" data-cat="all" aria-selected="true" tabindex="-1">All places<span>${s.nearby.length}</span></li>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g, l, c]) => `<li role="option" class="nb-cat" data-cat="${g}" aria-selected="false" tabindex="-1"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></li>`).join('')}</ul>
+      </div></div>
       <div class="nb-chart" data-nb><div class="nb-view is-on" data-cat="all">${nearbyDiagram(s.nearby)}</div>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g]) => `<div class="nb-view" data-cat="${g}" hidden>${nearbyDiagram(s.nearby.filter((n) => n[3] === g))}</div>`).join('')}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
       <div class="nb-side">
         <div class="nb-highlights fade-in">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
