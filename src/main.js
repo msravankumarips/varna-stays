@@ -562,11 +562,25 @@ function nearbyChart() {
   };
   document.addEventListener('click', () => show(null));
   const tls = new Map(views.map((v, i) => [v, intro($('svg', v), i > 0)]));
-  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).play() });
+  // one-time demo: after the first rings draw, the dropdown opens by itself and picks Restaurants,
+  // so visitors see they can explore. Any tap, click or key from the visitor stops it at once.
+  let demoRunning = false, demoStopped = false;
+  const timers = [];
+  const stopDemo = () => { demoStopped = true; timers.forEach(clearTimeout); $$('.nb-cat', ddList).forEach((c) => c.classList.remove('is-hint')); if (demoRunning) { demoRunning = false; openDd(false); } };
+  ['click', 'keydown'].forEach((ev) => chart.closest('section').addEventListener(ev, (e) => { if (e.isTrusted) stopDemo(); }, { passive: true }));
+  const later = (ms, fn) => timers.push(setTimeout(() => { if (!demoStopped) fn(); }, ms));
+  const demo = () => {
+    const target = $('.nb-cat[data-cat="food"]', ddList);
+    if (!target || reduce) return;
+    later(900, () => { demoRunning = true; openDd(true, true); });
+    later(1900, () => target.classList.add('is-hint'));
+    later(2700, () => { target.classList.remove('is-hint'); target.click(); demoRunning = false; demoStopped = true; });
+  };
+  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).eventCallback('onComplete', demo).play() });
   // category chips: swap to that category's rings, where its places are spread out by drive time
   // the dropdown
   const dd = $('.nb-dd'), ddBtn = $('.nb-dd-btn'), ddList = $('.nb-dd-list'), ddVal = $('.nb-dd-v');
-  const openDd = (yes) => { ddList.hidden = !yes; ddBtn.setAttribute('aria-expanded', yes); dd.classList.toggle('is-open', yes); if (yes) ($('.nb-cat.is-on', ddList) || $('.nb-cat', ddList)).focus(); };
+  const openDd = (yes, auto) => { ddList.hidden = !yes; ddBtn.setAttribute('aria-expanded', yes); dd.classList.toggle('is-open', yes); if (yes && !auto) ($('.nb-cat.is-on', ddList) || $('.nb-cat', ddList)).focus({ preventScroll: true }); };
   ddBtn.addEventListener('click', (e) => { e.stopPropagation(); openDd(ddList.hidden); });
   document.addEventListener('click', (e) => { if (!dd.contains(e.target)) openDd(false); });
   ddList.addEventListener('keydown', (e) => {
@@ -583,7 +597,7 @@ function nearbyChart() {
     if (!next || next === cur) return;
     $$('.nb-cat').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-selected', b === btn); });
     show(null);
-    ddBtn.focus({ preventScroll: true });
+    if (!demoRunning) ddBtn.focus({ preventScroll: true });
     gsap.to(cur, { opacity: 0, duration: 0.25, onComplete: () => {
       cur.classList.remove('is-on'); cur.hidden = true;
       next.hidden = false; next.classList.add('is-on');

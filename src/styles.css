@@ -689,7 +689,8 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .nb-dd-list .nb-cat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 16px; cursor: pointer; outline: none; }
 .nb-dd-list .nb-cat i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(14, 18, 1, 0.25); }
 .nb-dd-list .nb-cat span { margin-left: auto; font-size: 13px; opacity: 0.5; }
-.nb-dd-list .nb-cat:hover, .nb-dd-list .nb-cat:focus { background: #f3dfae; }
+.nb-dd-list .nb-cat:hover, .nb-dd-list .nb-cat:focus, .nb-dd-list .nb-cat.is-hint { background: #f3dfae; }
+.nb-dd-list .nb-cat { transition: background 0.35s; }
 .nb-dd-list .nb-cat.is-on { color: #964317; }
 .nb-view[hidden] { display: none; }
 .nb-side { grid-template-columns: minmax(0, 1fr); }
