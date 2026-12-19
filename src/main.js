@@ -479,31 +479,55 @@ function stay() {
   stayBooking();
   nearbyChart();
   const cta = $('.sticky-cta');
-  ScrollTrigger.create({ trigger: '.footer', start: 'top bottom', onToggle: (s) => cta.classList.toggle('is-hidden', s.isActive) });
+  ScrollTrigger.create({ trigger: $('.s-reserve') ? '.s-reserve' : '.footer', start: 'top 85%', end: 'max', onToggle: (s) => cta.classList.toggle('is-hidden', s.isActive) });
 }
 
-/* nearby diagram: rings open out, dots ripple in by drive time; tap or hover a dot, or a legend group */
+/* nearby diagram: rings open, a sweep turns once like a compass and each place lights up as it passes;
+   hover, focus or tap a dot to see its name and drive time; legend groups highlight their dots */
 function nearbyChart() {
   const chart = $('[data-nb]');
   if (!chart) return;
-  const svg = $('svg', chart), tip = $('.nb-tip', chart), pts = $$('.nb-pt', svg);
-  const rings = $$('.nb-rings circle', svg);
-  gsap.set(rings, { scale: 0, transformOrigin: '560px 560px' });
-  gsap.set($$('.nb-rings text, .nb-spokes line', svg), { opacity: 0 });
-  gsap.set(pts, { opacity: 0, scale: 0.4, transformOrigin: '50% 50%', transformBox: 'fill-box' });
-  const order = [...pts].sort((a, b) => (Math.hypot($('.nb-dot', a).getAttribute('cx') - 560, $('.nb-dot', a).getAttribute('cy') - 560) - Math.hypot($('.nb-dot', b).getAttribute('cx') - 560, $('.nb-dot', b).getAttribute('cy') - 560)));
+  const svg = $('svg', chart), tipBox = $('.nb-tipbox', chart), pts = $$('.nb-pt', svg);
+  const rings = $$('.nb-rings circle', svg), sweep = $('.nb-sweep', svg), C = '600px 520px';
+  // phones: zoom the view onto the circle (labels are hidden there) and make the dots easier to tap
+  if (innerWidth <= 760) {
+    svg.setAttribute('viewBox', '120 40 960 960');
+    $$('.nb-dot', svg).forEach((d) => d.setAttribute('r', 14));
+    $$('.nb-hit', svg).forEach((d) => d.setAttribute('r', 26));
+  }
+  gsap.set(rings, { scale: 0, transformOrigin: C });
+  gsap.set($$('.nb-rings text, .nb-rings line', svg), { opacity: 0 });
+  gsap.set(sweep, { opacity: 0, rotation: 0, svgOrigin: '600 520' });
+  gsap.set(pts, { opacity: 0 });
+  gsap.set($$('.nb-dot', svg), { scale: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+  const SWEEP = 2.6;
   const tl = gsap.timeline({ paused: true })
-    .to(rings, { scale: 1, duration: 1.4, ease: 'expo.out', stagger: 0.12 })
-    .to($$('.nb-rings text, .nb-spokes line', svg), { opacity: 1, duration: 0.8 }, 0.5)
-    .to(order, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.045 }, 0.35);
-  ScrollTrigger.create({ trigger: chart, start: 'top 75%', once: true, onEnter: () => tl.play() });
-  const show = (pt) => { pts.forEach((p) => p.classList.toggle('is-on', p === pt)); if (tip) tip.textContent = pt ? pt.dataset.label : 'Tap a dot to see the place'; };
+    .to(rings, { scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.1 })
+    .to($$('.nb-rings text, .nb-rings line', svg), { opacity: 1, duration: 0.8 }, 0.4)
+    .to(sweep, { opacity: 1, duration: 0.3 }, 0.5)
+    .to(sweep, { rotation: 360, duration: SWEEP, ease: 'none' }, 0.5)
+    .to(sweep, { opacity: 0, duration: 0.5 }, 0.5 + SWEEP - 0.2);
+  pts.forEach((pt) => {
+    const at = 0.5 + (Number(pt.dataset.b) / 360) * SWEEP;
+    tl.to(pt, { opacity: 1, duration: 0.35 }, at).to($('.nb-dot', pt), { scale: 1, duration: 0.6, ease: 'back.out(3)' }, at);
+  });
+  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tl.play() });
+  const show = (pt) => {
+    pts.forEach((p) => p.classList.toggle('is-on', p === pt));
+    if (!pt) { tipBox.classList.remove('is-on'); return; }
+    const d = $('.nb-dot', pt).getBoundingClientRect(), c = chart.getBoundingClientRect();
+    tipBox.innerHTML = `<strong>${pt.dataset.name}</strong><span>${pt.dataset.min} drive</span>`;
+    tipBox.style.left = `${d.left + d.width / 2 - c.left}px`;
+    tipBox.style.top = `${d.top - c.top}px`;
+    tipBox.classList.add('is-on');
+  };
   pts.forEach((pt) => {
     pt.addEventListener('mouseenter', () => show(pt));
     pt.addEventListener('focus', () => show(pt));
-    pt.addEventListener('click', () => show(pt));
+    pt.addEventListener('click', (e) => { e.stopPropagation(); show(pt); });
   });
   svg.addEventListener('mouseleave', () => show(null));
+  document.addEventListener('click', () => show(null));
   $$('.nb-key').forEach((k) => {
     const on = (yes) => { svg.classList.toggle('is-filter', yes); pts.forEach((p) => p.classList.toggle('is-hl', yes && p.dataset.g === k.dataset.g)); $$('.nb-key').forEach((x) => x.classList.toggle('is-on', yes && x === k)); };
     k.addEventListener('mouseenter', () => on(true));
@@ -512,73 +536,44 @@ function nearbyChart() {
   });
 }
 
+/* small booking form at the bottom of a stay page: dates + guests -> a clear WhatsApp booking request.
+   (A payment gateway can replace sendWhatsApp later.) */
 function stayBooking() {
   const f = $('#stay-book');
   if (!f) return;
-  const from = $('#b-from'), to = $('#b-to'), guests = $('#b-guests'), avail = $('#b-avail'), out = $('#b-msg-out');
-  const slug = f.dataset.slug, name = f.dataset.name;
+  const from = $('#b-from'), to = $('#b-to'), guests = $('#b-guests'), out = $('#b-msg-out');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   from.min = iso(today);
-  const free = new Set((demoAvailability(today, 365)[slug] || {}).free || []);
   const p = new URLSearchParams(location.search);
   if (p.get('from')) from.value = p.get('from');
   if (p.get('to')) to.value = p.get('to');
   if (p.get('guests') && [...guests.options].some((o) => o.value === p.get('guests'))) guests.value = p.get('guests');
-  const check = () => {
-    avail.className = 'avail';
-    if (!from.value || !to.value) { avail.textContent = 'Choose your dates to check availability.'; return null; }
-    if (to.value <= from.value) { avail.classList.add('no'); avail.textContent = 'Check-out must be after check-in.'; return null; }
-    const nights = [];
-    for (let d = new Date(from.value + 'T00:00'); iso(d) < to.value; d.setDate(d.getDate() + 1)) nights.push(iso(d));
-    const ok = nights.every((n) => free.has(n));
-    avail.classList.add(ok ? 'ok' : 'no');
-    avail.textContent = ok
-      ? `Available · ${nights.length} night${nights.length > 1 ? 's' : ''}`
-      : `Some of these nights look booked. Send it anyway: with our 100% booking confirmation we’ll find you an equally good stay.`;
-    return { nights: nights.length, ok };
-  };
-  from.addEventListener('change', () => { if (from.value) { const d = new Date(from.value + 'T00:00'); d.setDate(d.getDate() + 1); to.min = iso(d); if (!to.value || to.value <= from.value) to.value = iso(d); } check(); });
-  to.addEventListener('change', check);
-  check();
+  from.addEventListener('change', () => { if (!from.value) return; const d = new Date(from.value + 'T00:00'); d.setDate(d.getDate() + 1); to.min = iso(d); if (!to.value || to.value <= from.value) to.value = iso(d); });
+  const day = (v) => new Date(v + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     out.classList.remove('err');
-    const r = check();
-    const v = (el) => el.value.trim();
-    if (!r) { out.classList.add('err'); out.textContent = 'Please choose your check-in and check-out dates.'; return; }
-    if (!v($('#b-name')) || !v($('#b-phone'))) { out.classList.add('err'); out.textContent = 'Please add your name and phone number.'; return; }
-    const lines = [
-      '*New booking request: Varna Stays*', '',
-      `Stay: ${name} (${f.dataset.type})`,
-      `Check-in: ${fmtDate(from.value)}`, `Check-out: ${fmtDate(to.value)}`, `Nights: ${r.nights}`,
-      `Guests: ${guests.value}`,
-      `Name: ${v($('#b-name'))}`, `Phone: ${v($('#b-phone'))}`,
-      `Availability shown: ${r.ok ? 'Available' : 'Some nights booked (needs alternative)'}`,
-      v($('#b-msg')) ? `\nMessage: ${v($('#b-msg'))}` : '',
-    ].filter(Boolean);
-    sendWhatsApp(lines.join('\n'), out);
+    if (!from.value || !to.value || to.value <= from.value) { out.classList.add('err'); out.textContent = 'Please choose your check-in and a later check-out date.'; return; }
+    const n = nightsBetween(from.value, to.value), g = Number(guests.value);
+    const text = [
+      'Hello Varna Stays 👋',
+      `I’d like to book *${f.dataset.name}* (${f.dataset.type}, ${f.dataset.area}).`,
+      '',
+      `📅 Check-in: ${day(from.value)}`,
+      `📅 Check-out: ${day(to.value)}`,
+      `🌙 Nights: ${n}`,
+      `👥 Guests: ${g}`,
+      '',
+      'Is it available? Please share the total price and payment details.',
+      '',
+      '— sent from varnastays.com',
+    ].join('\n');
+    sendWhatsApp(text, out);
   });
 }
 
 /* ---------- BOOK ---------- */
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-function demoAvailability(from, days) {
-  // deterministic sample bookings so the UI can be tested before a real backend exists
-  const out = {};
-  stays.forEach((s, si) => {
-    const free = [];
-    let seed = si * 977 + 13;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    let blocked = 0;
-    for (let i = 0; i < days; i++) {
-      if (blocked > 0) { blocked--; continue; }
-      if (rnd() < 0.11) { blocked = 1 + Math.floor(rnd() * 5); continue; }
-      const d = new Date(from); d.setDate(d.getDate() + i); free.push(iso(d));
-    }
-    out[s.slug] = { free };
-  });
-  return out;
-}
 function book() {
   reveal();
   fadeUps(0.45);

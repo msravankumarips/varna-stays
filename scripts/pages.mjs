@@ -250,53 +250,75 @@ const mapSvg = (s) => `
   </g>
 </svg>`;
 
-/* nearby diagram: The Sunleaf in the middle, drive-time rings, places as dots grouped by purpose */
+/* nearby diagram: The Sunleaf in the middle, every place in its real direction (north is up),
+   distance from the centre = drive time. Labels are spread at build time so they never overlap. */
 const NB_GROUPS = [
-  ['work', 'Work & study', '#0e1201'],
+  ['work', 'Work & study', '#fff0ca'],
   ['health', 'Hospitals', '#bc6f45'],
-  ['travel', 'Visa & travel', '#964317'],
-  ['explore', 'Shopping & sights', '#7a7d3c'],
+  ['travel', 'Visa & travel', '#e8b48a'],
+  ['explore', 'Shopping & sights', '#a3a865'],
 ];
+const minTxt = (m) => (m >= 60 ? 'about 1 hr' : `${m} min`);
 const nearbyDiagram = (s) => {
-  const C = 560, rOf = (t) => (t <= 30 ? 125 + (t / 30) * 235 : 360 + ((Math.min(t, 60) - 30) / 30) * 80);
-  const items = NB_GROUPS.flatMap(([g]) => s.nearby.filter((n) => n[3] === g).sort((a, b) => a[1] - b[1]));
-  const gap = 16, step = (360 - gap * NB_GROUPS.length) / items.length;
-  let ang = -90 + gap / 2, prev = null;
-  const pts = items.map((n) => {
-    if (prev && prev !== n[3]) ang += gap;
-    prev = n[3];
-    const a = ang; ang += step;
-    const rad = (a * Math.PI) / 180, r = rOf(n[1]);
-    return { n, a, r, x: C + Math.cos(rad) * r, y: C + Math.sin(rad) * r, col: NB_GROUPS.find((g) => g[0] === n[3])[2] };
+  const W = 1200, H = 1040, CX = 600, CY = 520, R = 450, lat0 = s.geo[0], lng0 = s.geo[1];
+  const rOf = (t) => Math.max(0.2, Math.sqrt(Math.min(t, 60) / 60)) * R;
+  const pts = s.nearby.map((n, i) => {
+    const [lat, lng] = n[4];
+    const b = Math.atan2((lng - lng0) * Math.cos((lat0 * Math.PI) / 180), lat - lat0);
+    const r = rOf(n[1]);
+    const x = CX + Math.sin(b) * r, y = CY - Math.cos(b) * r;
+    const deg = ((b * 180) / Math.PI + 360) % 360;
+    const right = x >= CX;
+    const label = n[2] || n[0];
+    return { i, n, x, y, deg, right, label, w: label.length * 10.4 + 8, ly: y, col: NB_GROUPS.find((g) => g[0] === n[3])[2] };
   });
-  const rings = [[10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 hr']];
-  const minTxt = (m) => (typeof m === 'number' ? (m >= 60 ? '1 hr' : `${m} min`) : m);
-  return `<svg class="nb-svg" viewBox="0 0 1120 1120" role="img" aria-label="Drive times from The Sunleaf to ${pts.length} nearby places">
-    <g class="nb-rings">${rings.map(([t, l]) => `<circle cx="${C}" cy="${C}" r="${rOf(t).toFixed(1)}"/><text x="${C}" y="${(C - rOf(t) - 7).toFixed(1)}" text-anchor="middle">${l}</text>`).join('')}</g>
-    <g class="nb-spokes">${pts.map((p) => `<line x1="${C}" y1="${C}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`).join('')}</g>
-    <g class="nb-pts">${pts.map((p, i) => {
-      const flip = p.a > 90 && p.a < 270, rot = flip ? p.a + 180 : p.a;
-      const lx = C + Math.cos((p.a * Math.PI) / 180) * (p.r + 14), ly = C + Math.sin((p.a * Math.PI) / 180) * (p.r + 14);
-      return `<g class="nb-pt" data-i="${i}" data-g="${p.n[3]}" data-label="${esc(p.n[0])} · ${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
-        <circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18"/>
-        <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.col}"/>
-        <text class="nb-label" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${rot.toFixed(1)})" text-anchor="${flip ? 'end' : 'start'}" dominant-baseline="middle"><tspan class="nb-name">${esc(p.n[2] || p.n[0])}</tspan><tspan class="nb-min" dx="7">${minTxt(p.n[1])}</tspan></text>
+  // spread labels: same side, overlapping vertically -> push apart (simple relaxation)
+  for (let k = 0; k < 400; k++) {
+    let moved = false;
+    for (const a of pts) for (const c of pts) {
+      if (a === c || a.right !== c.right) continue;
+      const ax = a.right ? a.x + 14 : a.x - 14 - a.w, cx = c.right ? c.x + 14 : c.x - 14 - c.w;
+      if (ax + a.w < cx || cx + c.w < ax) continue;
+      const d = a.ly - c.ly, need = 26;
+      if (Math.abs(d) < need) { const push = (need - Math.abs(d)) / 2 + 0.2; const sgn = d === 0 ? (a.i < c.i ? -1 : 1) : Math.sign(d); a.ly += sgn * push; c.ly -= sgn * push; moved = true; }
+    }
+    if (!moved) break;
+  }
+  const rings = [[10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 hr']];
+  return `<svg class="nb-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map-style diagram of ${pts.length} places around The Sunleaf. North is up; distance from the centre shows drive time.">
+    <defs><linearGradient id="nbSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bc6f45" stop-opacity="0"/><stop offset="1" stop-color="#bc6f45" stop-opacity=".35"/></linearGradient></defs>
+    <g class="nb-rings">${rings.map(([t, l]) => `<circle cx="${CX}" cy="${CY}" r="${rOf(t).toFixed(1)}"/><text x="${(CX - rOf(t) * Math.sin((25 * Math.PI) / 180)).toFixed(1)}" y="${(CY - rOf(t) * Math.cos((25 * Math.PI) / 180) - 5).toFixed(1)}" text-anchor="middle">${l}</text>`).join('')}
+      <line x1="${CX}" y1="${CY - R - 12}" x2="${CX}" y2="${CY + R + 12}"/><line x1="${CX - R - 12}" y1="${CY}" x2="${CX + R + 12}" y2="${CY}"/>
+      <text class="nb-n" x="${CX}" y="${CY - R - 22}" text-anchor="middle">N</text></g>
+    <path class="nb-sweep" d="M${CX} ${CY} L${CX} ${CY - R} A${R} ${R} 0 0 1 ${(CX + R * Math.sin(Math.PI / 5)).toFixed(1)} ${(CY - R * Math.cos(Math.PI / 5)).toFixed(1)} Z" fill="url(#nbSweep)"/>
+    <g class="nb-pts">${pts.map((p) => {
+      const lx = p.right ? p.x + 14 : p.x - 14;
+      const lead = Math.abs(p.ly - p.y) > 4 ? `<path class="nb-lead" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${(p.right ? p.x + 8 : p.x - 8).toFixed(1)} ${p.ly.toFixed(1)} L${(p.right ? lx - 2 : lx + 2).toFixed(1)} ${p.ly.toFixed(1)}"/>` : '';
+      return `<g class="nb-pt" data-g="${p.n[3]}" data-b="${p.deg.toFixed(1)}" data-name="${esc(p.n[0])}" data-min="${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
+        ${lead}<circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18"/>
+        <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="${p.col}"/>
+        <text class="nb-label" x="${lx.toFixed(1)}" y="${p.ly.toFixed(1)}" text-anchor="${p.right ? 'start' : 'end'}" dominant-baseline="middle">${esc(p.label)}</text>
       </g>`;
     }).join('')}</g>
-    <g class="nb-home"><circle class="nb-pulse" cx="${C}" cy="${C}" r="64"/><circle cx="${C}" cy="${C}" r="64" fill="#0e1201"/><text x="${C}" y="${C - 6}" text-anchor="middle">The</text><text x="${C}" y="${C + 18}" text-anchor="middle">Sunleaf</text></g>
+    <g class="nb-home"><circle class="nb-pulse" cx="${CX}" cy="${CY}" r="50"/><circle cx="${CX}" cy="${CY}" r="50" fill="#bc6f45"/><text x="${CX}" y="${CY - 5}" text-anchor="middle">The</text><text x="${CX}" y="${CY + 18}" text-anchor="middle">Sunleaf</text></g>
   </svg>`;
 };
 const nearbySection = (s) => `
-  <section class="s-near" data-bg="cream">
-    <div class="sec-head"><h2 class="sec-title fade-in">What’s Nearby</h2><p class="note fade-in">Approx. midday drive times on Google Maps.<br>Allow extra time at peak hours.</p></div>
+  <section class="s-near" data-bg="olive">
+    <div class="nb-head">
+      <span class="label fade-in">What’s nearby</span>
+      <h2 class="sec-title fade-in">Minutes from<br>everything.</h2>
+      <p class="nb-sub fade-in">Every dot is a real place, in its real direction from The Sunleaf. The further out, the longer the drive. Hover or tap a dot.</p>
+    </div>
     <div class="nb-wrap">
-      <div class="nb-chart" data-nb>${nearbyDiagram(s)}<p class="nb-tip" aria-live="polite">Tap a dot to see the place</p></div>
-      <div class="nb-side fade-in">
-        <div class="nb-legend">${NB_GROUPS.map(([g, l, c]) => `<button type="button" class="nb-key" data-g="${g}"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></button>`).join('')}</div>
-        <div class="nb-highlights">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
-        <details class="faq-item nb-all"><summary>All ${s.nearby.length} places as a list<span aria-hidden="true">+</span></summary>
-          <div class="f-list near">${s.nearby.map((n) => `<div class="f-row"><span>${esc(n[0])}</span><span>${typeof n[1] === 'number' ? (n[1] >= 60 ? 'About 1 hour' : `${n[1]} min`) : n[1]}</span></div>`).join('')}</div>
+      <div class="nb-chart" data-nb>${nearbyDiagram(s)}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
+      <div class="nb-side">
+        <div class="nb-highlights fade-in">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
+        <div class="nb-legend fade-in">${NB_GROUPS.map(([g, l, c]) => `<button type="button" class="nb-key" data-g="${g}"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></button>`).join('')}</div>
+        <details class="faq-item nb-all fade-in"><summary>All ${s.nearby.length} places with drive times<span aria-hidden="true">+</span></summary>
+          <div class="f-list near one">${s.nearby.map((n) => `<div class="f-row"><span>${esc(n[0])}</span><span>${n[1] >= 60 ? 'About 1 hour' : `${n[1]} min`}</span></div>`).join('')}</div>
         </details>
+        <p class="note">Approx. midday drive times on Google Maps. Allow extra time at peak hours.</p>
       </div>
     </div>
   </section>`;
@@ -332,7 +354,7 @@ ${chrome(root)}
       <h1 class="s-sub fade-up">${esc(s.heading || 'Boutique apartment stay in Hyderabad')}</h1>
     </div>
     <div class="s-gallery">
-      ${s.images.map(([cap, img, alt], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(alt || `${s.name}: ${cap}`)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
+      ${(s.gallery ? s.gallery.map((k) => s.images[k]) : s.images).map(([cap, img, alt], i, arr) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(alt || `${s.name}: ${cap}`)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${arr.length}</span></figcaption></figure>`).join('')}
     </div>
   </section>
   <section class="s-desc" data-bg="cream">
@@ -366,25 +388,6 @@ ${chrome(root)}
   ${s.rules ? block('House Rules', `<div class="rules">
       <div class="glance rules-times">${s.rules.slice(0, 2).map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
       ${list(s.rules.slice(2), ' one')}</div>`) : ''}
-  <section class="s-book" id="book" data-bg="cream">
-    <div class="s-book-intro fade-in">
-      <h2 class="sec-title">Book Your Stay</h2>
-      <p>Book on Airbnb or Booking.com, or pick your dates and message us straight on WhatsApp. We reply within minutes. <strong>Weekly and monthly stays are welcome.</strong></p>
-      <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoGuest}Up to ${s.guests} guests</span>${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : ''}<span class="chip">Free parking</span></div>
-      ${linkBtns ? `<div class="s-book-links">${linkBtns}</div>` : ''}
-    </div>
-    <form class="form s-book-form fade-in" id="stay-book" data-slug="${s.slug}" data-name="${esc(s.name)}" data-type="${s.type}" data-max="${s.guests}" novalidate>
-      <div class="form-row"><div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
-      <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div></div>
-      <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
-      <div class="form-row"><div class="field"><label for="b-name">YOUR NAME</label><input id="b-name" required autocomplete="name"></div>
-      <div class="field"><label for="b-phone">PHONE / WHATSAPP</label><input id="b-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
-      <div class="field"><label for="b-msg">MESSAGE (OPTIONAL)</label><textarea id="b-msg" placeholder="Arrival time, reason for your stay, special requests"></textarea></div>
-      <p class="avail" id="b-avail" role="status">Choose your dates to check availability.</p>
-      <button class="btn btn-lg" data-roll type="submit">Book on WhatsApp ${arrow}</button>
-      <p class="form-msg" id="b-msg-out" role="status"></p>
-    </form>
-  </section>
   ${reviews.length ? `
   <section class="reviews s-reviews" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Guest Reviews</h2>${linkBtns ? `<div class="s-book-links">${linkBtns.replace(/Book on/g, 'Reviews on')}</div>` : ''}</div>
@@ -404,6 +407,21 @@ ${chrome(root)}
     <div class="sec-head"><h2 class="sec-title fade-in">Other Places to Stay</h2><a class="btn" data-roll href="../stays">All Stays ${arrow}</a></div>
     <div class="others-grid">${others.map((o) => card(o, root)).join('')}</div>
   </section>` : ''}
+  <section class="s-reserve" id="book" data-bg="olive">
+    <div class="rs-intro fade-in">
+      <span class="label">Book your stay</span>
+      <h2 class="sec-title">Stay at<br>The Sunleaf.</h2>
+      <p>Pick your dates and guests. We’ll confirm on WhatsApp within minutes. Weekly and monthly stays welcome.</p>
+    </div>
+    <form class="rs-form fade-in" id="stay-book" data-name="${esc(s.name)}" data-type="${s.type}" data-area="${esc(s.area)}" data-max="${s.guests}" novalidate>
+      <div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
+      <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div>
+      <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <button class="btn btn-lg btn-cream" data-roll type="submit">Book Now ${arrow}</button>
+      <p class="rs-msg" id="b-msg-out" role="status"></p>
+    </form>
+    ${linkBtns ? `<div class="s-book-links rs-links fade-in">${linkBtns}</div>` : ''}
+  </section>
   ${footer(root)}
 </main>
 ${tail(root, 'stay')}`;
