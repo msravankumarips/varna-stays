@@ -314,9 +314,6 @@ const nearbySection = (s) => `
       <div class="nb-side">
         <div class="nb-highlights fade-in">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
         <div class="nb-legend fade-in">${NB_GROUPS.map(([g, l, c]) => `<button type="button" class="nb-key" data-g="${g}"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></button>`).join('')}</div>
-        <details class="faq-item nb-all fade-in"><summary>All ${s.nearby.length} places with drive times<span aria-hidden="true">+</span></summary>
-          <div class="f-list near one">${s.nearby.map((n) => `<div class="f-row"><span>${esc(n[0])}</span><span>${n[1] >= 60 ? 'About 1 hour' : `${n[1]} min`}</span></div>`).join('')}</div>
-        </details>
         <p class="note">Approx. midday drive times on Google Maps. Allow extra time at peak hours.</p>
       </div>
     </div>
