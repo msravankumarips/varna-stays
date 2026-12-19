@@ -38,14 +38,14 @@ const APPEAR = bezier(0.12, 0.23, 0.5, 1);
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
-const BASE_LERP = 0.067; // lower = lazier, silkier glide (Lenis default is 0.1)
+const BASE_LERP = 0.061; // lower = lazier, silkier glide (Lenis default is 0.1)
 if (!reduce) {
   lenis = new Lenis({ lerp: BASE_LERP, smoothWheel: true, wheelMultiplier: 1, respectReducedMotion: false, anchors: true });
   // lazy scrolling with a speed limit: every wheel/trackpad step is capped, and the page is never
   // allowed to run far ahead of where it currently is. A hard, fast flick therefore turns into the
   // same calm glide as a gentle scroll, with no sudden bursts of speed.
-  const STEP = 105;                      // max px a single wheel event may add
-  const LEAD = () => innerHeight * 0.75; // max distance the target may run ahead of the page
+  const STEP = 88;                       // max px a single wheel event may add
+  const LEAD = () => innerHeight * 0.6; // max distance the target may run ahead of the page
   lenis.options.virtualScroll = (data) => {
     if (!data.event || !data.event.type.includes('wheel')) return true;
     let d = Math.max(-STEP, Math.min(STEP, data.deltaY));
