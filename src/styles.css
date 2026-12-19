@@ -782,3 +782,10 @@ button[type=submit]:disabled { opacity: 0.6; cursor: progress; }
 .acc-status.st-completed { background: color-mix(in srgb, var(--fg) 18%, transparent); }
 .acc-status.st-cancelled { opacity: 0.55; text-decoration: line-through; }
 @media (max-width: 810px) { .acc-grid { grid-template-columns: minmax(0, 1fr); } .acc-bk { flex-direction: column; } .acc-right { align-items: flex-start; flex-direction: row; } }
+
+/* live price on the stay booking form */
+.rs-quote { grid-column: 1 / -1; padding: 14px 16px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 6%, transparent); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.rs-quote .rq-row { display: flex; justify-content: space-between; gap: 12px; opacity: 0.8; }
+.rs-quote .rq-off { color: var(--sand); opacity: 1; }
+.rs-quote .rq-total { opacity: 1; font-size: 18px; padding-top: 8px; margin-top: 2px; border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+.rs-quote.is-warn { color: #e8b48a; }

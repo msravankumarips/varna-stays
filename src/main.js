@@ -5,6 +5,8 @@ import Lenis from 'lenis';
 import { stays, site } from './data.js';
 import { datePickers } from './datepicker.js';
 import { stayMaps } from './stay-map.js';
+import { quote, inr } from './pricing.js';
+import { publicPriceData } from './public-price.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -668,10 +670,34 @@ function stayBooking() {
   if (p.get('guests') && [...guests.options].some((o) => o.value === p.get('guests'))) guests.value = p.get('guests');
   from.addEventListener('change', () => { if (!from.value) return; const d = new Date(from.value + 'T00:00'); d.setDate(d.getDate() + 1); to.min = iso(d); if (!to.value || to.value <= from.value) to.value = iso(d); });
   const day = (v) => new Date(v + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  // live price: standard price, prices set for particular dates, weekly/monthly discounts and offers
+  const qEl = $('#b-quote');
+  let priceData = null, current = null;
+  publicPriceData(f.dataset.slug, iso(today), iso(new Date(today.getTime() + 400 * 864e5)))
+    .then((d) => { priceData = d; showQuote(); }).catch(() => {});
+  function showQuote() {
+    current = null;
+    if (!priceData || !from.value || !to.value || to.value <= from.value) { qEl.hidden = true; return; }
+    const q = quote({ stay_slug: f.dataset.slug, check_in: from.value, check_out: to.value, ...priceData });
+    const taken = q.nightly.some((n) => priceData.taken.has(n.day)) || q.blocked;
+    const minN = +priceData.pricing.min_nights || 1;
+    const rates = [...new Set(q.nightly.map((n) => n.price))];
+    const rateLine = rates.length === 1 ? `${inr(rates[0])} × ${q.nights} night${q.nights === 1 ? '' : 's'}` : `${q.nights} nights`;
+    current = { ...q, taken, short: q.nights < minN, minN };
+    qEl.hidden = false;
+    qEl.classList.toggle('is-warn', taken || current.short);
+    qEl.innerHTML = taken ? '<p>Some of these dates are already booked. Please choose other dates.</p>'
+      : current.short ? `<p>This home needs at least ${minN} nights.</p>`
+      : `<div class="rq-row"><span>${rateLine}</span><span>${inr(q.subtotal)}</span></div>${q.discount ? `<div class="rq-row rq-off"><span>${escText(q.discountLabel)}</span><span>−${inr(q.discount)}</span></div>` : ''}<div class="rq-row rq-total"><span>Total</span><span>${inr(q.total)}</span></div>`;
+  }
+  [from, to].forEach((el) => el.addEventListener('change', () => setTimeout(showQuote)));
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     out.classList.remove('err');
     if (!from.value || !to.value || to.value <= from.value) { out.classList.add('err'); out.textContent = 'Please choose your check-in and a later check-out date.'; return; }
+    showQuote();
+    if (current?.taken) { out.classList.add('err'); out.textContent = 'Some of these dates are already booked. Please choose other dates.'; return; }
+    if (current?.short) { out.classList.add('err'); out.textContent = `This home needs at least ${current.minN} nights.`; return; }
     const n = nightsBetween(from.value, to.value), g = Number(guests.value);
     const text = [
       'Hello Varna Stays 👋',
@@ -682,13 +708,14 @@ function stayBooking() {
       `📅 Check-out: ${day(to.value)}`,
       `🌙 Nights: ${n}`,
       `👥 Guests: ${g}`,
+      current ? `💰 Price on website: ${inr(current.total)}${current.discount ? ` (incl. ${current.discountLabel.toLowerCase()})` : ''}` : '',
       '',
-      'Is it available? Please share the total price and payment details.',
+      current ? 'Is it available? Please share the payment details.' : 'Is it available? Please share the total price and payment details.',
       '',
       '— sent from varnastays.com',
     ].join('\n');
     bookWithLogin({
-      booking: { stay_slug: f.dataset.slug, stay_name: f.dataset.name, check_in: from.value, check_out: to.value, guests_count: g },
+      booking: { stay_slug: f.dataset.slug, stay_name: f.dataset.name, check_in: from.value, check_out: to.value, guests_count: g, notes: current ? `Website price: ${inr(current.total)}${current.discount ? ` after ${current.discountLabel}` : ''}` : '' },
       button: f.querySelector('button[type=submit]'), out, whatsappText: text,
     });
   });

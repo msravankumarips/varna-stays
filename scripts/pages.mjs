@@ -449,6 +449,7 @@ ${chrome(root)}
       <div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
       <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div>
       <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="rs-quote" id="b-quote" aria-live="polite" hidden></div>
       <button class="btn btn-lg btn-cream" data-roll type="submit">Book Now ${arrow}</button>
       <p class="rs-msg" id="b-msg-out" role="status"></p>
     </form>

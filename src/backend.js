@@ -3,6 +3,7 @@
 // Without one it runs a "preview" backend that keeps sample data in this browser only,
 // so the screens can be tried before anything is connected.
 import { supabaseUrl, supabaseKey } from './config.js';
+import { DEFAULT_PRICING } from './pricing.js';
 
 /* global __PREVIEW__ */
 export const live = Boolean(supabaseUrl && supabaseKey) && !(typeof __PREVIEW__ !== 'undefined' && __PREVIEW__);
@@ -70,6 +71,17 @@ async function supabaseBackend() {
     async updateGuest(id, patch) { return must(await sb.from('guests').update(clean(patch)).eq('id', id).select().single()); },
     async createBooking(b) { return must(await sb.from('bookings').insert(clean(b)).select().single()); },
     async updateBooking(id, patch) { return must(await sb.from('bookings').update(clean(patch)).eq('id', id).select().single()); },
+    // pricing
+    async getPricing(slug) { return (must(await sb.from('stay_pricing').select('*').eq('stay_slug', slug).maybeSingle())) || { stay_slug: slug, ...DEFAULT_PRICING }; },
+    async savePricing(slug, patch) { return must(await sb.from('stay_pricing').upsert({ stay_slug: slug, ...clean(patch), updated_at: new Date().toISOString() }).select().single()); },
+    async listOverrides(slug, from, to) { const rows = must(await sb.from('price_overrides').select('*').eq('stay_slug', slug).gte('day', from).lt('day', to)); return Object.fromEntries(rows.map((r) => [r.day, r])); },
+    async setOverrides(slug, days, { price = null, blocked = false }) {
+      if (price == null && !blocked) { must(await sb.from('price_overrides').delete().eq('stay_slug', slug).in('day', days)); return; }
+      must(await sb.from('price_overrides').upsert(days.map((day) => ({ stay_slug: slug, day, price, blocked, updated_at: new Date().toISOString() }))));
+    },
+    async listOffers() { return must(await sb.from('offers').select('*').order('created_at', { ascending: false })); },
+    async saveOffer(o) { const { id, ...rest } = o; return id ? must(await sb.from('offers').update(clean(rest)).eq('id', id).select().single()) : must(await sb.from('offers').insert(clean(rest)).select().single()); },
+    async deleteOffer(id) { must(await sb.from('offers').delete().eq('id', id)); },
   };
 }
 
@@ -104,9 +116,22 @@ function previewBackend() {
       check_in: day(start), check_out: day(start + len), nights: len, guests_count, amount, paid, source, status,
       purpose: '', notes: '', ota_ref: source === 'airbnb' ? 'HMXK2Q' + n : '', created_at: ago(Math.max(1, -start + 6)),
     }));
-    return { guests: g, bookings: b, seq: n, me: null, admin: { email: 'admin@varnastays.com', password: 'varna' } };
+    return { guests: g, bookings: b, seq: n, me: null, admin: { email: 'admin@varnastays.com', password: 'varna' }, ...seedPricing() };
   };
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { return seed(); } };
+  function seedPricing() {
+    const o = {};
+    [[3, 2800], [4, 2800], [10, 2400], [11, 2400], [12, 2400]].forEach(([d, price]) => { o[day(d)] = { day: day(d), price, blocked: false }; });
+    o[day(17)] = { day: day(17), price: null, blocked: true };
+    return {
+      pricing: { sunleaf: { stay_slug: 'sunleaf', ...DEFAULT_PRICING } },
+      overrides: { sunleaf: o },
+      offers: [
+        { id: uid(), title: 'Long weekend', description: 'For stays that include a Saturday night.', kind: 'percent', value: 15, stay_slug: null, starts_on: day(0), ends_on: day(45), min_nights: 3, code: null, active: true, created_at: ago(2) },
+        { id: uid(), title: 'Visa interview special', description: 'Flat off for US visa interview guests. Share the code on WhatsApp.', kind: 'flat', value: 500, stay_slug: 'sunleaf', starts_on: null, ends_on: null, min_nights: 1, code: 'VISA500', active: false, created_at: ago(8) },
+      ],
+    };
+  }
+  const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d ? (d.pricing ? d : { ...d, ...seedPricing() }) : seed(); } catch { return seed(); } };
   let db = load();
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
   save();
@@ -159,6 +184,20 @@ function previewBackend() {
     async updateGuest(id, patch) { const g = db.guests.find((x) => x.id === id); Object.assign(g, clean(patch)); save(); return wait(g); },
     async createBooking(b) { return wait(newBooking(b)); },
     async updateBooking(id, patch) { const b = db.bookings.find((x) => x.id === id); Object.assign(b, clean(patch)); if (b.check_in && b.check_out) b.nights = nights(b.check_in, b.check_out); save(); return wait(b); },
+    async getPricing(slug) { return wait(db.pricing[slug] || { stay_slug: slug, ...DEFAULT_PRICING }); },
+    async savePricing(slug, patch) { db.pricing[slug] = { ...(db.pricing[slug] || { stay_slug: slug, ...DEFAULT_PRICING }), ...clean(patch) }; save(); return wait(db.pricing[slug]); },
+    async listOverrides(slug, from, to) { const all = db.overrides[slug] || {}; return wait(Object.fromEntries(Object.entries(all).filter(([d]) => d >= from && d < to))); },
+    async setOverrides(slug, days, { price = null, blocked = false }) {
+      const all = (db.overrides[slug] ||= {});
+      days.forEach((d) => { if (price == null && !blocked) delete all[d]; else all[d] = { day: d, price, blocked }; });
+      save(); return wait(true);
+    },
+    async listOffers() { return wait([...db.offers].sort((a, b) => b.created_at.localeCompare(a.created_at))); },
+    async saveOffer(o) {
+      if (o.id) { const x = db.offers.find((y) => y.id === o.id); Object.assign(x, clean(o)); save(); return wait(x); }
+      const row = { ...clean(o), id: uid(), created_at: new Date().toISOString() }; db.offers.push(row); save(); return wait(row);
+    },
+    async deleteOffer(id) { db.offers = db.offers.filter((x) => x.id !== id); save(); return wait(true); },
     resetPreview() { db = seed(); save(); emit(); },
   };
 }
@@ -166,3 +205,4 @@ function previewBackend() {
 let api;
 export const backend = () => (api ||= live ? supabaseBackend() : Promise.resolve(previewBackend()));
 export { today, nights };
+

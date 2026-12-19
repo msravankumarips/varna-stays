@@ -4,6 +4,7 @@ import '@fontsource/gloock/400.css';
 import '@fontsource/hanken-grotesk/400.css';
 import '@fontsource/hanken-grotesk/500.css';
 import { backend, nights } from '../backend.js';
+import { nightPrice, eachNight, kShort, inr, quote } from '../pricing.js';
 
 const STAYS = window.__STAYS__ || [];
 const MARK = window.__MARK__ || 'VARNA STAYS';
@@ -34,15 +35,17 @@ const view = (t) => { const m = $('.ad-main'); if (t !== navTok || !m) throw STA
 /* ---------------------------------------------------------------- shell */
 const icons = {
   overview: '<svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>',
-  bookings: '<svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="1.5"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4"/></svg>',
+  bookings: '<svg viewBox="0 0 20 20"><path d="M5 2.5h10a1 1 0 0 1 1 1v14l-3-2-3 2-3-2-3 2v-14a1 1 0 0 1 1-1z"/><path d="M7 7h6M7 10.5h6"/></svg>',
   guests: '<svg viewBox="0 0 20 20"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 17c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M13 3.8a3 3 0 0 1 0 5.4M15.2 12.2c1.3.8 2 2.4 2.3 4.8"/></svg>',
+  calendar: '<svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="1.5"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4"/><path d="M6 11.5h2M9.5 11.5h2M13 11.5h1M6 14.5h2M9.5 14.5h2"/></svg>',
+  offers: '<svg viewBox="0 0 20 20"><path d="M10.6 2.5H16a1.5 1.5 0 0 1 1.5 1.5v5.4a1 1 0 0 1-.3.7l-7.6 7.6a1 1 0 0 1-1.4 0l-5.6-5.6a1 1 0 0 1 0-1.4l7.6-7.6a1 1 0 0 1 .7-.3z"/><circle cx="13.5" cy="6.5" r="1.3"/></svg>',
   plus: '<svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>',
   out: '<svg viewBox="0 0 20 20"><path d="M8 3.5H4.5v13H8M12 6.5 15.5 10 12 13.5M15.5 10H8"/></svg>',
   site: '<svg viewBox="0 0 20 20"><path d="M7 4h9v9M16 4 5 15"/></svg>',
 };
 
 function shell(active, body) {
-  const nav = [['overview', '#/', 'Overview'], ['bookings', '#/bookings', 'Bookings'], ['guests', '#/guests', 'Guests']];
+  const nav = [['overview', '#/', 'Overview'], ['calendar', '#/calendar', 'Calendar'], ['bookings', '#/bookings', 'Bookings'], ['guests', '#/guests', 'Guests'], ['offers', '#/offers', 'Offers']];
   app.className = 'ad';
   app.innerHTML = `
   <aside class="ad-side">
@@ -352,13 +355,28 @@ const bookingFields = (src = 'airbnb') => `
 
 function nightsLive(f) {
   const ci = f.check_in, co = f.check_out, out = $('[data-nights]', f);
+  let price = null;
+  const loadPrice = async () => {
+    const slug = f.stay_slug.value;
+    const from = ci.value || todayIso(), to = plus(from, 400);
+    const [pricing, overrides, offers] = await Promise.all([api.getPricing(slug), api.listOverrides(slug, from, to), api.listOffers()]);
+    price = { pricing, overrides, offers };
+    upd();
+  };
+  f.stay_slug.addEventListener('change', loadPrice);
   const upd = () => {
     if (ci.value && (!co.value || co.value <= ci.value)) co.value = plus(ci.value, 1);
     co.min = ci.value ? plus(ci.value, 1) : '';
     const n = ci.value && co.value ? nights(ci.value, co.value) : 0;
-    out.textContent = n > 0 ? `${n} night${n === 1 ? '' : 's'} · ${fmt(ci.value, { weekday: 'short', day: 'numeric', month: 'short' })} → ${fmt(co.value, { weekday: 'short', day: 'numeric', month: 'short' })}` : '';
+    let line = n > 0 ? `${n} night${n === 1 ? '' : 's'} · ${fmt(ci.value, { weekday: 'short', day: 'numeric', month: 'short' })} → ${fmt(co.value, { weekday: 'short', day: 'numeric', month: 'short' })}` : '';
+    if (n > 0 && price) {
+      const qt = quote({ stay_slug: f.stay_slug.value, check_in: ci.value, check_out: co.value, ...price });
+      line += ` · Website price ${inr(qt.total)}${qt.discount ? ` (after ${qt.discountLabel.toLowerCase()})` : ''}`;
+      f.amount.placeholder = String(qt.total);
+    }
+    out.textContent = line;
   };
-  ci.addEventListener('change', upd); co.addEventListener('change', upd); upd();
+  ci.addEventListener('change', () => { upd(); loadPrice(); }); co.addEventListener('change', upd); upd(); loadPrice();
 }
 const bookingFrom = (d, guest_id) => {
   const st = STAYS.find((x) => x.slug === d.stay_slug);
@@ -461,6 +479,224 @@ async function newBooking(q) {
   });
 }
 
+
+/* ---------------------------------------------------------------- calendar (Airbnb-style) */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let calSel = null; // { a, b } selected days (inclusive)
+
+async function calendarPage(q) {
+  const slug = q.get('stay') || STAYS[0]?.slug || 'sunleaf';
+  const t = todayIso();
+  const m = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : t.slice(0, 7);
+  const [Y, M] = m.split('-').map(Number);
+  const first = new Date(Y, M - 1, 1), last = new Date(Y, M, 0);
+  const gridStart = new Date(first); gridStart.setDate(1 - first.getDay());
+  const gridEnd = new Date(last); gridEnd.setDate(last.getDate() + (6 - last.getDay()) + 1);
+  const from = isoDay(gridStart), to = isoDay(gridEnd);
+  const tok = shell('calendar', head('Calendar') + loading());
+  const [pricing, overrides, bookings] = await Promise.all([api.getPricing(slug), api.listOverrides(slug, from, to), api.listBookings()]);
+  const stayBk = bookings.filter((b) => b.stay_slug === slug && b.status !== 'cancelled' && b.check_out > from && b.check_in < to);
+  const prevM = isoDay(new Date(Y, M - 2, 1)).slice(0, 7), nextM = isoDay(new Date(Y, M, 1)).slice(0, 7);
+  const link = (mm) => `#/calendar?stay=${encodeURIComponent(slug)}&m=${mm}`;
+  const sel = calSel && calSel.slug === slug ? calSel : null;
+  const inSel = (d) => sel && d >= sel.a && d <= sel.b;
+
+  const weeks = [];
+  for (let w = new Date(gridStart); isoDay(w) < to; w.setDate(w.getDate() + 7)) {
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(w); d.setDate(w.getDate() + i); return isoDay(d); });
+    const wkEnd = plus(days[6], 1);
+    const cells = days.map((d, ci) => {
+      const n = nightPrice(d, pricing, overrides);
+      const inMonth = d.slice(0, 7) === m, past = d < t;
+      const cls = ['cd', inMonth ? '' : 'out', past ? 'past' : '', d === t ? 'today' : '', n.custom ? 'custom' : '', n.blocked ? 'blocked' : '', inSel(d) ? 'sel' : ''].filter(Boolean).join(' ');
+      return `<button type="button" class="${cls}" style="grid-column:${ci + 1}" data-day="${d}" ${inMonth ? '' : 'tabindex="-1"'}><span class="cd-n">${+d.slice(8)}</span>${n.blocked ? '<span class="cd-p">Blocked</span>' : `<span class="cd-p">${kShort(n.price)}</span>`}</button>`;
+    }).join('');
+    const bars = stayBk.filter((b) => b.check_out > days[0] && b.check_in < wkEnd).map((b) => {
+      const s = b.check_in < days[0] ? 0 : days.indexOf(b.check_in);
+      const e = b.check_out >= wkEnd ? 7 : days.indexOf(b.check_out);
+      const startsHere = b.check_in >= days[0], endsHere = b.check_out < wkEnd;
+      return `<a class="bar st-${esc(b.status)} ${startsHere ? 'bar-s' : ''} ${endsHere ? 'bar-e' : ''}" href="#/bookings/${b.id}" style="grid-column:${s + 1} / span ${Math.max(e, s) + (endsHere ? 1 : 0) - s};--span:${Math.max(e, s) + (endsHere ? 1 : 0) - s}" title="${esc(b.code)} · ${esc(b.guest?.full_name || '')}"><span class="av av-sm">${initials(b.guest?.full_name)}</span><span>${esc(b.guest?.full_name || 'Guest')}${b.guests_count > 1 ? ` + ${b.guests_count - 1}` : ''}</span></a>`;
+    }).join('');
+    weeks.push(`<div class="wk">${cells}${bars}</div>`);
+  }
+
+  const panel = sel ? selPanel(sel, pricing, overrides, stayBk) : pricePanel(pricing);
+  view(tok).innerHTML = `
+    <header class="ad-head cal-head">
+      <div><h1>${MONTHS[M - 1]} <span class="yr">${Y}</span></h1><p>${esc(STAYS.find((s) => s.slug === slug)?.name || slug)} · tap a date, or two dates for a range, to change prices</p></div>
+      <div class="ad-head-actions">
+        ${STAYS.length > 1 ? `<select class="sel" data-stay>${STAYS.map((s) => `<option value="${s.slug}"${s.slug === slug ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>` : ''}
+        <a class="ad-btn ad-btn-line" href="${link(prevM)}" aria-label="Previous month">‹</a>
+        <a class="ad-btn ad-btn-line" href="${link(t.slice(0, 7))}">Today</a>
+        <a class="ad-btn ad-btn-line" href="${link(nextM)}" aria-label="Next month">›</a>
+      </div>
+    </header>
+    <section class="cal-grid">
+      <div class="card cal-card">
+        <div class="wk wk-h">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<span>${d}</span>`).join('')}</div>
+        ${weeks.join('')}
+        <div class="cal-key"><span><i class="k-std"></i>Standard price</span><span><i class="k-cus"></i>Price set for that date</span><span><i class="k-blk"></i>Blocked</span><span><i class="k-bk"></i>Booking</span></div>
+      </div>
+      <aside class="cal-side">${panel}</aside>
+    </section>`;
+
+  $('[data-stay]')?.addEventListener('change', (e) => { calSel = null; location.hash = `#/calendar?stay=${e.target.value}&m=${m}`; });
+  $('.cal-card').addEventListener('click', (e) => {
+    const c = e.target.closest('button[data-day]'); if (!c) return;
+    const d = c.dataset.day;
+    if (!sel || sel.a !== sel.b) calSel = { slug, a: d, b: d };
+    else if (d === sel.a) calSel = null;
+    else calSel = { slug, a: d < sel.a ? d : sel.a, b: d < sel.a ? sel.a : d };
+    calendarPage(q);
+  });
+  wirePanels(q, slug, pricing);
+}
+
+function pricePanel(p) {
+  return `
+    <form class="card form" data-price novalidate>
+      <div class="card-head"><h2>Pricing</h2></div>
+      <label class="fld"><span>Standard price per night (₹)</span><input name="base_price" type="number" min="0" step="50" value="${+p.base_price}" required></label>
+      <label class="fld"><span>Weekend price, Fri &amp; Sat nights (₹)</span><input name="weekend_price" type="number" min="0" step="50" value="${p.weekend_price != null ? +p.weekend_price : ''}" placeholder="Same as standard"></label>
+      <label class="fld"><span>Minimum nights</span><input name="min_nights" type="number" min="1" max="365" value="${p.min_nights || 1}"></label>
+      <div class="form-end"><button class="ad-btn ad-btn-olive" type="submit">Save pricing</button><span class="msg" role="status"></span></div>
+    </form>
+    <form class="card form" data-disc novalidate>
+      <div class="card-head"><h2>Discounts</h2><a href="#/offers">Offers ↗</a></div>
+      <div class="row2">
+        <label class="fld"><span>Weekly, 7+ nights (%)</span><input name="weekly_discount_pct" type="number" min="0" max="90" value="${+p.weekly_discount_pct}"></label>
+        <label class="fld"><span>Monthly, 28+ nights (%)</span><input name="monthly_discount_pct" type="number" min="0" max="90" value="${+p.monthly_discount_pct}"></label>
+      </div>
+      <p class="hint-s">Guests get the single best discount: weekly, monthly or an offer.</p>
+      <div class="form-end"><button class="ad-btn ad-btn-olive" type="submit">Save discounts</button><span class="msg" role="status"></span></div>
+    </form>`;
+}
+
+function selPanel(sel, pricing, overrides, stayBk) {
+  const days = eachNight(sel.a, plus(sel.b, 1));
+  const prices = days.map((d) => nightPrice(d, pricing, overrides));
+  const same = prices.every((x) => x.price === prices[0].price) ? prices[0].price : '';
+  const anyCustom = prices.some((x) => x.custom), allBlocked = prices.every((x) => x.blocked);
+  const hits = stayBk.filter((b) => b.check_in <= sel.b && b.check_out > sel.a);
+  const label = sel.a === sel.b ? fmt(sel.a, { weekday: 'short', day: 'numeric', month: 'short' }) : `${fmt(sel.a, { day: 'numeric', month: 'short' })} – ${fmt(sel.b, { day: 'numeric', month: 'short' })}`;
+  return `
+    <form class="card form" data-sel novalidate>
+      <div class="card-head"><h2>${label}</h2><button type="button" class="link" data-clear>Close</button></div>
+      <p class="hint-s">${days.length} date${days.length === 1 ? '' : 's'} selected${anyCustom ? ' · has special prices' : ''}</p>
+      <label class="fld fld-big"><span>Price per night (₹)</span><input name="price" type="number" min="0" step="50" value="${same}" placeholder="Mixed prices"></label>
+      <label class="toggle"><input type="checkbox" name="open" ${allBlocked ? '' : 'checked'}><span class="tg"></span><span><strong>Available</strong> for booking</span></label>
+      <div class="form-end"><button class="ad-btn ad-btn-olive" type="submit">Save</button><button type="button" class="ad-btn ad-btn-ghost" data-reset>Use standard price (${inr(pricing.base_price)})</button><span class="msg" role="status"></span></div>
+    </form>
+    ${hits.length ? `<div class="card"><div class="card-head"><h2>Booked</h2></div>${hits.map((b) => `<a class="mini" href="#/bookings/${b.id}"><span class="av">${initials(b.guest?.full_name)}</span><span class="mini-main"><strong>${esc(b.guest?.full_name || 'Guest')}</strong><span>${esc(b.code)} · ${short(b.check_in)} → ${short(b.check_out)}</span></span><span class="mini-end">${pill(b.status)}</span></a>`).join('')}</div>` : ''}`;
+}
+
+function wirePanels(q, slug, pricing) {
+  const pf = $('[data-price]');
+  pf?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(pf));
+    if (!(+d.base_price > 0)) return say(pf, 'Please enter a standard price.', true);
+    try { await api.savePricing(slug, { base_price: +d.base_price, weekend_price: d.weekend_price === '' ? null : +d.weekend_price, min_nights: Math.max(1, +d.min_nights || 1) }); toast('Pricing saved'); calendarPage(q); } catch (er) { say(pf, er.message, true); }
+  });
+  const df = $('[data-disc]');
+  df?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(df));
+    const w = +d.weekly_discount_pct || 0, mo = +d.monthly_discount_pct || 0;
+    if (w > 90 || mo > 90) return say(df, 'Discounts can be at most 90%.', true);
+    try { await api.savePricing(slug, { weekly_discount_pct: w, monthly_discount_pct: mo }); toast('Discounts saved'); calendarPage(q); } catch (er) { say(df, er.message, true); }
+  });
+  const sf = $('[data-sel]');
+  if (!sf) return;
+  const days = eachNight(calSel.a, plus(calSel.b, 1));
+  $('[data-clear]').addEventListener('click', () => { calSel = null; calendarPage(q); });
+  sf.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = sf.price.value.trim();
+    const price = raw === '' ? null : +raw;
+    if (price != null && !(price >= 0)) return say(sf, 'Please enter a valid price.', true);
+    const blocked = !sf.open.checked;
+    // a price equal to the standard one (and open) needs no special entry
+    const keep = price != null && price !== +pricing.base_price;
+    try { await api.setOverrides(slug, days, { price: keep ? price : (blocked ? price : null), blocked }); toast('Dates saved'); calSel = null; calendarPage(q); } catch (er) { say(sf, er.message, true); }
+  });
+  $('[data-reset]').addEventListener('click', async () => {
+    try { await api.setOverrides(slug, days, { price: null, blocked: false }); toast('Back to standard price'); calSel = null; calendarPage(q); } catch (er) { say(sf, er.message, true); }
+  });
+}
+
+/* ---------------------------------------------------------------- offers & discounts */
+async function offersPage(q) {
+  const tok = shell('offers', head('Offers & discounts') + loading());
+  const slug = STAYS[0]?.slug || 'sunleaf';
+  const [offers, pricing] = await Promise.all([api.listOffers(), api.getPricing(slug)]);
+  const editing = q.get('edit');
+  const cur = editing && editing !== 'new' ? offers.find((o) => o.id === editing) : null;
+  const value = (o) => (o.kind === 'percent' ? `${+o.value}% off` : `${inr(o.value)} off`);
+  const when = (o) => (o.starts_on || o.ends_on ? `${o.starts_on ? short(o.starts_on) : 'Now'} → ${o.ends_on ? short(o.ends_on) : 'no end'}` : 'Any dates');
+  view(tok).innerHTML = head('Offers &amp; discounts', 'Guests automatically get the single best discount on their booking.', `<a class="ad-btn ad-btn-olive" href="#/offers?edit=new">${icons.plus}New offer</a>`) + `
+    <section class="of-grid">
+      <div class="of-card of-builtin"><span class="k">Built in</span><strong>${+pricing.weekly_discount_pct}% off</strong><p>Weekly discount · 7+ nights</p><a href="#/calendar">Change in Calendar ↗</a></div>
+      <div class="of-card of-builtin"><span class="k">Built in</span><strong>${+pricing.monthly_discount_pct}% off</strong><p>Monthly discount · 28+ nights</p><a href="#/calendar">Change in Calendar ↗</a></div>
+      ${offers.map((o) => `
+        <div class="of-card ${o.active ? '' : 'off'}">
+          <div class="of-top"><span class="k">${o.code ? `Code ${esc(o.code)}` : 'Automatic'}</span><label class="toggle toggle-s" title="${o.active ? 'On' : 'Off'}"><input type="checkbox" data-act="${o.id}" ${o.active ? 'checked' : ''}><span class="tg"></span></label></div>
+          <strong>${value(o)}</strong>
+          <h3>${esc(o.title)}</h3>
+          ${o.description ? `<p>${esc(o.description)}</p>` : ''}
+          <div class="chips"><span class="pill">${when(o)}</span><span class="pill">${o.min_nights > 1 ? `${o.min_nights}+ nights` : 'Any length'}</span><span class="pill">${o.stay_slug ? esc(STAYS.find((s) => s.slug === o.stay_slug)?.name || o.stay_slug) : 'All stays'}</span></div>
+          <div class="of-actions"><a href="#/offers?edit=${o.id}">Edit</a><button type="button" data-del="${o.id}">Delete</button></div>
+        </div>`).join('')}
+      ${offers.length ? '' : `<a class="of-card of-new" href="#/offers?edit=new">${icons.plus}<span>Create your first offer</span></a>`}
+    </section>
+    ${editing ? offerForm(cur) : ''}`;
+  $$('[data-act]').forEach((c) => c.addEventListener('change', async () => { await api.saveOffer({ id: c.dataset.act, active: c.checked }); toast(c.checked ? 'Offer on' : 'Offer off'); offersPage(q); }));
+  $$('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Tap again to delete'; return; }
+    await api.deleteOffer(b.dataset.del); toast('Offer deleted'); offersPage(q);
+  }));
+  const f = $('[data-offer]');
+  if (!f) return;
+  f.scrollIntoView({ block: 'start' });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (!d.title.trim()) return say(f, 'Please give the offer a name.', true);
+    if (!(+d.value > 0)) return say(f, 'Please enter how much off.', true);
+    if (d.kind === 'percent' && +d.value > 90) return say(f, 'A percentage offer can be at most 90%.', true);
+    if (d.starts_on && d.ends_on && d.ends_on < d.starts_on) return say(f, 'The end date must be after the start date.', true);
+    try {
+      await api.saveOffer({ id: cur?.id, title: d.title.trim(), description: d.description.trim(), kind: d.kind, value: +d.value, stay_slug: d.stay_slug || null, starts_on: d.starts_on || null, ends_on: d.ends_on || null, min_nights: Math.max(1, +d.min_nights || 1), code: d.code.trim().toUpperCase() || null, active: !!d.active });
+      toast('Offer saved'); location.hash = '#/offers';
+    } catch (er) { say(f, er.message, true); }
+  });
+}
+
+function offerForm(o) {
+  o = o || { kind: 'percent', min_nights: 1, active: true };
+  return `
+    <form class="card form form-narrow of-form" data-offer novalidate>
+      <h2>${o.id ? 'Edit offer' : 'New offer'}</h2>
+      <label class="fld"><span>Offer name</span><input name="title" value="${esc(o.title)}" placeholder="e.g. Monsoon special" required></label>
+      <label class="fld"><span>Short description (optional)</span><input name="description" value="${esc(o.description)}" placeholder="Shown to you only for now"></label>
+      <div class="row2">
+        <label class="fld"><span>Type</span><select name="kind"><option value="percent"${o.kind === 'percent' ? ' selected' : ''}>Percentage off</option><option value="flat"${o.kind === 'flat' ? ' selected' : ''}>Flat ₹ off the stay</option></select></label>
+        <label class="fld"><span>How much off</span><input name="value" type="number" min="0" step="1" value="${o.value != null ? +o.value : ''}" placeholder="e.g. 15"></label>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>For check-ins from</span><input name="starts_on" type="date" value="${o.starts_on || ''}"></label>
+        <label class="fld"><span>Until</span><input name="ends_on" type="date" value="${o.ends_on || ''}"></label>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>Minimum nights</span><input name="min_nights" type="number" min="1" max="365" value="${o.min_nights || 1}"></label>
+        <label class="fld"><span>Stay</span><select name="stay_slug"><option value="">All stays</option>${STAYS.map((s) => `<option value="${s.slug}"${s.slug === o.stay_slug ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      </div>
+      <label class="fld"><span>Promo code (optional)</span><input name="code" value="${esc(o.code)}" placeholder="Leave empty to apply automatically"></label>
+      <label class="toggle"><input type="checkbox" name="active" ${o.active ? 'checked' : ''}><span class="tg"></span><span><strong>Offer is on</strong></span></label>
+      <div class="form-end"><button class="ad-btn ad-btn-olive" type="submit">Save offer</button><a class="ad-btn ad-btn-ghost" href="#/offers">Cancel</a><span class="msg" role="status"></span></div>
+    </form>`;
+}
+
 /* ---------------------------------------------------------------- helpers */
 function say(f, t, err = false) { const m = $('.msg', f); m.textContent = t; m.classList.toggle('err', err); }
 function toast(t) {
@@ -484,6 +720,8 @@ async function route() {
     else if (parts[0] === 'guests' && parts[1] === 'new') newGuest();
     else if (parts[0] === 'guests' && parts[1]) await guestProfile(parts[1]);
     else if (parts[0] === 'guests') await guestsPage();
+    else if (parts[0] === 'calendar') await calendarPage(q);
+    else if (parts[0] === 'offers') await offersPage(q);
     else location.hash = '#/';
   } catch (er) {
     if (er === STALE) return;
