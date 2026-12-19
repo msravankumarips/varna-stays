@@ -6,7 +6,7 @@
 // (Smoobu, Hostaway, Beds24, an iCal feed from Airbnb, or a Supabase table).
 // Keep API keys in Vercel environment variables, never in the browser.
 
-const STAYS = ['courtyard-studio', 'palm-suite', 'terrace-residence'];
+const STAYS = ['gachibowli-1bhk'];
 
 async function getBookedDates(/* slug, from, to */) {
   // Example: fetch an iCal URL stored in process.env.ICAL_COURTYARD_STUDIO and parse VEVENT dates.

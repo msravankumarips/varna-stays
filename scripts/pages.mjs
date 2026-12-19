@@ -102,7 +102,7 @@ const card = (s, root) => `
 <a class="stay-card" href="${root}stays/${s.slug}" data-cursor="Stay Details" data-type="${s.type}">
   <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy" decoding="async"></div>
   <div class="stay-card-meta"><h3>${esc(s.name)}</h3>
-    <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
+    <div class="chips"><span class="chip">${esc(s.type)}</span>${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : ''}<span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
 </a>`;
 
 const statement = (lines, bg) => `
@@ -145,9 +145,9 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <div class="hero-media"><div class="hero-slides">
       <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high" decoding="async">
       <img class="hs" src="images/bedroom-door.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/terrace-residence-2.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/gachibowli-1bhk-1.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-2.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/courtyard-studio-1.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/gachibowli-1bhk-3.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-1.webp" alt="" decoding="async">
     </div></div>
     <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>
@@ -158,7 +158,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
 
   ${statement([[0, 'Between'], [0, 'heritage charm and warm'], [0, 'comfort, a home appears'], [0, 'where you can unwind,'], [0, 'slow down and stay.']], 'olive')}
 
-  ${pimg('images/parallax-1.webp', 'Teak writing desk with a cane chair and brass lamp in afternoon light', 'Palm N°2', 'Reading Corner', 'olive')}
+  ${pimg('images/parallax-1.webp', 'Teak writing desk with a cane chair and brass lamp in afternoon light', 'Varna', 'Reading Corner', 'olive')}
 
   <section class="stays" id="stays" data-bg="olive">
     <div class="sec-head"><div class="chips fade-in"><span class="chip chip-n">${stays.length}</span><span class="chip">Stays</span></div><h2 class="sec-title fade-in">Stays</h2></div>
@@ -203,14 +203,14 @@ ${chrome(root, { hideLogo: true, intro: true })}
 
   ${statement([[0, 'Every'], [0, 'corner chosen slowly:'], [0, 'brass that glows at dusk,'], [0, 'cotton that softens and'], [0, 'a window on the city.']], 'cream')}
 
-  ${pimg('images/parallax-2.webp', 'Bedroom with block-printed linen and a window view of the Charminar at dusk', 'Terrace N°3', 'Bedroom View', 'cream')}
+  ${pimg('images/parallax-2.webp', 'Bedroom with block-printed linen and a window view of the Charminar at dusk', 'Varna', 'Bedroom View', 'cream')}
 
   ${philosophy()}
 
   <section class="reviews" data-bg="cream">
-    <div class="marquee" aria-hidden="true"><div class="marquee-track">${Array.from({ length: 6 }, () => '<span>Guest Reviews <i>✦</i></span>').join('')}</div></div>
+    ${reviewData.length ? `<div class="marquee" aria-hidden="true"><div class="marquee-track">${Array.from({ length: 6 }, () => '<span>Guest Reviews <i>✦</i></span>').join('')}</div></div>
     <h2 class="sr-only">Guest reviews</h2>
-    <div class="rev-row" data-drag>${reviews}</div>
+    <div class="rev-row" data-drag>${reviews}</div>` : ''}
     ${reviewData.some((r) => r.sample) ? '<p class="rev-note">Sample reviews for preview. Replace with real guest reviews in src/data.js before launch.</p>' : ''}
     <div class="rev-stats">
       <div><strong>1–7</strong>Guests per stay</div>
@@ -253,8 +253,23 @@ const mapSvg = (s) => `
 export function stay(s) {
   const root = '../';
   const others = stays.filter((o) => o.slug !== s.slug);
-  const [first, ...rest] = s.name.split(' ');
-  return `${head(`${s.name} • Boutique Stay in Hyderabad • Varna Stays`, s.blurb, root, `/stays/${s.slug}`, s.slug)}
+  const [first, ...rest] = (s.display || s.name).split(' ');
+  const list = (rows, cls = '') => `<div class="f-list${cls}">${rows.map(([k, v]) => `<div class="f-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`;
+  const block = (title, body, note = '', id = '') => `
+  <section class="s-features"${id ? ` id="${id}"` : ''} data-bg="cream">
+    <div><h2 class="sec-title fade-in">${title}</h2>${note ? `<p class="note">${note}</p>` : ''}</div>
+    ${body}
+  </section>`;
+  const links = [s.airbnb && ['Book on Airbnb', s.airbnb], s.bookingCom && ['Book on Booking.com', s.bookingCom]].filter(Boolean);
+  const linkBtns = links.map(([t, u]) => `<a class="btn" data-roll target="_blank" rel="noopener" href="${esc(u)}">${t} ${arrow}</a>`).join('');
+  const reviews = reviewData.filter((r) => r.stay === s.name && r.source && !r.sample);
+  const faqs = s.faqs || [];
+  const schema = faqs.length ? `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  }).replace(/</g, '\\u003c')}</script>\n</head>` : '</head>';
+  const title = s.seoTitle || `${s.name} • Boutique Stay in Hyderabad • Varna Stays`;
+  return `${head(title, s.seoDescription || s.blurb, root, `/stays/${s.slug}`, s.slug).replace('</head>', schema)}
 <body data-theme="olive">
 ${chrome(root)}
 <a class="btn btn-lg sticky-cta" data-roll href="#book">Book This Stay ${arrow}</a>
@@ -262,26 +277,32 @@ ${chrome(root)}
   <section class="s-top" data-bg="olive">
     <div class="s-sticky">
       <span class="chip fade-up">↓ Scroll to Explore</span>
-      <h1 class="s-title fade-up">${esc(first)}<br>${esc(rest.join(' ') || '')}</h1>
-      <p class="s-sub fade-up">Boutique apartment stay in Hyderabad</p>
+      <div class="s-title fade-up" aria-hidden="true">${esc(first)}<br>${esc(rest.join(' ') || '')}</div>
+      <h1 class="s-sub fade-up">${esc(s.heading || 'Boutique apartment stay in Hyderabad')}</h1>
     </div>
     <div class="s-gallery">
-      ${s.images.map(([cap, img], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(s.name)}: ${esc(cap)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
+      ${s.images.map(([cap, img, alt], i) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(alt || `${s.name}: ${cap}`)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${s.images.length}</span></figcaption></figure>`).join('')}
     </div>
   </section>
   <section class="s-desc" data-bg="cream">
-    <div class="fade-in"><span class="label">Description</span><p>${esc(s.description)}</p></div>
-    <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.name)}: ${esc(s.images[2][0])}" loading="lazy" decoding="async"></div>
+    <div class="fade-in">
+      <span class="label">Welcome</span>
+      ${s.intro ? `<p>${esc(s.intro)}</p>` : ''}
+      <p class="s-desc-more">${esc(s.description)}</p>
+      ${s.suits ? `<span class="label s-suits-label">Ideal for</span><div class="chips s-suits">${s.suits.map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+    </div>
+    <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.images[2][2] || s.name)}" loading="lazy" decoding="async"></div>
   </section>
-  <section class="s-features" data-bg="cream">
-    <div><h2 class="sec-title fade-in">Features</h2><p class="note">Sample details. Confirm before launch.</p></div>
-    <div class="f-list">${s.features.map(([k, v]) => `<div class="f-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>
-  </section>
+  ${block('Key Facts', list(s.features))}
+  ${s.space ? block('The Space', list(s.space, ' one')) : ''}
+  ${s.nearby ? block('What’s Nearby', list(s.nearby.map(([n, m]) => [n, typeof m === 'number' ? `${m} min` : m]), ' near'), 'Approx. midday drive times on Google Maps. Allow extra time at peak hours.') : ''}
+  ${s.rules ? block('House Rules', list(s.rules, ' one'), 'Check-in from 12:00 pm · Check-out by 10:00 am') : ''}
   <section class="s-book" id="book" data-bg="cream">
     <div class="s-book-intro fade-in">
-      <h2 class="sec-title">Book ${esc(s.name)}</h2>
-      <p>Pick your dates and send your booking straight to us on WhatsApp. We confirm within minutes, and with our <strong>100% booking confirmation</strong>, if these dates are taken we’ll place you in a stay just as good.</p>
-      <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoGuest}Up to ${s.guests} guests</span><span class="chip">${icoArea}${s.size} m²</span></div>
+      <h2 class="sec-title">Book Your Stay</h2>
+      <p>Book on Airbnb or Booking.com, or pick your dates and message us straight on WhatsApp. We reply within minutes. <strong>Weekly and monthly stays are welcome.</strong></p>
+      <div class="chips"><span class="chip">${esc(s.type)}</span><span class="chip">${icoGuest}Up to ${s.guests} guests</span>${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : ''}<span class="chip">Free parking</span></div>
+      ${linkBtns ? `<div class="s-book-links">${linkBtns}</div>` : ''}
     </div>
     <form class="form s-book-form fade-in" id="stay-book" data-slug="${s.slug}" data-name="${esc(s.name)}" data-type="${s.type}" data-max="${s.guests}" novalidate>
       <div class="form-row"><div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
@@ -289,21 +310,31 @@ ${chrome(root)}
       <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
       <div class="form-row"><div class="field"><label for="b-name">YOUR NAME</label><input id="b-name" required autocomplete="name"></div>
       <div class="field"><label for="b-phone">PHONE / WHATSAPP</label><input id="b-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
-      <div class="field"><label for="b-msg">MESSAGE (OPTIONAL)</label><textarea id="b-msg" placeholder="Arrival time, special requests"></textarea></div>
+      <div class="field"><label for="b-msg">MESSAGE (OPTIONAL)</label><textarea id="b-msg" placeholder="Arrival time, reason for your stay, special requests"></textarea></div>
       <p class="avail" id="b-avail" role="status">Choose your dates to check availability.</p>
       <button class="btn btn-lg" data-roll type="submit">Book on WhatsApp ${arrow}</button>
       <p class="form-msg" id="b-msg-out" role="status"></p>
     </form>
   </section>
+  ${reviews.length ? `
+  <section class="reviews s-reviews" data-bg="cream">
+    <div class="sec-head"><h2 class="sec-title fade-in">Guest Reviews</h2>${linkBtns ? `<div class="s-book-links">${linkBtns.replace(/Book on/g, 'Reviews on')}</div>` : ''}</div>
+    <div class="rev-row" data-drag>${reviews.map((r) => `
+      <article class="rev-card"><div class="rev-stars"><span class="stars">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span><span>${r.rating}.0/5</span></div>
+      <blockquote>“${esc(r.text)}”</blockquote>
+      <div class="rev-who"><span>${esc(r.name[0])}</span><span>${esc(r.name)}</span><span class="rev-src">${esc(r.source)}</span></div></article>`).join('')}</div>
+  </section>` : ''}
+  ${faqs.length ? block('FAQs', `<div class="faq">${faqs.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>`) : ''}
   <section class="s-map" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
     <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}">Open in Maps ${arrow}</a></div>
     <p class="note">Approximate area. The exact address is shared after booking.</p>
   </section>
+  ${others.length ? `
   <section class="s-others" data-bg="olive">
     <div class="sec-head"><h2 class="sec-title fade-in">Other Places to Stay</h2><a class="btn" data-roll href="../stays">All Stays ${arrow}</a></div>
     <div class="others-grid">${others.map((o) => card(o, root)).join('')}</div>
-  </section>
+  </section>` : ''}
   ${footer(root)}
 </main>
 ${tail(root, 'stay')}`;
@@ -329,7 +360,7 @@ ${chrome(root)}
       ${stays.map((s) => `
       <article class="result" data-slug="${s.slug}" data-guests="${s.guests}">
         <a class="result-img" href="stays/${s.slug}" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy" decoding="async"></a>
-        <div><div class="chips"><span class="chip">${icoArea}${s.size} m²</span><span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
+        <div><div class="chips">${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : `<span class="chip">${esc(s.type)}</span>`}<span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
         <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}#book">Book This Stay ${arrow}</a></div>
       </article>`).join('')}
     </div>
@@ -410,7 +441,7 @@ export function staysPage() {
         <p class="sx-blurb">${esc(x.blurb)}</p>
         <dl class="sx-facts">
           <div><dt>Type</dt><dd>${esc(x.type)}</dd></div>
-          <div><dt>Space</dt><dd>${x.size} m²</dd></div>
+          ${x.size ? `<div><dt>Space</dt><dd>${x.size} m²</dd></div>` : '<div><dt>Home</dt><dd>Entire home</dd></div>'}
           <div><dt>Guests</dt><dd>Up to ${x.guests}</dd></div>
           <div><dt>Best bit</dt><dd>${esc(x.tag)}</dd></div>
         </dl>

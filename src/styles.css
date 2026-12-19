@@ -518,3 +518,25 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
   .sx-actions { flex-wrap: wrap; gap: 18px; }
 }
 .sx-item[hidden], .sx-empty[hidden] { display: none; }
+
+/* ---------- stay page: extra sections (space, nearby, rules, FAQs) ---------- */
+.s-desc .s-desc-more { font-size: 18px; line-height: 1.5; letter-spacing: 0; opacity: 0.85; margin-top: 28px; max-width: 34em; }
+.s-desc .s-suits-label { margin: 36px 0 14px; }
+.s-suits { flex-wrap: wrap; }
+.f-list.one { grid-template-columns: minmax(0, 1fr); }
+.f-row span:last-child { max-width: 64%; }
+.s-features + .s-features { padding-top: 2vh; }
+.s-book-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.faq { border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+.faq-item { border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; font-size: clamp(18px, 1.5vw, 22px); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary span { font-size: 26px; line-height: 1; transition: transform 0.5s var(--ease); }
+.faq-item[open] summary span { transform: rotate(45deg); }
+.faq-item p { padding: 0 0 22px; max-width: 40em; font-size: 16px; line-height: 1.55; opacity: 0.8; }
+.s-reviews .sec-head { padding: 0 var(--pad); }
+.f-list.near .f-row span:last-child { white-space: nowrap; }
+@media (max-width: 760px) {
+  .f-list.one .f-row { flex-direction: column; gap: 6px; }
+  .f-list.one .f-row span:last-child { text-align: left; max-width: none; }
+}
