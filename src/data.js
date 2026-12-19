@@ -51,6 +51,47 @@ export const stays = [
       ['Wall Art', 'sunleaf-13', 'Warm abstract wall art in the living room at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
       ['Kitchen Shelf', 'sunleaf-14', 'Open kitchen shelf with plates, bowls and mugs at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
     ],
+    // Room-by-room photo groups (shown on the stay page)
+    rooms: [
+      { name: 'Living Room', text: 'A bright, spacious living room with a teal sofa, smart TV, floor lamps, a coffee table and plenty of plants.', photos: [
+        ['rooms/sunleaf-living-1', 'Teal sofa with cushions and mustard throw at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-living-2', 'Living room with sofa, TV and floor lamp at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-living-3', 'Living room with sofa and wall art at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 738],
+        ['rooms/sunleaf-living-4', 'Smart TV, floor lamp and coffee table at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-living-5', 'Corner floor lamp with plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-living-6', 'Paisley floor lamp in the living room corner at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-living-7', 'Full-length mirror with plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-living-8', 'Warm abstract wall art at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-living-9', 'Carved wooden drummer on the lamp shelf at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-living-10', 'Wide view of the living room with teal sofa at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 800],
+        ['rooms/sunleaf-living-11', 'Living room with snack basket and plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+      ] },
+      { name: 'Bedroom', text: 'A calm bedroom with a double bed, fresh floral linen, AC, a bedside lamp and a large 4-door wardrobe.', photos: [
+        ['rooms/sunleaf-bedroom-1', 'Double bed with floral linen and AC at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-bedroom-2', 'Bedroom with double bed and 4-door wardrobe at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 754],
+        ['rooms/sunleaf-bedroom-3', 'Double bed with pink cushions and wardrobe at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 754],
+        ['rooms/sunleaf-bedroom-4', 'Bedroom with warm bedside lamp at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-bedroom-5', 'Bright bedroom with double bed at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-bedroom-6', 'Bedroom in soft evening light at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-bedroom-7', 'Mosaic bedside lamp glowing at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+      ] },
+      { name: 'Dining', text: 'A little dining nook with olive-green chairs, for meals, work and morning chai.', photos: [
+        ['rooms/sunleaf-dining-1', 'Dining table with olive-green chairs at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-dining-2', 'Corner dining nook with two chairs at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-dining-3', 'Dining table with green chairs and a plant at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+        ['rooms/sunleaf-dining-4', 'Dining nook in warm light at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+      ] },
+      { name: 'Kitchen', text: 'A practical kitchen with fridge, induction cooktop, rice cooker, non-stick pans and everything you need to cook.', photos: [
+        ['rooms/sunleaf-kitchen-1', 'Kitchen with fridge, sink and induction cooktop at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-kitchen-2', 'Kitchen counter with rice cooker and induction cooktop at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-kitchen-3', 'Open shelf with plates, bowls and mugs at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 947],
+        ['rooms/sunleaf-kitchen-4', 'Kitchen shelves with plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 900],
+        ['rooms/sunleaf-kitchen-5', 'Non-stick pans at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 1200, 494],
+      ] },
+      { name: 'Balcony', text: 'A private balcony with two chairs and hanging plants, for slow mornings.', photos: [
+        ['rooms/sunleaf-balcony-1', 'Private balcony with two olive chairs and plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad', 900, 1200],
+      ] },
+    ],
     // Key facts
     features: [
       ['Bedrooms', '1'],

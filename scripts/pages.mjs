@@ -293,6 +293,20 @@ ${chrome(root)}
     </div>
     <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.images[2][2] || s.name)}" loading="lazy" decoding="async"></div>
   </section>
+  ${s.rooms ? `
+  <section class="s-rooms" data-bg="cream">
+    <div class="sec-head"><h2 class="sec-title fade-in">Room by Room</h2>
+      <nav class="chips rooms-nav fade-in" aria-label="Rooms">${s.rooms.map((r) => `<a class="chip" data-roll href="#room-${r.name.toLowerCase().replace(/\s+/g, '-')}">${esc(r.name)}</a>`).join('')}</nav></div>
+    ${s.rooms.map((r, ri) => `
+    <article class="room" id="room-${r.name.toLowerCase().replace(/\s+/g, '-')}">
+      <div class="room-head fade-in">
+        <div class="chips"><span class="chip chip-n">${String(ri + 1).padStart(2, '0')}</span><span class="chip">${esc(r.name)}</span><span class="chip">${r.photos.length} photo${r.photos.length > 1 ? 's' : ''}</span></div>
+        <p>${esc(r.text)}</p>
+        ${r.photos.length > 2 ? '<span class="room-hint" aria-hidden="true">Swipe or drag →</span>' : ''}
+      </div>
+      <div class="room-row fade-in"${r.photos.length > 2 ? ' data-drag' : ''}>${r.photos.map(([img, alt, w, h]) => `<figure class="room-ph" style="aspect-ratio:${w}/${h}"><img src="../images/stays/${img}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false"></figure>`).join('')}</div>
+    </article>`).join('')}
+  </section>` : ''}
   ${block('Key Facts', list(s.features))}
   ${s.space ? block('The Space', list(s.space, ' one')) : ''}
   ${s.nearby ? block('What’s Nearby', list(s.nearby.map(([n, m]) => [n, typeof m === 'number' ? `${m} min` : m]), ' near'), 'Approx. midday drive times on Google Maps. Allow extra time at peak hours.') : ''}
