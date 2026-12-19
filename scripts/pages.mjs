@@ -426,7 +426,7 @@ ${chrome(root)}
       <blockquote>“${esc(r.text)}”</blockquote>
       <div class="rev-who"><span>${esc(r.name[0])}</span><span>${esc(r.name)}</span><span class="rev-src">${esc(r.source)}</span></div></article>`).join('')}</div>
   </section>` : ''}
-  ${faqs.length ? block('FAQs', `<div class="faq">${faqs.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>`) : ''}
+  ${faqs.length ? (() => { const item = ([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`; const more = faqs.slice(3); return block('FAQs', `<div class="faq faq-compact">${faqs.slice(0, 3).map(item).join('')}${more.length ? `<details class="faq-more"><summary><span class="fm-open">${more.length} more questions</span><span class="fm-close">Show fewer</span><i aria-hidden="true">+</i></summary>${more.map(item).join('')}</details>` : ''}</div>`); })() : ''}
   <section class="s-map" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
     <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="${s.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}`}">Open in Maps ${arrow}</a></div>

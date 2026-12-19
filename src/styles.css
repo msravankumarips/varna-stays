@@ -695,3 +695,17 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .nb-view[hidden] { display: none; }
 .nb-side { grid-template-columns: minmax(0, 1fr); }
 .nb-highlights { max-width: 640px; }
+
+/* compact FAQs: three questions, the rest behind one quiet toggle */
+.faq-compact .faq-item summary { padding: 15px 0; font-size: clamp(17px, 1.3vw, 20px); }
+.faq-compact .faq-item summary span { font-size: 22px; }
+.faq-more { border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+.faq-more > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; padding: 16px 0; font-size: 15px; letter-spacing: 0.04em; color: #964317; }
+.faq-more > summary::-webkit-details-marker { display: none; }
+.faq-more > summary i { font-style: normal; font-size: 18px; transition: transform 0.5s var(--ease); }
+.faq-more[open] > summary i { transform: rotate(45deg); }
+.faq-more .fm-close, .faq-more[open] .fm-open { display: none; }
+.faq-more[open] .fm-close { display: inline; }
+.faq-more[open] > summary { order: 2; }
+.faq-more::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
+.faq-more[open]::details-content { block-size: auto; }
