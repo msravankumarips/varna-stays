@@ -123,21 +123,33 @@ $$('[data-roll]').forEach((el) => {
   });
 }
 
-/* ---------- nav: hide on scroll down, come back solid on scroll up ---------- */
+/* ---------- nav: only while a big heading is under the logo (or the menu), step it out of the way ---------- */
 function navOnScroll() {
-  const nav = $('.nav');
-  if (!nav) return;
-  let lastY = 0, acc = 0;
-  const onScroll = (y) => {
-    const d = y - lastY; lastY = y;
-    nav.classList.toggle('is-solid', y > 60);
-    if (y < 120) { nav.classList.remove('is-away'); acc = 0; return; }
-    acc = Math.sign(d) === Math.sign(acc) ? acc + d : d;
-    if (acc > 24) nav.classList.add('is-away');
-    else if (acc < -24) nav.classList.remove('is-away');
+  const nav = $('.nav'), logo = $('.nav-logo'), links = $('.nav-links');
+  if (!nav || !logo) return;
+  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word');
+  const hit = (a, r, pad = 6) => r.width > 0 && r.top < a.bottom + pad && r.bottom > a.top - pad && r.left < a.right + pad && r.right > a.left - pad;
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const L = logo.getBoundingClientRect(), R = links && links.offsetParent ? links.getBoundingClientRect() : null;
+    let l = false, r = false;
+    for (const h of heads) {
+      const b = h.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > 200) continue;
+      if (getComputedStyle(h).opacity === '0' || getComputedStyle(h).visibility === 'hidden') continue;
+      if (!l && hit(L, b)) l = true;
+      if (!r && R && hit(R, b)) r = true;
+      if (l && r) break;
+    }
+    nav.classList.toggle('is-over', l);
+    nav.classList.toggle('is-over-r', r);
   };
-  if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll));
-  else addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  if (lenis) lenis.on('scroll', queue);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  queue();
 }
 
 /* ---------- theme morph ---------- */
