@@ -38,20 +38,20 @@ const APPEAR = bezier(0.12, 0.23, 0.5, 1);
 
 /* ---------- smooth scroll ---------- */
 let lenis = null;
-const BASE_LERP = 0.055; // lower = lazier, silkier glide (Lenis default is 0.1)
+const BASE_LERP = 0.085; // lower = lazier, silkier glide (Lenis default is 0.1)
 if (!reduce) {
-  lenis = new Lenis({ lerp: BASE_LERP, smoothWheel: true, wheelMultiplier: 0.9, respectReducedMotion: false, anchors: true });
+  lenis = new Lenis({ lerp: BASE_LERP, smoothWheel: true, wheelMultiplier: 1, respectReducedMotion: false, anchors: true });
   // lazy scrolling with a speed limit: every wheel/trackpad step is capped, and the page is never
   // allowed to run far ahead of where it currently is. A hard, fast flick therefore turns into the
   // same calm glide as a gentle scroll, with no sudden bursts of speed.
-  const STEP = 70;                       // max px a single wheel event may add
-  const LEAD = () => innerHeight * 0.45; // max distance the target may run ahead of the page
+  const STEP = 160;                      // max px a single wheel event may add
+  const LEAD = () => innerHeight * 1.2;  // max distance the target may run ahead of the page
   lenis.options.virtualScroll = (data) => {
     if (!data.event || !data.event.type.includes('wheel')) return true;
     let d = Math.max(-STEP, Math.min(STEP, data.deltaY));
     const ahead = (lenis.targetScroll - lenis.animatedScroll) * Math.sign(d || 1);
     const room = Math.max(0, 1 - Math.max(0, ahead) / LEAD()); // fades smoothly to 0 near the limit
-    data.deltaY = d * room * room;
+    data.deltaY = d * room;
     return true;
   };
   lenis.on('scroll', ScrollTrigger.update);
@@ -476,7 +476,7 @@ function tunnel() {
       let f = 1;
       if (scroll > z.A && scroll <= z.B) f = 1 - (1 - MIN) * smooth((scroll - z.A) / (z.B - z.A));
       else if (scroll > z.B && scroll < z.C) f = MIN + (1 - MIN) * smooth((scroll - z.B) / (z.C - z.B));
-      lenis.virtualScroll.options.wheelMultiplier = 0.9 * f;
+      lenis.virtualScroll.options.wheelMultiplier = 1 * f;
       lenis.options.lerp = BASE_LERP * (0.45 + 0.55 * f);
     });
     let braking = false;
