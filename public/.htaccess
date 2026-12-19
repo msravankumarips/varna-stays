@@ -4,6 +4,9 @@ DirectorySlash Off
 DirectoryIndex index.html
 RewriteEngine On
 
+# old sample stays now point to The Sunleaf (permanent)
+RewriteRule ^stays/(courtyard-studio|palm-suite|terrace-residence)(\.html)?/?$ /stays/sunleaf [R=301,L]
+
 # old links: /index.html -> /   and   /page.html -> /page  (permanent)
 RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
 RewriteRule ^ / [R=301,L]
