@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book Your Stay • Varna Stays Hyderabad</title>
-<meta name="description" content="Check availability and book a Varna Stays apartment in Hyderabad on WhatsApp. 100% booking confirmation.">
+<meta name="description" content="Tell us your purpose, guests and the home you need. Varna Stays suggests the right apartment in Hyderabad and sends the details on WhatsApp.">
 <link rel="canonical" href="https://varnastays.com/book">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Varna Stays">
 <meta property="og:locale" content="en_IN">
 <meta property="og:url" content="https://varnastays.com/book">
 <meta property="og:title" content="Book Your Stay • Varna Stays Hyderabad">
-<meta property="og:description" content="Check availability and book a Varna Stays apartment in Hyderabad on WhatsApp. 100% booking confirmation.">
+<meta property="og:description" content="Tell us your purpose, guests and the home you need. Varna Stays suggests the right apartment in Hyderabad and sends the details on WhatsApp.">
 <meta property="og:image" content="https://varnastays.com/images/og/default.jpg">
 <meta property="og:image:secure_url" content="https://varnastays.com/images/og/default.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,12 +20,12 @@
 <meta property="og:image:alt" content="Varna Stays: warm, design-led apartment stays in Hyderabad">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Book Your Stay • Varna Stays Hyderabad">
-<meta name="twitter:description" content="Check availability and book a Varna Stays apartment in Hyderabad on WhatsApp. 100% booking confirmation.">
+<meta name="twitter:description" content="Tell us your purpose, guests and the home you need. Varna Stays suggests the right apartment in Hyderabad and sends the details on WhatsApp.">
 <meta name="twitter:image" content="https://varnastays.com/images/og/default.jpg">
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://varnastays.com/images/og/default.jpg">
-<link rel="stylesheet" href="assets/app.css?v=mxuvpj1p">
+<link rel="stylesheet" href="assets/app.css?v=mxuy96m5">
 </head>
 <body data-theme="olive">
 
@@ -61,22 +61,27 @@
 </div>
 <main id="main">
   <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Book<br>Your Stay</h1></section>
-  <section data-bg="olive">
-    <form class="search" id="search">
-      <div class="field"><label for="arrive">ARRIVAL</label><input id="arrive" type="date" required></div>
-      <div class="field"><label for="depart">DEPARTURE</label><input id="depart" type="date" required></div>
-      <div class="field"><label>GUESTS</label><div class="stepper"><button type="button" data-step="-1" aria-label="Fewer guests">−</button><span id="guests">2</span> adults<button type="button" data-step="1" aria-label="More guests">+</button></div></div>
-      <button class="btn btn-cream" data-roll type="submit">Search ↗</button>
-    </form>
-    <p class="cal-hint" id="cal-hint">Loading availability…</p>
-    <div class="results" id="results">
-      
-      <article class="result" data-slug="sunleaf" data-guests="3">
-        <a class="result-img" href="stays/sunleaf" data-cursor="Stay Details"><img src="images/stays/sunleaf-1.webp" alt="The Sunleaf" loading="lazy" decoding="async"></a>
-        <div><div class="chips"><span class="chip">1BHK</span><span class="chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>3</span><span class="chip">Near US Consulate</span></div><h3>The Sunleaf</h3><p>A spacious, private 1BHK in Gachibowli where the entire home is yours. Teal sofa, warm lamps, a calm bedroom and a private balcony, minutes from the US Consulate, ISB and the IT offices.</p></div>
-        <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/sunleaf#book">Book This Stay ↗</a></div>
-      </article>
+  <section class="prose bk" data-bg="olive">
+    <div class="fade-in bk-intro">
+      <p>Tell us what you need. We’ll suggest the right home and send you the details on WhatsApp.</p>
+      <ol class="bk-steps">
+        <li><span class="chip chip-n">1</span>Share your purpose, guests and dates</li>
+        <li><span class="chip chip-n">2</span>We suggest the best home for you</li>
+        <li><span class="chip chip-n">3</span>Photos, price and details arrive on WhatsApp</li>
+      </ol>
     </div>
+    <form class="form fade-in" id="book-form" novalidate>
+      <div class="field"><label for="r-purpose">PURPOSE OF STAY</label><select id="r-purpose"><option>US visa interview</option><option>Work trip</option><option>Hospital visit</option><option>Relocating to Hyderabad</option><option>Family visit</option><option>Holiday</option><option>Long stay</option><option>Other</option></select></div>
+      <div class="form-row"><div class="field"><label for="r-guests">GUESTS</label><select id="r-guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option><option value="5">5 guests</option><option value="6">6 guests</option><option value="7">7 guests</option></select></div>
+      <div class="field"><label for="r-type">TYPE OF HOME</label><select id="r-type"><option value="">Any, suggest one</option><option value="Studio">Studio</option><option value="1BHK">1BHK</option><option value="2BHK">2BHK</option><option value="3BHK">3BHK</option></select></div></div>
+      <div class="form-row"><div class="field"><label for="r-from">CHECK-IN</label><input id="r-from" type="date" required></div>
+      <div class="field"><label for="r-to">CHECK-OUT</label><input id="r-to" type="date" required></div></div>
+      <div class="form-row"><div class="field"><label for="r-name">YOUR NAME</label><input id="r-name" required autocomplete="name"></div>
+      <div class="field"><label for="r-phone">PHONE / WHATSAPP</label><input id="r-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
+      <div class="field"><label for="r-msg">ANYTHING ELSE (OPTIONAL)</label><textarea id="r-msg" placeholder="Preferred area, arrival time, special requests"></textarea></div>
+      <button class="btn btn-lg" data-roll type="submit">Send Request on WhatsApp ↗</button>
+      <p class="form-msg" id="r-out" role="status"></p>
+    </form>
   </section>
   
 <footer class="footer" data-bg="terracotta">
@@ -97,5 +102,5 @@
 </main>
 
 <script>window.__PAGE__="book";window.__ROOT__="";</script>
-<script src="assets/app.js?v=mxuvpj1p" defer></script>
+<script src="assets/app.js?v=mxuy96m5" defer></script>
 </body></html>
