@@ -709,3 +709,10 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .faq-more[open] > summary { order: 2; }
 .faq-more::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
 .faq-more[open]::details-content { block-size: auto; }
+
+/* nearby: smaller diagram, hint line under the dropdown */
+.nb-chart { max-width: 860px; }
+.nb-hint { text-align: center; font-size: 14px; color: rgba(255, 240, 202, 0.6); margin: calc(-5vh + 12px) auto 0; }
+.nb-label { font-size: 20px; }
+.nb-min { font-size: 16px; }
+.nb-rings text { font-size: 15px; }

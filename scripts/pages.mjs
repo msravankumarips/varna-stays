@@ -278,11 +278,11 @@ const nearbyDiagram = (list) => {
   // a label can sit below, above, right or left of its dot; we pick the side that clashes least
   const SIDES = ['b', 't', 'r', 'l'];
   const boxOf = (x, y, label, m, side) => {
-    const w = label.length * 8.9 + String(m).length * 8 + 22, dot = { x0: x - 10, x1: x + 10, y0: y - 10, y1: y + 10 };
-    const lb = side === 'b' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + 11, y1: y + 35 }
-      : side === 't' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y - 35, y1: y - 11 }
-      : side === 'r' ? { x0: x + 10, x1: x + w + 20, y0: y - 12, y1: y + 12 }
-      : { x0: x - w - 20, x1: x - 10, y0: y - 12, y1: y + 12 };
+    const w = label.length * 10.6 + String(m).length * 9.5 + 26, dot = { x0: x - 10, x1: x + 10, y0: y - 10, y1: y + 10 };
+    const lb = side === 'b' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + 11, y1: y + 39 }
+      : side === 't' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y - 39, y1: y - 11 }
+      : side === 'r' ? { x0: x + 10, x1: x + w + 20, y0: y - 14, y1: y + 14 }
+      : { x0: x - w - 20, x1: x - 10, y0: y - 14, y1: y + 14 };
     return [dot, lb];
   };
   const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
@@ -328,7 +328,7 @@ const nearbyDiagram = (list) => {
     <g class="nb-pts">${pts.map((p) => `<g class="nb-pt" data-g="${p.n[3]}" data-b="${p.deg.toFixed(1)}" data-name="${esc(p.n[0])}" data-min="${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
         <circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="22"/>
         <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.col}"/>
-        <text class="nb-label" x="${(p.side === 'r' ? p.x + 16 : p.side === 'l' ? p.x - 16 : p.x).toFixed(1)}" y="${(p.side === 'b' ? p.y + 25 : p.side === 't' ? p.y - 17 : p.y + 6).toFixed(1)}" text-anchor="${p.side === 'r' ? 'start' : p.side === 'l' ? 'end' : 'middle'}">${esc(p.label)}<tspan class="nb-min" dx="7">${p.n[1] >= 60 ? '1 hr' : `${p.n[1]}m`}</tspan></text>
+        <text class="nb-label" x="${(p.side === 'r' ? p.x + 16 : p.side === 'l' ? p.x - 16 : p.x).toFixed(1)}" y="${(p.side === 'b' ? p.y + 29 : p.side === 't' ? p.y - 19 : p.y + 7).toFixed(1)}" text-anchor="${p.side === 'r' ? 'start' : p.side === 'l' ? 'end' : 'middle'}">${esc(p.label)}<tspan class="nb-min" dx="7">${p.n[1] >= 60 ? '1 hr' : `${p.n[1]}m`}</tspan></text>
       </g>`).join('')}</g>
     <g class="nb-home"><circle class="nb-pulse" cx="${CX}" cy="${CY}" r="62"/><circle cx="${CX}" cy="${CY}" r="62" fill="#bc6f45"/><text x="${CX}" y="${CY - 5}" text-anchor="middle">The</text><text x="${CX}" y="${CY + 19}" text-anchor="middle">Sunleaf</text></g>
   </svg>`;
@@ -345,6 +345,7 @@ const nearbySection = (s) => `
         <button type="button" class="nb-dd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="nb-dd-v">${NB_GROUPS.find(([g]) => s.nearby.some((n) => n[3] === g))[1]}</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
         <ul class="nb-dd-list" role="listbox" hidden>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g, l, c], i) => `<li role="option" class="nb-cat${i === 0 ? ' is-on' : ''}" data-cat="${g}" aria-selected="${i === 0}" tabindex="-1"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></li>`).join('')}</ul>
       </div></div>
+      <p class="nb-hint fade-in">Pick a category from the list to see what’s near The Sunleaf.</p>
       <div class="nb-chart" data-nb>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g], i) => `<div class="nb-view${i === 0 ? ' is-on' : ''}" data-cat="${g}"${i === 0 ? '' : ' hidden'}>${nearbyDiagram(s.nearby.filter((n) => n[3] === g))}</div>`).join('')}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
       <div class="nb-side">
         <div class="nb-highlights fade-in">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>

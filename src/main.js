@@ -576,7 +576,7 @@ function nearbyChart() {
     later(1900, () => target.classList.add('is-hint'));
     later(2700, () => { target.classList.remove('is-hint'); target.click(); demoRunning = false; demoStopped = true; });
   };
-  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).eventCallback('onComplete', demo).play() });
+  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).play() });
   // category chips: swap to that category's rings, where its places are spread out by drive time
   // the dropdown
   const dd = $('.nb-dd'), ddBtn = $('.nb-dd-btn'), ddList = $('.nb-dd-list'), ddVal = $('.nb-dd-v');
