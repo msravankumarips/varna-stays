@@ -548,44 +548,37 @@ function demoAvailability(from, days) {
   });
   return out;
 }
-async function book() {
+function book() {
   reveal();
   fadeUps(0.45);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const arrive = $('#arrive'), depart = $('#depart'), hint = $('#cal-hint'), gEl = $('#guests');
-  arrive.min = iso(today);
-  let guests = 2, avail = null, live = false;
-  $$('[data-step]').forEach((b) => b.addEventListener('click', () => { guests = Math.min(8, Math.max(1, guests + Number(b.dataset.step))); gEl.textContent = guests; }));
-  arrive.addEventListener('change', () => { if (!arrive.value) return; const d = new Date(arrive.value + 'T00:00'); d.setDate(d.getDate() + 1); depart.min = iso(d); if (!depart.value || depart.value <= arrive.value) depart.value = iso(d); });
-  const to = new Date(today); to.setDate(to.getDate() + 365);
-  try {
-    const r = await fetch(`${ROOT}api/availability?from=${iso(today)}&to=${iso(to)}`, { headers: { accept: 'application/json' } });
-    if (!r.ok) throw new Error('no api');
-    const j = await r.json();
-    avail = j.stays; live = true;
-  } catch {
-    avail = demoAvailability(today, 365);
-  }
-  hint.textContent = live ? 'Live availability.' : 'Demo availability. Connect your booking system in api/availability.js to show real dates.';
-  const params = new URLSearchParams(location.search);
-  const pre = params.get('stay');
-  if (pre) { const el = $(`.result[data-slug="${pre}"]`); if (el) setTimeout(() => scrollTo(el), 900); }
-  $('#search').addEventListener('submit', (e) => {
+  const p = new URLSearchParams(location.search);
+  const from = $('#r-from'), to = $('#r-to'), type = $('#r-type'), guests = $('#r-guests'), purpose = $('#r-purpose');
+  if (p.get('type')) type.value = p.get('type');
+  if (p.get('guests')) guests.value = p.get('guests');
+  if (p.get('purpose')) purpose.value = p.get('purpose');
+  if (p.get('from')) from.value = p.get('from');
+  if (p.get('to')) to.value = p.get('to');
+  from.min = iso(new Date());
+  from.addEventListener('change', () => { if (!from.value) return; const d = new Date(from.value + 'T00:00'); d.setDate(d.getDate() + 1); to.min = iso(d); if (!to.value || to.value <= from.value) to.value = iso(d); });
+  $('#book-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!arrive.value || !depart.value || depart.value <= arrive.value) { hint.textContent = 'Choose an arrival date and a later departure date.'; return; }
-    const nights = [];
-    for (let d = new Date(arrive.value + 'T00:00'); iso(d) < depart.value; d.setDate(d.getDate() + 1)) nights.push(iso(d));
-    $$('.result').forEach((res) => {
-      const slug = res.dataset.slug, max = Number(res.dataset.guests), status = $('[data-status]', res), req = $('[data-request]', res);
-      const free = new Set(avail[slug]?.free || []);
-      const ok = nights.every((n) => free.has(n));
-      status.className = '';
-      if (guests > max) { status.textContent = `Sleeps up to ${max} guests`; status.classList.add('no'); }
-      else if (ok) { status.textContent = `Available · ${nights.length} night${nights.length > 1 ? 's' : ''}`; status.classList.add('ok'); }
-      else { status.textContent = 'Booked on some of these nights'; status.classList.add('no'); }
-      req.href = `${ROOT}stays/${slug}?from=${arrive.value}&to=${depart.value}&guests=${guests}#book`;
-    });
-    hint.textContent = `${nights.length} night${nights.length > 1 ? 's' : ''}, ${guests} guest${guests > 1 ? 's' : ''}. ${live ? '' : '(Demo availability)'}`;
+    const v = (id) => $(id).value.trim();
+    const out = $('#r-out');
+    out.classList.remove('err');
+    if (!from.value || !to.value || to.value <= from.value) { out.classList.add('err'); out.textContent = 'Please choose your check-in and a later check-out date.'; return; }
+    if (!v('#r-name') || !v('#r-phone')) { out.classList.add('err'); out.textContent = 'Please add your name and phone number.'; return; }
+    const n = nightsBetween(from.value, to.value);
+    const lines = [
+      '*New stay request: Varna Stays*', '',
+      `Purpose: ${purpose.value}`,
+      `Guests: ${guests.value}`,
+      `Type of home: ${type.value || 'Any, please suggest'}`,
+      `Check-in: ${fmtDate(from.value)}`, `Check-out: ${fmtDate(to.value)}`, `Nights: ${n}`,
+      `Name: ${v('#r-name')}`, `Phone: ${v('#r-phone')}`,
+      v('#r-msg') ? `\nMessage: ${v('#r-msg')}` : '',
+      '', 'Please suggest a home and send me the details.',
+    ].filter((x, i, arr) => x !== '' || (i > 0 && arr[i - 1] !== ''));
+    sendWhatsApp(lines.join('\n'), out);
   });
 }
 
@@ -675,7 +668,7 @@ function staysPage() {
       show.forEach((it, k) => { it.hidden = false; it.classList.toggle('is-flip', k % 2 === 1); });
       gsap.fromTo(show, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08 });
       empty.hidden = show.length > 0;
-      if (!show.length) { $('[data-empty-type]', empty).textContent = f; gsap.fromTo(empty, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }); }
+      if (!show.length) { $('[data-empty-type]', empty).textContent = f; $('[data-empty-link]', empty).href = `${ROOT}book?type=${encodeURIComponent(f)}`; gsap.fromTo(empty, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out' }); }
       ScrollTrigger.refresh();
       lenis?.scrollTo($('.sx-list'), { offset: -120, duration: 1.2 });
     });

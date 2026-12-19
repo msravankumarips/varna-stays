@@ -357,27 +357,33 @@ ${tail(root, 'stay')}`;
 /* ---------------- BOOK ---------------- */
 export function book() {
   const root = '';
-  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Check availability and book a Varna Stays apartment in Hyderabad on WhatsApp. 100% booking confirmation.', root, '/book')}
+  const purposes = ['US visa interview', 'Work trip', 'Hospital visit', 'Relocating to Hyderabad', 'Family visit', 'Holiday', 'Long stay', 'Other'];
+  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Tell us your purpose, guests and the home you need. Varna Stays suggests the right apartment in Hyderabad and sends the details on WhatsApp.', root, '/book')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
   <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Book<br>Your Stay</h1></section>
-  <section data-bg="olive">
-    <form class="search" id="search">
-      <div class="field"><label for="arrive">ARRIVAL</label><input id="arrive" type="date" required></div>
-      <div class="field"><label for="depart">DEPARTURE</label><input id="depart" type="date" required></div>
-      <div class="field"><label>GUESTS</label><div class="stepper"><button type="button" data-step="-1" aria-label="Fewer guests">−</button><span id="guests">2</span> adults<button type="button" data-step="1" aria-label="More guests">+</button></div></div>
-      <button class="btn btn-cream" data-roll type="submit">Search ${arrow}</button>
-    </form>
-    <p class="cal-hint" id="cal-hint">Loading availability…</p>
-    <div class="results" id="results">
-      ${stays.map((s) => `
-      <article class="result" data-slug="${s.slug}" data-guests="${s.guests}">
-        <a class="result-img" href="stays/${s.slug}" data-cursor="Stay Details"><img src="images/stays/${s.slug}-1.webp" alt="${esc(s.name)}" loading="lazy" decoding="async"></a>
-        <div><div class="chips">${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : `<span class="chip">${esc(s.type)}</span>`}<span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div><h3>${esc(s.name)}</h3><p>${esc(s.blurb)}</p></div>
-        <div class="result-status"><span data-status>Choose your dates to check availability</span><a class="btn" data-roll data-request href="stays/${s.slug}#book">Book This Stay ${arrow}</a></div>
-      </article>`).join('')}
+  <section class="prose bk" data-bg="olive">
+    <div class="fade-in bk-intro">
+      <p>Tell us what you need. We’ll suggest the right home and send you the details on WhatsApp.</p>
+      <ol class="bk-steps">
+        <li><span class="chip chip-n">1</span>Share your purpose, guests and dates</li>
+        <li><span class="chip chip-n">2</span>We suggest the best home for you</li>
+        <li><span class="chip chip-n">3</span>Photos, price and details arrive on WhatsApp</li>
+      </ol>
     </div>
+    <form class="form fade-in" id="book-form" novalidate>
+      <div class="field"><label for="r-purpose">PURPOSE OF STAY</label><select id="r-purpose">${purposes.map((x) => `<option>${x}</option>`).join('')}</select></div>
+      <div class="form-row"><div class="field"><label for="r-guests">GUESTS</label><select id="r-guests">${Array.from({ length: 7 }, (_, i) => `<option value="${i + 1}"${i === 1 ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="field"><label for="r-type">TYPE OF HOME</label><select id="r-type"><option value="">Any, suggest one</option>${apartmentTypes.map((t) => `<option value="${t}">${t}</option>`).join('')}</select></div></div>
+      <div class="form-row"><div class="field"><label for="r-from">CHECK-IN</label><input id="r-from" type="date" required></div>
+      <div class="field"><label for="r-to">CHECK-OUT</label><input id="r-to" type="date" required></div></div>
+      <div class="form-row"><div class="field"><label for="r-name">YOUR NAME</label><input id="r-name" required autocomplete="name"></div>
+      <div class="field"><label for="r-phone">PHONE / WHATSAPP</label><input id="r-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
+      <div class="field"><label for="r-msg">ANYTHING ELSE (OPTIONAL)</label><textarea id="r-msg" placeholder="Preferred area, arrival time, special requests"></textarea></div>
+      <button class="btn btn-lg" data-roll type="submit">Send Request on WhatsApp ${arrow}</button>
+      <p class="form-msg" id="r-out" role="status"></p>
+    </form>
   </section>
   ${footer(root)}
 </main>
@@ -441,8 +447,8 @@ export function staysPage() {
   const root = '';
   const types = ['Studio', '1BHK', '2BHK', '3BHK'];
   const count = (t) => stays.filter((x) => x.type === t).length;
-  const pills = [`<button type="button" class="sx-pill is-on" data-filter="all">All <sup>${stays.length}</sup></button>`]
-    .concat(types.map((t) => `<button type="button" class="sx-pill" data-filter="${t}">${t} <sup>${count(t) || 'on request'}</sup></button>`)).join('');
+  const pills = [`<button type="button" class="sx-pill is-on" data-filter="all">All</button>`]
+    .concat(types.map((t) => `<button type="button" class="sx-pill" data-filter="${t}">${t}</button>`)).join('');
   const item = (x, i) => `
     <article class="sx-item${i % 2 ? ' is-flip' : ''}" data-type="${x.type}">
       <a class="sx-media" href="${root}stays/${x.slug}" data-cursor="View Stay" aria-label="${esc(x.name)}">
@@ -480,8 +486,8 @@ ${chrome(root)}
     ${stays.map(item).join('')}
     <article class="sx-empty" hidden>
       <h2>Looking for a <span data-empty-type>3BHK</span>?</h2>
-      <p>We arrange more homes across Hyderabad than we list here. Tell us your dates and group size and we’ll confirm one for you.</p>
-      <a class="btn btn-lg" data-roll href="${root}contact">Ask on WhatsApp ${arrow}</a>
+      <p>Just send us a request. We’ll find the right home and send you the details on WhatsApp.</p>
+      <a class="btn btn-lg" data-roll data-empty-link href="${root}book">Send a Request ${arrow}</a>
     </article>
   </section>
   <section class="sx-end" data-bg="terracotta">
