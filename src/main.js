@@ -123,6 +123,23 @@ $$('[data-roll]').forEach((el) => {
   });
 }
 
+/* ---------- nav: hide on scroll down, come back solid on scroll up ---------- */
+function navOnScroll() {
+  const nav = $('.nav');
+  if (!nav) return;
+  let lastY = 0, acc = 0;
+  const onScroll = (y) => {
+    const d = y - lastY; lastY = y;
+    nav.classList.toggle('is-solid', y > 60);
+    if (y < 120) { nav.classList.remove('is-away'); acc = 0; return; }
+    acc = Math.sign(d) === Math.sign(acc) ? acc + d : d;
+    if (acc > 24) nav.classList.add('is-away');
+    else if (acc < -24) nav.classList.remove('is-away');
+  };
+  if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll));
+  else addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+}
+
 /* ---------- theme morph ---------- */
 const setTheme = (t) => { if (document.body.dataset.theme !== t) document.body.dataset.theme = t; };
 $$('[data-bg]').forEach((sec) => {
@@ -703,6 +720,7 @@ function staysPage() {
 
 /* ---------- boot ---------- */
 function boot() {
+  navOnScroll();
   datePickers();
   stayMaps(ROOT);
   sharedEffects();
