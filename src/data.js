@@ -36,7 +36,7 @@ export const stays = [
     description:
       'Tucked into Urmila Enclave in Gachibowli, this home is set up the way we would want it ourselves. A bright living room with a teal sofa and soft lamps, a quiet bedroom with fresh linen and a big wardrobe, a little olive-green dining nook, a practical kitchen and a sunny balcony for your morning chai. Nothing is shared, so you can settle in, unpack properly and feel at home, whether you are here for two nights or two months. We call it The Sunleaf for the two things you notice first: warm golden light and green plants in every room.',
     // which photos scroll at the top of the stay page (positions in the images list, starting at 0)
-    gallery: [0, 2, 3, 6, 5, 11],
+    gallery: [1, 0, 10, 7, 6, 4, 5, 3],
     images: [
       ['Living Room', 'sunleaf-1', 'Living room with teal sofa and smart TV at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
       ['Living Room, Wide View', 'sunleaf-2', 'Spacious living room with sofa, coffee table and plants at The Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
