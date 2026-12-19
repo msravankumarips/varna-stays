@@ -70,9 +70,11 @@ async function submit(e) {
     const s = tab === 'signup'
       ? await api.signUp({ name: v('#au-name'), phone: v('#au-phone'), email, password })
       : await api.signIn({ email, password });
-    if (s.needsConfirm) { msg('Almost there. Please confirm your email using the link we just sent, then log in.'); setTab('login'); return; }
+    // if accounts can't be finished right now (email confirmation), never block a booking: carry on to WhatsApp
+    if (s.needsConfirm) { close({ fallback: true }); return; }
     close(s);
   } catch (err) {
+    if (tab === 'signup' && /sending|confirm|smtp|rate limit/i.test(err.message || '')) { close({ fallback: true }); return; }
     msg(err.message || 'Something went wrong. Please try again.', true);
   } finally { go.disabled = false; }
 }

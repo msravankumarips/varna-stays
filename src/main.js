@@ -634,6 +634,11 @@ async function bookWithLogin({ booking, button, out, whatsappText }) {
     const auth = await loadAuth();
     const s = await auth.ensureLogin({ title: 'Log in to book', sub: 'Log in or create your Varna Stays account to send this booking. It takes under a minute.' });
     if (!s) { out.textContent = 'Please log in or sign up to send your booking.'; return; }
+    if (s.fallback) {
+      const url = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(whatsappText.replace(/\n?Booking ID: \*\{ID\}\*/, '').replace('{NAME}', ''))}`;
+      out.innerHTML = `<span class="bk-done"><strong>Thank you, almost done.</strong> Send your booking to us on WhatsApp and we’ll confirm within minutes.<span class="bk-done-row"><a class="btn btn-cream" href="${url}" target="_blank" rel="noopener">Send on WhatsApp ↗</a></span></span>`;
+      return;
+    }
     accountLink();
     if (s.isAdmin) { out.innerHTML = `You’re logged in as admin. Add bookings from the <a href="${ROOT}admin#/bookings/new">dashboard</a>.`; return; }
     out.textContent = 'Saving your booking…';
