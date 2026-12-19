@@ -58,6 +58,7 @@ if (!reduce) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+window.__lenis = lenis;
 const scrollTo = (target) => (lenis ? lenis.scrollTo(target, { duration: 1.6 }) : document.querySelector(target)?.scrollIntoView());
 
 /* ---------- letter roll ---------- */
@@ -608,6 +609,46 @@ function nearbyChart() {
   }));
 }
 
+/* ---------- guest login (loaded only when needed) ---------- */
+let authLoading;
+const loadAuth = () => (authLoading ||= new Promise((res, rej) => {
+  if (window.VarnaAuth) return res(window.VarnaAuth);
+  const sc = document.createElement('script');
+  sc.src = `${ROOT}assets/auth.js?v=${window.__VER__ || ''}`;
+  sc.onload = () => res(window.VarnaAuth);
+  sc.onerror = () => { authLoading = null; rej(new Error('Could not load the login. Please check your connection and try again.')); };
+  document.head.appendChild(sc);
+}));
+// 'Log in' in the nav reads 'Account' once a guest has logged in on this device
+function accountLink() {
+  let signedIn = false;
+  try { signedIn = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) || !!JSON.parse(localStorage.getItem('varna-preview-v1') || '{}').me; } catch {}
+  if (!signedIn) return;
+  $$('[data-account-link]').forEach((a) => { a.textContent = 'Account'; a.setAttribute('aria-label', 'Your account'); });
+}
+/* log in (or sign up), save the booking request with an ID, then hand over to WhatsApp */
+async function bookWithLogin({ booking, button, out, whatsappText }) {
+  out.classList.remove('err');
+  button.disabled = true;
+  try {
+    const auth = await loadAuth();
+    const s = await auth.ensureLogin({ title: 'Log in to book', sub: 'Log in or create your Varna Stays account to send this booking. It takes under a minute.' });
+    if (!s) { out.textContent = 'Please log in or sign up to send your booking.'; return; }
+    accountLink();
+    if (s.isAdmin) { out.innerHTML = `You’re logged in as admin. Add bookings from the <a href="${ROOT}admin#/bookings/new">dashboard</a>.`; return; }
+    out.textContent = 'Saving your booking…';
+    const b = await auth.requestBooking(booking);
+    const name = s.guest?.full_name ? `\nName: ${s.guest.full_name}` : '';
+    const text = whatsappText.replace('{ID}', b.code).replace('{NAME}', name);
+    const url = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    out.innerHTML = `<span class="bk-done"><strong>Booking request ${escText(b.code)} saved.</strong> Send it to us on WhatsApp and we’ll confirm within minutes.<span class="bk-done-row"><a class="btn btn-cream" href="${url}" target="_blank" rel="noopener">Send on WhatsApp ↗</a><a class="bk-acc" href="${ROOT}account">See my bookings</a></span></span>`;
+  } catch (err) {
+    out.classList.add('err');
+    out.textContent = err.message || 'Something went wrong. Please try again.';
+  } finally { button.disabled = false; }
+}
+const escText = (t) => String(t).replace(/[&<>]/g, escHtml);
+
 /* small booking form at the bottom of a stay page: dates + guests -> a clear WhatsApp booking request.
    (A payment gateway can replace sendWhatsApp later.) */
 function stayBooking() {
@@ -631,6 +672,7 @@ function stayBooking() {
       'Hello Varna Stays 👋',
       `I’d like to book *${f.dataset.name}* (${f.dataset.type}, ${f.dataset.area}).`,
       '',
+      'Booking ID: *{ID}*{NAME}',
       `📅 Check-in: ${day(from.value)}`,
       `📅 Check-out: ${day(to.value)}`,
       `🌙 Nights: ${n}`,
@@ -640,7 +682,10 @@ function stayBooking() {
       '',
       '— sent from varnastays.com',
     ].join('\n');
-    sendWhatsApp(text, out);
+    bookWithLogin({
+      booking: { stay_slug: f.dataset.slug, stay_name: f.dataset.name, check_in: from.value, check_out: to.value, guests_count: g },
+      button: f.querySelector('button[type=submit]'), out, whatsappText: text,
+    });
   });
 }
 
@@ -676,7 +721,17 @@ function book() {
       v('#r-msg') ? `\nMessage: ${v('#r-msg')}` : '',
       '', 'Please suggest a home and send me the details.',
     ].filter((x, i, arr) => x !== '' || (i > 0 && arr[i - 1] !== ''));
-    sendWhatsApp(lines.join('\n'), out);
+    const chosen = stays.length === 1 && type.value === stays[0].type ? stays[0] : null;
+    bookWithLogin({
+      booking: {
+        stay_slug: chosen ? chosen.slug : 'any',
+        stay_name: chosen ? chosen.name : (type.value ? `Any ${type.value}` : 'Any home (please suggest)'),
+        check_in: from.value, check_out: to.value, guests_count: Number(guests.value), purpose: purpose.value,
+        notes: [v('#r-msg'), `Phone on form: ${v('#r-phone')}`].filter(Boolean).join(' · '),
+      },
+      button: $('#book-form button[type=submit]'), out,
+      whatsappText: lines.join('\n').replace('*New stay request: Varna Stays*', '*New stay request: Varna Stays*\nBooking ID: *{ID}*'),
+    });
   });
 }
 
@@ -776,6 +831,7 @@ function staysPage() {
 /* ---------- boot ---------- */
 function boot() {
   navOnScroll();
+  accountLink();
   datePickers();
   stayMaps(ROOT);
   sharedEffects();
@@ -784,6 +840,7 @@ function boot() {
   else if (PAGE === 'book') book();
   else if (PAGE === 'contact') contact();
   else if (PAGE === 'stays') staysPage();
+  else if (PAGE === 'account') { reveal(); fadeUps(0.45); loadAuth().then((a) => a.accountPage(ROOT)).catch((e) => { $('#account').textContent = e.message; }); }
   else { reveal(); fadeUps(0.45); }
   // when the last images finish loading, re-measure only if the page height really changed,
   // and wait until scrolling has come to rest so nothing jumps under the visitor

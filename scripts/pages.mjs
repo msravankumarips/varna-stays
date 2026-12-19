@@ -61,6 +61,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
       <a data-roll href="${root}stays">Stays</a>
       <a data-roll href="${root}about">About</a>
       <a data-roll href="${root}contact">Contact</a>
+      <a data-roll data-account-link href="${root}account">Log in</a>
     </nav>
     <a class="btn" data-roll href="${root}book">Book Now ${arrow}</a>
     <button class="btn nav-menu-btn" data-menu-open aria-expanded="false">Menu</button>
@@ -69,7 +70,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="menu" aria-hidden="true">
   <button class="btn btn-cream menu-close" data-menu-close>Close</button>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
+    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}contact">Contact</a><a data-account-link href="${root}account">Log in</a><a href="${root}book">Book Now ${arrow}</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
     <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -94,7 +95,7 @@ const footer = (root) => `
 </footer>`;
 
 const tail = (root, page) => `
-<script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};</script>
+<script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};window.__VER__=${JSON.stringify(VER)};</script>
 <script src="${root}assets/app.js?v=${VER}" defer></script>
 </body></html>`;
 
@@ -444,7 +445,7 @@ ${chrome(root)}
       <h2 class="sec-title">Stay at<br>The Sunleaf.</h2>
       <p>Pick your dates and guests. We’ll confirm on WhatsApp within minutes. Weekly and monthly stays welcome.</p>
     </div>
-    <form class="rs-form fade-in" id="stay-book" data-name="${esc(s.name)}" data-type="${s.type}" data-area="${esc(s.area)}" data-max="${s.guests}" novalidate>
+    <form class="rs-form fade-in" id="stay-book" data-slug="${esc(s.slug)}" data-name="${esc(s.name)}" data-type="${s.type}" data-area="${esc(s.area)}" data-max="${s.guests}" novalidate>
       <div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
       <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div>
       <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
@@ -485,7 +486,7 @@ ${chrome(root)}
       <div class="form-row"><div class="field"><label for="r-name">YOUR NAME</label><input id="r-name" required autocomplete="name"></div>
       <div class="field"><label for="r-phone">PHONE / WHATSAPP</label><input id="r-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
       <div class="field"><label for="r-msg">ANYTHING ELSE (OPTIONAL)</label><textarea id="r-msg" placeholder="Preferred area, arrival time, special requests"></textarea></div>
-      <button class="btn btn-lg" data-roll type="submit">Send Request on WhatsApp ${arrow}</button>
+      <button class="btn btn-lg" data-roll type="submit">Send Request ${arrow}</button>
       <p class="form-msg" id="r-out" role="status"></p>
     </form>
   </section>
@@ -615,4 +616,38 @@ ${chrome(root)}
   ${footer(root)}
 </main>
 ${tail(root, 'legal')}`;
+}
+
+/* ---------------- ACCOUNT (guest) ---------------- */
+export function account() {
+  const root = '';
+  return `${head('Your Account • Varna Stays', 'Log in to see your Varna Stays bookings.', root, '/account').replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero acc-hero" data-bg="olive"><h1 class="page-title fade-up">Your<br>Account</h1></section>
+  <section class="acc" data-bg="olive"><div id="account" class="fade-in"><p class="acc-loading">Loading…</p></div></section>
+  ${footer(root)}
+</main>
+${tail(root, 'account')}`;
+}
+
+/* ---------------- ADMIN DASHBOARD ---------------- */
+export function admin() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard • Varna Stays</title>
+<meta name="theme-color" content="#0e1201">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/admin.css?v=${VER}">
+</head>
+<body>
+<div id="app" class="ad-boot"><div class="ad-mark">${logo()}</div></div>
+<script>window.__STAYS__=${JSON.stringify(stays.map((x) => ({ slug: x.slug, name: x.name, type: x.type, guests: x.guests })))};window.__MARK__=${JSON.stringify(logo())};</script>
+<script src="assets/admin.js?v=${VER}" defer></script>
+</body></html>`;
 }

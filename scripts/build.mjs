@@ -9,7 +9,7 @@ mkdirSync(`${out}/stays`, { recursive: true });
 cpSync('public', out, { recursive: true });
 
 await build({
-  entryPoints: { app: 'src/main.js' },
+  entryPoints: { app: 'src/main.js', auth: 'src/auth.js', admin: 'src/admin/admin.js' },
   bundle: true,
   minify: true,
   format: 'iife',
@@ -18,6 +18,7 @@ await build({
   loader: { '.woff': 'file', '.woff2': 'file', '.png': 'file' },
   assetNames: '[name]-[hash]',
   logLevel: 'info',
+  define: { __PREVIEW__: process.env.VARNA_PREVIEW ? 'true' : 'false' },
 });
 
 const write = (p, html) => writeFileSync(`${out}/${p}`, html);
@@ -29,5 +30,7 @@ write('contact.html', P.contact());
 write('imprint.html', P.legal('Imprint'));
 write('terms.html', P.legal('Terms'));
 write('privacy.html', P.legal('Privacy'));
+write('account.html', P.account());
+write('admin.html', P.admin());
 for (const s of stays) write(`stays/${s.slug}.html`, P.stay(s));
 console.log('pages written');
