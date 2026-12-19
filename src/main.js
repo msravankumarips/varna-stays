@@ -714,10 +714,9 @@ function stayBooking() {
       '',
       '— sent from varnastays.com',
     ].join('\n');
-    bookWithLogin({
-      booking: { stay_slug: f.dataset.slug, stay_name: f.dataset.name, check_in: from.value, check_out: to.value, guests_count: g, notes: current ? `Website price: ${inr(current.total)}${current.discount ? ` after ${current.discountLabel}` : ''}` : '' },
-      button: f.querySelector('button[type=submit]'), out, whatsappText: text,
-    });
+    // one-page checkout, like Airbnb: log in or sign up, payment, review
+    void text;
+    location.href = `${ROOT}checkout?stay=${encodeURIComponent(f.dataset.slug)}&from=${from.value}&to=${to.value}&guests=${g}`;
   });
 }
 
@@ -872,6 +871,7 @@ function boot() {
   else if (PAGE === 'book') book();
   else if (PAGE === 'contact') contact();
   else if (PAGE === 'stays') staysPage();
+  else if (PAGE === 'checkout') { reveal(); fadeUps(0.3); loadAuth().then((a) => a.checkoutPage(ROOT, site)).catch((e) => { $('#co-steps').textContent = e.message; }); }
   else if (PAGE === 'account') { reveal(); fadeUps(0.45); loadAuth().then((a) => a.accountPage(ROOT)).catch((e) => { $('#account').textContent = e.message; }); }
   else { reveal(); fadeUps(0.45); }
   // when the last images finish loading, re-measure only if the page height really changed,

@@ -39,13 +39,14 @@ const icons = {
   guests: '<svg viewBox="0 0 20 20"><circle cx="8" cy="6.5" r="3"/><path d="M2.5 17c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M13 3.8a3 3 0 0 1 0 5.4M15.2 12.2c1.3.8 2 2.4 2.3 4.8"/></svg>',
   calendar: '<svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="13.5" rx="1.5"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4"/><path d="M6 11.5h2M9.5 11.5h2M13 11.5h1M6 14.5h2M9.5 14.5h2"/></svg>',
   offers: '<svg viewBox="0 0 20 20"><path d="M10.6 2.5H16a1.5 1.5 0 0 1 1.5 1.5v5.4a1 1 0 0 1-.3.7l-7.6 7.6a1 1 0 0 1-1.4 0l-5.6-5.6a1 1 0 0 1 0-1.4l7.6-7.6a1 1 0 0 1 .7-.3z"/><circle cx="13.5" cy="6.5" r="1.3"/></svg>',
+  settings: '<svg viewBox="0 0 20 20"><path d="M3 6h9M15 6h2M3 14h2M8 14h9"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="6.5" cy="14" r="1.8"/></svg>',
   plus: '<svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>',
   out: '<svg viewBox="0 0 20 20"><path d="M8 3.5H4.5v13H8M12 6.5 15.5 10 12 13.5M15.5 10H8"/></svg>',
   site: '<svg viewBox="0 0 20 20"><path d="M7 4h9v9M16 4 5 15"/></svg>',
 };
 
 function shell(active, body) {
-  const nav = [['overview', '#/', 'Overview'], ['calendar', '#/calendar', 'Calendar'], ['bookings', '#/bookings', 'Bookings'], ['guests', '#/guests', 'Guests'], ['offers', '#/offers', 'Offers']];
+  const nav = [['overview', '#/', 'Overview'], ['calendar', '#/calendar', 'Calendar'], ['bookings', '#/bookings', 'Bookings'], ['guests', '#/guests', 'Guests'], ['offers', '#/offers', 'Offers'], ['settings', '#/settings', 'Settings']];
   app.className = 'ad';
   app.innerHTML = `
   <aside class="ad-side">
@@ -697,6 +698,39 @@ function offerForm(o) {
     </form>`;
 }
 
+
+/* ---------------------------------------------------------------- settings: how guests book */
+async function settingsPage() {
+  const tok = shell('settings', head('Settings') + loading());
+  const st = await api.getSettings();
+  const hasKey = !!st.razorpay_key_id;
+  view(tok).innerHTML = head('Settings', 'Choose how guests book on the website. Changes apply straight away.') + `
+    <form class="card form form-narrow" data-set novalidate>
+      <h2>How guests book</h2>
+      <label class="toggle set-row"><input type="checkbox" name="whatsapp_enabled" ${st.whatsapp_enabled !== false ? 'checked' : ''}><span class="tg"></span><span><strong>WhatsApp requests</strong><small>Guests send their booking request to you on WhatsApp, and you confirm and share payment details.</small></span></label>
+      <label class="toggle set-row ${hasKey ? '' : 'is-off'}"><input type="checkbox" name="razorpay_enabled" ${st.razorpay_enabled && hasKey ? 'checked' : ''} ${hasKey ? '' : 'disabled'}><span class="tg"></span><span><strong>Online payments with Razorpay</strong><small>${hasKey ? 'Guests pay by UPI, card or net banking at checkout.' : 'Connect Razorpay below to switch this on.'}</small></span></label>
+      <p class="hint-s">Turn both on to let guests choose. If you turn WhatsApp off, guests can only book by paying online.</p>
+      <h2 class="mt">Razorpay</h2>
+      <label class="fld"><span>Razorpay Key ID</span><input name="razorpay_key_id" value="${esc(st.razorpay_key_id)}" placeholder="rzp_live_…" autocomplete="off"></label>
+      <p class="hint-s">Only the Key ID goes here. Your Razorpay <strong>secret</strong> is never typed into the website. It's stored safely on the server when we connect payments.</p>
+      <div class="form-end"><button class="ad-btn ad-btn-olive" type="submit">Save settings</button><span class="msg" role="status"></span></div>
+    </form>`;
+  const f = $('[data-set]');
+  f.razorpay_key_id.addEventListener('input', () => {
+    const ok = /^rzp_(live|test)_\w{6,}$/.test(f.razorpay_key_id.value.trim());
+    f.razorpay_enabled.disabled = !ok; f.razorpay_enabled.closest('.set-row').classList.toggle('is-off', !ok);
+    if (!ok) f.razorpay_enabled.checked = false;
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = f.razorpay_key_id.value.trim();
+    if (key && !/^rzp_(live|test)_\w{6,}$/.test(key)) return say(f, 'That doesn’t look like a Razorpay Key ID. It starts with rzp_live_ or rzp_test_.', true);
+    const wa = f.whatsapp_enabled.checked, rp = f.razorpay_enabled.checked && !!key;
+    if (!wa && !rp) return say(f, 'Keep at least one way to book switched on.', true);
+    try { await api.saveSettings({ whatsapp_enabled: wa, razorpay_enabled: rp, razorpay_key_id: key }); toast('Settings saved'); settingsPage(); } catch (er) { say(f, er.message, true); }
+  });
+}
+
 /* ---------------------------------------------------------------- helpers */
 function say(f, t, err = false) { const m = $('.msg', f); m.textContent = t; m.classList.toggle('err', err); }
 function toast(t) {
@@ -722,6 +756,7 @@ async function route() {
     else if (parts[0] === 'guests') await guestsPage();
     else if (parts[0] === 'calendar') await calendarPage(q);
     else if (parts[0] === 'offers') await offersPage(q);
+    else if (parts[0] === 'settings') await settingsPage();
     else location.hash = '#/';
   } catch (er) {
     if (er === STALE) return;

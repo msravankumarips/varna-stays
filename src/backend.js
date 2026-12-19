@@ -2,11 +2,14 @@
 // With a Supabase project set in src/config.js this talks to the real database.
 // Without one it runs a "preview" backend that keeps sample data in this browser only,
 // so the screens can be tried before anything is connected.
-import { supabaseUrl, supabaseKey } from './config.js';
+import { supabaseUrl, supabaseKey, phoneOtp } from './config.js';
 import { DEFAULT_PRICING } from './pricing.js';
 
 /* global __PREVIEW__ */
 export const live = Boolean(supabaseUrl && supabaseKey) && !(typeof __PREVIEW__ !== 'undefined' && __PREVIEW__);
+// phone + OTP login needs an SMS service connected in Supabase; the preview always shows it
+export const otpEnabled = !live || !!phoneOtp;
+export const DEFAULT_SETTINGS = { whatsapp_enabled: true, razorpay_enabled: false, razorpay_key_id: '' };
 
 const today = () => new Date().toISOString().slice(0, 10);
 const nights = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
@@ -47,8 +50,23 @@ async function supabaseBackend() {
     },
     async signIn({ email, password }) { must(await sb.auth.signInWithPassword({ email, password })); return session(); },
     async signOut() { await sb.auth.signOut(); },
+    // one step, like Airbnb: log in if the account exists, otherwise create it
+    async continueWithEmail({ email, password, name, phone }) {
+      const a = await sb.auth.signInWithPassword({ email, password });
+      if (!a.error) return session();
+      if (!/invalid login/i.test(a.error.message)) throw new Error(friendly(a.error.message));
+      if (!name) return { needsDetails: true };
+      const r = await sb.auth.signUp({ email, password, options: { data: { full_name: name, phone } } });
+      if (r.error) throw new Error(/already registered/i.test(r.error.message) ? 'That password doesn’t match this email. Please try again, or tap “Forgot password?”.' : friendly(r.error.message));
+      if (!r.data.session) { const b = await sb.auth.signInWithPassword({ email, password }); if (b.error) return { needsConfirm: true }; }
+      return session();
+    },
+    async otpStart(phone) { must(await sb.auth.signInWithOtp({ phone })); },
+    async otpVerify(phone, token) { must(await sb.auth.verifyOtp({ phone, token, type: 'sms' })); return session(); },
+    async getSettings() { return { ...DEFAULT_SETTINGS, ...(must(await sb.from('site_settings').select('*').eq('id', 1).maybeSingle()) || {}) }; },
+    async saveSettings(patch) { return must(await sb.from('site_settings').upsert({ id: 1, ...clean(patch) }).select().single()); },
     async resetPassword(email) { must(await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/account` })); },
-    async updateProfile(patch) { return must(await sb.rpc('update_my_profile', { p_name: patch.full_name, p_phone: patch.phone })); },
+    async updateProfile(patch) { return must(await sb.rpc('update_my_profile', { p_name: patch.full_name || null, p_phone: patch.phone || null, p_email: patch.email || null })); },
     async requestBooking(b) {
       return must(await sb.rpc('request_booking', {
         p_stay_slug: b.stay_slug, p_stay_name: b.stay_name, p_check_in: b.check_in, p_check_out: b.check_out,
@@ -172,6 +190,22 @@ function previewBackend() {
       db.me = g.user_id; save(); emit(); return session();
     },
     async signOut() { db.me = null; save(); emit(); },
+    async continueWithEmail({ email, password, name, phone }) {
+      const g = db.guests.find((x) => x.user_id && (x.email || '').toLowerCase() === email.toLowerCase());
+      if (g) { if (g.password && g.password !== password) throw new Error('That password doesn’t match this email. Please try again.'); db.me = g.user_id; save(); emit(); return session(); }
+      if (!name) return { needsDetails: true };
+      return this.signUp({ name, email, phone, password });
+    },
+    async otpStart(phone) { if (phone.replace(/\D/g, '').length < 10) throw new Error('Please enter a valid phone number.'); return wait(true); },
+    async otpVerify(phone, token) {
+      if (token !== '123456') throw new Error('That code isn’t right. In the preview the code is 123456.');
+      const digits = phone.replace(/\D/g, '');
+      let g = db.guests.find((x) => x.user_id && (x.phone || '').replace(/\D/g, '').endsWith(digits.slice(-10)));
+      if (!g) { g = { id: uid(), user_id: uid(), full_name: 'New guest', email: '', phone, source: 'website', city: '', notes: '', created_at: new Date().toISOString() }; db.guests.push(g); }
+      db.me = g.user_id; save(); emit(); return session();
+    },
+    async getSettings() { return wait({ ...DEFAULT_SETTINGS, ...(db.settings || {}) }); },
+    async saveSettings(patch) { db.settings = { ...DEFAULT_SETTINGS, ...(db.settings || {}), ...clean(patch) }; save(); return wait(db.settings); },
     async resetPassword() { return wait(true); },
     async updateProfile(patch) { const g = db.guests.find((x) => x.user_id === db.me); Object.assign(g, clean(patch)); save(); return wait(g); },
     async requestBooking(b) { const g = db.guests.find((x) => x.user_id === db.me); return wait(newBooking({ ...b, guest_id: g.id })); },

@@ -652,3 +652,23 @@ export function admin() {
 <script src="assets/admin.js?v=${VER}" defer></script>
 </body></html>`;
 }
+
+/* ---------------- CHECKOUT (Airbnb-style confirm and book) ---------------- */
+export function checkout() {
+  const root = '';
+  const data = stays.map((x) => ({ slug: x.slug, name: x.name, type: x.type, area: x.area, guests: x.guests, tag: x.tag, img: `images/stays/${x.slug}-1.webp` }));
+  return `${head('Confirm and book • Varna Stays', 'Confirm your Varna Stays booking.', root, '/checkout').replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')}
+<body data-theme="cream">
+${chrome(root)}
+<main id="main">
+  <section class="co" data-bg="cream">
+    <div class="co-top fade-up"><a class="co-back" href="javascript:history.back()" aria-label="Back">←</a><h1>Confirm and book</h1></div>
+    <div class="co-grid">
+      <div class="co-steps" id="co-steps"><p class="acc-loading">Loading…</p></div>
+      <aside class="co-sum" id="co-sum"></aside>
+    </div>
+  </section>
+</main>
+<script>window.__CO_STAYS__=${JSON.stringify(data)};</script>
+${tail(root, 'checkout')}`;
+}

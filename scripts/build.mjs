@@ -32,5 +32,6 @@ write('terms.html', P.legal('Terms'));
 write('privacy.html', P.legal('Privacy'));
 write('account.html', P.account());
 write('admin.html', P.admin());
+write('checkout.html', P.checkout());
 for (const s of stays) write(`stays/${s.slug}.html`, P.stay(s));
 console.log('pages written');

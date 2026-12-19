@@ -322,3 +322,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   .bar .av-sm { display: none; }
   .bar.bar-s { padding-left: 8px; }
 }
+.set-row { align-items: flex-start; }
+.set-row > span:last-child { display: flex; flex-direction: column; gap: 3px; }
+.set-row small { font-size: 13px; color: var(--ink-2); }
+.set-row.is-off { opacity: 0.6; cursor: not-allowed; }
