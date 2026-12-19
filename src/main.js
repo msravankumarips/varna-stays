@@ -127,7 +127,7 @@ $$('[data-roll]').forEach((el) => {
 function navOnScroll() {
   const nav = $('.nav'), logo = $('.nav-logo'), links = $('.nav-links');
   if (!nav || !logo) return;
-  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word, .g-tile, .nb-highlights div, .nb-key, .nb-all summary, .f-row, .faq-item summary');
+  const heads = $$('h1, h2, .s-title, .page-title, .sec-title, .statement-text, .hero-word, .g-tile, .nb-highlights div, .nb-cat, .f-row, .faq-item summary');
   const hit = (a, r, pad = 6) => r.width > 0 && r.top < a.bottom + pad && r.bottom > a.top - pad && r.left < a.right + pad && r.right > a.left - pad;
   let queued = false;
   const check = () => {
@@ -516,53 +516,67 @@ function stay() {
 function nearbyChart() {
   const chart = $('[data-nb]');
   if (!chart) return;
-  const svg = $('svg', chart), tipBox = $('.nb-tipbox', chart), pts = $$('.nb-pt', svg);
-  const rings = $$('.nb-rings circle', svg), sweep = $('.nb-sweep', svg), C = '600px 520px';
-  // phones: zoom the view onto the circle (labels are hidden there) and make the dots easier to tap
-  if (innerWidth <= 760) {
-    svg.setAttribute('viewBox', '120 40 960 960');
-    $$('.nb-dot', svg).forEach((d) => d.setAttribute('r', 14));
-    $$('.nb-hit', svg).forEach((d) => d.setAttribute('r', 26));
-  }
-  gsap.set(rings, { scale: 0, transformOrigin: C });
-  gsap.set($$('.nb-rings text, .nb-rings line', svg), { opacity: 0 });
-  gsap.set(sweep, { opacity: 0, rotation: 0, svgOrigin: '600 520' });
-  gsap.set(pts, { opacity: 0 });
-  gsap.set($$('.nb-dot', svg), { scale: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' });
-  const SWEEP = 2.6;
-  const tl = gsap.timeline({ paused: true })
-    .to(rings, { scale: 1, duration: 1.3, ease: 'expo.out', stagger: 0.1 })
-    .to($$('.nb-rings text, .nb-rings line', svg), { opacity: 1, duration: 0.8 }, 0.4)
-    .to(sweep, { opacity: 1, duration: 0.3 }, 0.5)
-    .to(sweep, { rotation: 360, duration: SWEEP, ease: 'none' }, 0.5)
-    .to(sweep, { opacity: 0, duration: 0.5 }, 0.5 + SWEEP - 0.2);
-  pts.forEach((pt) => {
-    const at = 0.5 + (Number(pt.dataset.b) / 360) * SWEEP;
-    tl.to(pt, { opacity: 1, duration: 0.35 }, at).to($('.nb-dot', pt), { scale: 1, duration: 0.6, ease: 'back.out(3)' }, at);
-  });
-  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tl.play() });
+  const tipBox = $('.nb-tipbox', chart), views = $$('.nb-view', chart), C = '600px 520px';
+  const phone = innerWidth <= 760;
+  // build a paused intro for one diagram: rings open, a sweep turns once and each place lights up as it passes
+  const intro = (svg, fast) => {
+    const pts = $$('.nb-pt', svg), rings = $$('.nb-rings circle', svg), sweep = $('.nb-sweep', svg);
+    if (phone) {
+      svg.setAttribute('viewBox', '120 40 960 960');
+      $$('.nb-dot', svg).forEach((d) => d.setAttribute('r', 14));
+      $$('.nb-hit', svg).forEach((d) => d.setAttribute('r', 26));
+    }
+    gsap.set(rings, { scale: 0, transformOrigin: C });
+    gsap.set($$('.nb-rings text', svg), { opacity: 0 });
+    gsap.set(sweep, { opacity: 0, rotation: 0, svgOrigin: '600 520' });
+    gsap.set(pts, { opacity: 0 });
+    gsap.set($$('.nb-dot', svg), { scale: 0, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+    const SWEEP = fast ? 1.2 : 2.6, k = fast ? 0.5 : 1;
+    const tl = gsap.timeline({ paused: true })
+      .to(rings, { scale: 1, duration: 1.3 * k, ease: 'expo.out', stagger: 0.1 * k })
+      .to($$('.nb-rings text', svg), { opacity: 1, duration: 0.8 * k }, 0.4 * k)
+      .to(sweep, { opacity: 1, duration: 0.3 }, 0.5 * k)
+      .to(sweep, { rotation: 360, duration: SWEEP, ease: 'none' }, 0.5 * k)
+      .to(sweep, { opacity: 0, duration: 0.4 }, 0.5 * k + SWEEP - 0.2);
+    pts.forEach((pt) => {
+      const at = 0.5 * k + (Number(pt.dataset.b) / 360) * SWEEP;
+      tl.to(pt, { opacity: 1, duration: 0.35 }, at).to($('.nb-dot', pt), { scale: 1, duration: 0.6, ease: 'back.out(3)' }, at);
+    });
+    pts.forEach((pt) => {
+      pt.addEventListener('mouseenter', () => show(pt));
+      pt.addEventListener('focus', () => show(pt));
+      pt.addEventListener('click', (e) => { e.stopPropagation(); show(pt); });
+    });
+    svg.addEventListener('mouseleave', () => show(null));
+    return tl;
+  };
+  // phones only: labels are hidden there, so a tap shows the name and minutes
   const show = (pt) => {
-    pts.forEach((p) => p.classList.toggle('is-on', p === pt));
-    if (!pt || innerWidth > 760) { tipBox.classList.remove('is-on'); return; }
+    $$('.nb-pt', chart).forEach((p) => p.classList.toggle('is-on', p === pt));
+    if (!pt || !phone) { tipBox.classList.remove('is-on'); return; }
     const d = $('.nb-dot', pt).getBoundingClientRect(), c = chart.getBoundingClientRect();
     tipBox.innerHTML = `<strong>${pt.dataset.name}</strong><span>${pt.dataset.min} drive</span>`;
     tipBox.style.left = `${d.left + d.width / 2 - c.left}px`;
     tipBox.style.top = `${d.top - c.top}px`;
     tipBox.classList.add('is-on');
   };
-  pts.forEach((pt) => {
-    pt.addEventListener('mouseenter', () => show(pt));
-    pt.addEventListener('focus', () => show(pt));
-    pt.addEventListener('click', (e) => { e.stopPropagation(); show(pt); });
-  });
-  svg.addEventListener('mouseleave', () => show(null));
   document.addEventListener('click', () => show(null));
-  $$('.nb-key').forEach((k) => {
-    const on = (yes) => { svg.classList.toggle('is-filter', yes); pts.forEach((p) => p.classList.toggle('is-hl', yes && p.dataset.g === k.dataset.g)); $$('.nb-key').forEach((x) => x.classList.toggle('is-on', yes && x === k)); };
-    k.addEventListener('mouseenter', () => on(true));
-    k.addEventListener('mouseleave', () => on(false));
-    k.addEventListener('click', () => on(!k.classList.contains('is-on')));
-  });
+  const tls = new Map(views.map((v, i) => [v, intro($('svg', v), i > 0)]));
+  ScrollTrigger.create({ trigger: chart, start: 'top 72%', once: true, onEnter: () => tls.get(views[0]).play() });
+  // category chips: swap to that category's rings, where its places are spread out by drive time
+  $$('.nb-cat').forEach((btn) => btn.addEventListener('click', () => {
+    const next = views.find((v) => v.dataset.cat === btn.dataset.cat), cur = views.find((v) => v.classList.contains('is-on'));
+    if (!next || next === cur) return;
+    $$('.nb-cat').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-selected', b === btn); });
+    show(null);
+    gsap.to(cur, { opacity: 0, duration: 0.25, onComplete: () => {
+      cur.classList.remove('is-on'); cur.hidden = true;
+      next.hidden = false; next.classList.add('is-on');
+      gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+      tls.get(next).restart();
+      ScrollTrigger.refresh();
+    } });
+  }));
 }
 
 /* small booking form at the bottom of a stay page: dates + guests -> a clear WhatsApp booking request.

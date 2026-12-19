@@ -253,13 +253,21 @@ const mapSvg = (s) => `
 /* nearby diagram: The Sunleaf in the middle, every place in its real direction (north is up),
    distance from the centre = drive time. Labels are spread at build time so they never overlap. */
 const NB_GROUPS = [
-  ['work', 'Work & study', '#fff0ca'],
+  ['work', 'Companies', '#fff0ca'],
+  ['gov', 'Consulate & visa', '#e8b48a'],
+  ['edu', 'Colleges', '#f3dfae'],
   ['health', 'Hospitals', '#bc6f45'],
-  ['travel', 'Visa & travel', '#e8b48a'],
-  ['explore', 'Shopping & sights', '#a3a865'],
+  ['food', 'Restaurants', '#d9a05b'],
+  ['cafe', 'Cafes', '#c98a5e'],
+  ['mart', 'Supermarkets', '#a3a865'],
+  ['shop', 'Shopping', '#a3a865'],
+  ['travel', 'Metro & airport', '#e8b48a'],
+  ['sights', 'Sights', '#a3a865'],
 ];
 const minTxt = (m) => (m >= 60 ? 'about 1 hr' : `${m} min`);
-const nearbyDiagram = (s) => {
+let nbId = 0;
+const nearbyDiagram = (list) => {
+  const gid = `nbSweep${++nbId}`;
   // Calm, evenly spaced rings: each ring is a drive-time band, and the places on it are spaced
   // equally around it (not by map direction), each labelled with its name and minutes.
   const W = 1200, H = 1040, CX = 600, CY = 520;
@@ -267,11 +275,21 @@ const nearbyDiagram = (s) => {
   // place ring by ring, turning each ring to the angle where its labels clash least with what is already placed
   const pts = [], boxes = BANDS.map(([, r, l]) => ({ x0: CX - 34, x1: CX + 34, y0: CY - r - 10, y1: CY - r + 10 }));
   boxes.push({ x0: CX - 70, x1: CX + 70, y0: CY - 70, y1: CY + 70 });
-  const boxOf = (x, y, label, m) => { const w = label.length * 8.9 + String(m).length * 8 + 22; return [{ x0: x - 10, x1: x + 10, y0: y - 10, y1: y + 10 }, { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + 11, y1: y + 35 }]; };
+  // a label can sit below, above, right or left of its dot; we pick the side that clashes least
+  const SIDES = ['b', 't', 'r', 'l'];
+  const boxOf = (x, y, label, m, side) => {
+    const w = label.length * 8.9 + String(m).length * 8 + 22, dot = { x0: x - 10, x1: x + 10, y0: y - 10, y1: y + 10 };
+    const lb = side === 'b' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y + 11, y1: y + 35 }
+      : side === 't' ? { x0: x - w / 2 - 6, x1: x + w / 2 + 6, y0: y - 35, y1: y - 11 }
+      : side === 'r' ? { x0: x + 10, x1: x + w + 20, y0: y - 12, y1: y + 12 }
+      : { x0: x - w - 20, x1: x - 10, y0: y - 12, y1: y + 12 };
+    return [dot, lb];
+  };
   const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
   BANDS.forEach(([max, r], bi) => {
     const lo = bi ? BANDS[bi - 1][0] : -1;
-    const items = s.nearby.filter((n) => n[1] > lo && n[1] <= max);
+    const items = list.filter((n) => n[1] > lo && n[1] <= max);
+    if (!items.length) return;
     const step = 360 / items.length;
     let best = null;
     for (let shift = 0; shift < step; shift += 1) {
@@ -279,25 +297,38 @@ const nearbyDiagram = (s) => {
       const cand = items.map((n, i) => {
         const deg = ((i + 0.5) * step + shift) % 360, t = (deg * Math.PI) / 180;
         const x = CX + Math.sin(t) * r, y = CY - Math.cos(t) * r, label = n[2] || n[0];
-        return { n, deg, x, y, label, bx: boxOf(x, y, label, n[1]) };
+        return { n, deg, x, y, label, side: 'b', bx: boxOf(x, y, label, n[1], 'b') };
       });
-      for (const c of cand) for (const b of c.bx) {
-        for (const o of boxes) cost += over(b, o);
-        for (const d of cand) if (d !== c) for (const e of d.bx) cost += over(b, e) / 2;
-        if (b.x0 < 10 || b.x1 > W - 10 || b.y1 > H - 4) cost += 5000;
+      const costOf = (c, bx, others) => {
+        let k = 0;
+        for (const b of bx) {
+          for (const o of boxes) k += over(b, o);
+          for (const d of others) if (d !== c) for (const e of d.bx) k += over(b, e);
+          if (b.x0 < 10 || b.x1 > W - 10 || b.y0 < 4 || b.y1 > H - 4) k += 5000;
+        }
+        return k;
+      };
+      const done = [];
+      for (const c of cand) {
+        let bestSide = null;
+        for (const side of SIDES) {
+          const bx = boxOf(c.x, c.y, c.label, c.n[1], side), k = costOf(c, bx, done) + (side === 'b' ? 0 : side === 't' ? 40 : 120);
+          if (!bestSide || k < bestSide.k) bestSide = { k, side, bx };
+        }
+        c.side = bestSide.side; c.bx = bestSide.bx; cost += bestSide.k; done.push(c);
       }
       if (!best || cost < best.cost) best = { cost, cand };
     }
     best.cand.forEach((c) => { boxes.push(...c.bx); pts.push({ ...c, col: NB_GROUPS.find((g) => g[0] === c.n[3])[2] }); });
   });
   return `<svg class="nb-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram of ${pts.length} places around The Sunleaf, grouped in rings by drive time.">
-    <defs><linearGradient id="nbSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bc6f45" stop-opacity="0"/><stop offset="1" stop-color="#bc6f45" stop-opacity=".3"/></linearGradient></defs>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bc6f45" stop-opacity="0"/><stop offset="1" stop-color="#bc6f45" stop-opacity=".3"/></linearGradient></defs>
     <g class="nb-rings">${BANDS.map(([, r, l]) => `<circle cx="${CX}" cy="${CY}" r="${r}"/>`).join('')}${BANDS.map(([, r, l]) => `<text x="${CX}" y="${CY - r + 5}" text-anchor="middle">${l}</text>`).join('')}</g>
-    <path class="nb-sweep" d="M${CX} ${CY} L${CX} ${CY - 462} A462 462 0 0 1 ${(CX + 462 * Math.sin(Math.PI / 5)).toFixed(1)} ${(CY - 462 * Math.cos(Math.PI / 5)).toFixed(1)} Z" fill="url(#nbSweep)"/>
+    <path class="nb-sweep" d="M${CX} ${CY} L${CX} ${CY - 462} A462 462 0 0 1 ${(CX + 462 * Math.sin(Math.PI / 5)).toFixed(1)} ${(CY - 462 * Math.cos(Math.PI / 5)).toFixed(1)} Z" fill="url(#${gid})"/>
     <g class="nb-pts">${pts.map((p) => `<g class="nb-pt" data-g="${p.n[3]}" data-b="${p.deg.toFixed(1)}" data-name="${esc(p.n[0])}" data-min="${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
         <circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="22"/>
         <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.col}"/>
-        <text class="nb-label" x="${p.x.toFixed(1)}" y="${(p.y + 25).toFixed(1)}" text-anchor="middle">${esc(p.label)}<tspan class="nb-min" dx="7">${p.n[1] >= 60 ? '1 hr' : `${p.n[1]}m`}</tspan></text>
+        <text class="nb-label" x="${(p.side === 'r' ? p.x + 16 : p.side === 'l' ? p.x - 16 : p.x).toFixed(1)}" y="${(p.side === 'b' ? p.y + 25 : p.side === 't' ? p.y - 17 : p.y + 6).toFixed(1)}" text-anchor="${p.side === 'r' ? 'start' : p.side === 'l' ? 'end' : 'middle'}">${esc(p.label)}<tspan class="nb-min" dx="7">${p.n[1] >= 60 ? '1 hr' : `${p.n[1]}m`}</tspan></text>
       </g>`).join('')}</g>
     <g class="nb-home"><circle class="nb-pulse" cx="${CX}" cy="${CY}" r="62"/><circle cx="${CX}" cy="${CY}" r="62" fill="#bc6f45"/><text x="${CX}" y="${CY - 5}" text-anchor="middle">The</text><text x="${CX}" y="${CY + 19}" text-anchor="middle">Sunleaf</text></g>
   </svg>`;
@@ -307,14 +338,14 @@ const nearbySection = (s) => `
     <div class="nb-head">
       <span class="label fade-in">What’s nearby</span>
       <h2 class="sec-title fade-in">Minutes from<br>everything.</h2>
-      <p class="nb-sub fade-in">Each ring is a drive time. The closer the ring, the quicker you are there.</p>
+      <p class="nb-sub fade-in">Pick what you need. Each ring is a drive time, so the closer the ring, the quicker you are there.</p>
     </div>
     <div class="nb-wrap">
-      <div class="nb-chart" data-nb>${nearbyDiagram(s)}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
+      <div class="nb-cats fade-in" role="tablist" aria-label="Show places by type"><button type="button" class="nb-cat is-on" data-cat="all" role="tab" aria-selected="true">All</button>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g, l, c]) => `<button type="button" class="nb-cat" data-cat="${g}" role="tab" aria-selected="false"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+      <div class="nb-chart" data-nb><div class="nb-view is-on" data-cat="all">${nearbyDiagram(s.nearby)}</div>${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g]) => `<div class="nb-view" data-cat="${g}" hidden>${nearbyDiagram(s.nearby.filter((n) => n[3] === g))}</div>`).join('')}<div class="nb-tipbox" role="status" aria-live="polite"></div></div>
       <div class="nb-side">
         <div class="nb-highlights fade-in">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
-        <div class="nb-legend fade-in">${NB_GROUPS.map(([g, l, c]) => `<button type="button" class="nb-key" data-g="${g}"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></button>`).join('')}</div>
-        <p class="note">Approx. midday drive times on Google Maps. Allow extra time at peak hours.</p>
+        <p class="note">Approx. midday drive times. Allow extra time at peak hours.</p>
       </div>
     </div>
   </section>`;
