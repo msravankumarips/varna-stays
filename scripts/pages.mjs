@@ -250,6 +250,57 @@ const mapSvg = (s) => `
   </g>
 </svg>`;
 
+/* nearby diagram: The Sunleaf in the middle, drive-time rings, places as dots grouped by purpose */
+const NB_GROUPS = [
+  ['work', 'Work & study', '#0e1201'],
+  ['health', 'Hospitals', '#bc6f45'],
+  ['travel', 'Visa & travel', '#964317'],
+  ['explore', 'Shopping & sights', '#7a7d3c'],
+];
+const nearbyDiagram = (s) => {
+  const C = 560, rOf = (t) => (t <= 30 ? 125 + (t / 30) * 235 : 360 + ((Math.min(t, 60) - 30) / 30) * 80);
+  const items = NB_GROUPS.flatMap(([g]) => s.nearby.filter((n) => n[3] === g).sort((a, b) => a[1] - b[1]));
+  const gap = 16, step = (360 - gap * NB_GROUPS.length) / items.length;
+  let ang = -90 + gap / 2, prev = null;
+  const pts = items.map((n) => {
+    if (prev && prev !== n[3]) ang += gap;
+    prev = n[3];
+    const a = ang; ang += step;
+    const rad = (a * Math.PI) / 180, r = rOf(n[1]);
+    return { n, a, r, x: C + Math.cos(rad) * r, y: C + Math.sin(rad) * r, col: NB_GROUPS.find((g) => g[0] === n[3])[2] };
+  });
+  const rings = [[10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 hr']];
+  const minTxt = (m) => (typeof m === 'number' ? (m >= 60 ? '1 hr' : `${m} min`) : m);
+  return `<svg class="nb-svg" viewBox="0 0 1120 1120" role="img" aria-label="Drive times from The Sunleaf to ${pts.length} nearby places">
+    <g class="nb-rings">${rings.map(([t, l]) => `<circle cx="${C}" cy="${C}" r="${rOf(t).toFixed(1)}"/><text x="${C}" y="${(C - rOf(t) - 7).toFixed(1)}" text-anchor="middle">${l}</text>`).join('')}</g>
+    <g class="nb-spokes">${pts.map((p) => `<line x1="${C}" y1="${C}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`).join('')}</g>
+    <g class="nb-pts">${pts.map((p, i) => {
+      const flip = p.a > 90 && p.a < 270, rot = flip ? p.a + 180 : p.a;
+      const lx = C + Math.cos((p.a * Math.PI) / 180) * (p.r + 14), ly = C + Math.sin((p.a * Math.PI) / 180) * (p.r + 14);
+      return `<g class="nb-pt" data-i="${i}" data-g="${p.n[3]}" data-label="${esc(p.n[0])} · ${minTxt(p.n[1])}" tabindex="0" style="--c:${p.col}">
+        <circle class="nb-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18"/>
+        <circle class="nb-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${p.col}"/>
+        <text class="nb-label" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${rot.toFixed(1)})" text-anchor="${flip ? 'end' : 'start'}" dominant-baseline="middle"><tspan class="nb-name">${esc(p.n[2] || p.n[0])}</tspan><tspan class="nb-min" dx="7">${minTxt(p.n[1])}</tspan></text>
+      </g>`;
+    }).join('')}</g>
+    <g class="nb-home"><circle class="nb-pulse" cx="${C}" cy="${C}" r="64"/><circle cx="${C}" cy="${C}" r="64" fill="#0e1201"/><text x="${C}" y="${C - 6}" text-anchor="middle">The</text><text x="${C}" y="${C + 18}" text-anchor="middle">Sunleaf</text></g>
+  </svg>`;
+};
+const nearbySection = (s) => `
+  <section class="s-near" data-bg="cream">
+    <div class="sec-head"><h2 class="sec-title fade-in">What’s Nearby</h2><p class="note fade-in">Approx. midday drive times on Google Maps.<br>Allow extra time at peak hours.</p></div>
+    <div class="nb-wrap">
+      <div class="nb-chart" data-nb>${nearbyDiagram(s)}<p class="nb-tip" aria-live="polite">Tap a dot to see the place</p></div>
+      <div class="nb-side fade-in">
+        <div class="nb-legend">${NB_GROUPS.map(([g, l, c]) => `<button type="button" class="nb-key" data-g="${g}"><i style="background:${c}"></i>${l}<span>${s.nearby.filter((n) => n[3] === g).length}</span></button>`).join('')}</div>
+        <div class="nb-highlights">${[['US Consulate', 'US Consulate, Nanakramguda'], ['ISB', 'Indian School of Business (ISB)'], ['Airport', 'Rajiv Gandhi International Airport']].map(([l, full]) => { const n = s.nearby.find((x) => x[0] === full); return n ? `<div><strong>${n[1]}<small> min</small></strong><span>${l}</span></div>` : ''; }).join('')}</div>
+        <details class="faq-item nb-all"><summary>All ${s.nearby.length} places as a list<span aria-hidden="true">+</span></summary>
+          <div class="f-list near">${s.nearby.map((n) => `<div class="f-row"><span>${esc(n[0])}</span><span>${typeof n[1] === 'number' ? (n[1] >= 60 ? 'About 1 hour' : `${n[1]} min`) : n[1]}</span></div>`).join('')}</div>
+        </details>
+      </div>
+    </div>
+  </section>`;
+
 export function stay(s) {
   const root = '../';
   const others = stays.filter((o) => o.slug !== s.slug);
@@ -293,6 +344,9 @@ ${chrome(root)}
     </div>
     <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.images[2][2] || s.name)}" loading="lazy" decoding="async"></div>
   </section>
+  <section class="s-glance" data-bg="cream">
+    <div class="glance fade-in">${s.features.map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
+  </section>
   ${s.rooms ? `
   <section class="s-rooms" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Room by Room</h2>
@@ -307,10 +361,11 @@ ${chrome(root)}
       <div class="room-row fade-in"${r.photos.length > 2 ? ' data-drag' : ''}>${r.photos.map(([img, alt, w, h]) => `<figure class="room-ph" style="aspect-ratio:${w}/${h}"><img src="../images/stays/${img}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" draggable="false"></figure>`).join('')}</div>
     </article>`).join('')}
   </section>` : ''}
-  ${block('Key Facts', list(s.features))}
-  ${s.space ? block('The Space', list(s.space, ' one')) : ''}
-  ${s.nearby ? block('What’s Nearby', list(s.nearby.map(([n, m]) => [n, typeof m === 'number' ? `${m} min` : m]), ' near'), 'Approx. midday drive times on Google Maps. Allow extra time at peak hours.') : ''}
-  ${s.rules ? block('House Rules', list(s.rules, ' one'), 'Check-in from 12:00 pm · Check-out by 10:00 am') : ''}
+  ${s.space ? block('The Space', `<div class="faq">${s.space.map(([k, v], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(k)}<span aria-hidden="true">+</span></summary><p>${esc(v)}</p></details>`).join('')}</div>`, 'Everything in the home, room by room. Tap to open.') : ''}
+  ${s.nearby ? nearbySection(s) : ''}
+  ${s.rules ? block('House Rules', `<div class="rules">
+      <div class="glance rules-times">${s.rules.slice(0, 2).map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
+      ${list(s.rules.slice(2), ' one')}</div>`) : ''}
   <section class="s-book" id="book" data-bg="cream">
     <div class="s-book-intro fade-in">
       <h2 class="sec-title">Book Your Stay</h2>
@@ -341,7 +396,7 @@ ${chrome(root)}
   ${faqs.length ? block('FAQs', `<div class="faq">${faqs.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>`) : ''}
   <section class="s-map" data-bg="cream">
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
-    <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}">Open in Maps ${arrow}</a></div>
+    <div class="map-wrap fade-in"><div class="vmap" data-lenis-prevent data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}">Open in Maps ${arrow}</a></div>
     <p class="note">Approximate area. The exact address is shared after booking.</p>
   </section>
   ${others.length ? `

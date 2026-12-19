@@ -568,3 +568,61 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .bk-intro p { max-width: 20em; }
 .bk-steps { list-style: none; margin: 4vh 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 16px; }
 .bk-steps li { display: flex; align-items: center; gap: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+
+/* ---------- stay page: at a glance tiles ---------- */
+.s-glance { padding: 0 var(--pad) 4vh; }
+.glance { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.g-tile { padding: 18px 18px 20px; border-radius: 3px; background: color-mix(in srgb, var(--terra) 11%, transparent); display: flex; flex-direction: column; gap: 10px; }
+.g-tile span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.65; }
+.g-tile strong { font-weight: 400; font-size: clamp(17px, 1.35vw, 22px); line-height: 1.2; }
+.rules-times { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px; }
+.rules-times strong { font-size: clamp(26px, 2.4vw, 40px); letter-spacing: -0.02em; }
+
+/* ---------- stay page: nearby diagram ---------- */
+.s-near { padding: 10vh var(--pad) 12vh; }
+.s-near .sec-head .note { text-align: right; margin: 0; }
+.nb-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4vw; align-items: center; }
+.nb-chart { position: relative; }
+.nb-svg { width: 100%; height: auto; display: block; overflow: visible; font-family: inherit; }
+.nb-rings circle { fill: none; stroke: currentColor; stroke-opacity: 0.18; stroke-dasharray: 3 7; }
+.nb-rings circle:first-of-type { fill: color-mix(in srgb, var(--terra) 9%, transparent); stroke-dasharray: none; }
+.nb-rings text { font-size: 13px; fill: currentColor; opacity: 0.5; }
+.nb-spokes line { stroke: currentColor; stroke-opacity: 0.08; }
+.nb-hit { fill: transparent; cursor: pointer; }
+.nb-dot { transition: r 0.3s var(--ease); pointer-events: none; }
+.nb-label { font-size: 15.5px; fill: currentColor; pointer-events: none; transition: opacity 0.3s; }
+.nb-min { fill: var(--c); font-weight: 600; }
+.nb-pt:hover .nb-dot, .nb-pt:focus .nb-dot, .nb-pt.is-on .nb-dot { r: 10; }
+.nb-pt { outline: none; transition: opacity 0.3s; }
+.nb-svg.is-filter .nb-pt:not(.is-hl) { opacity: 0.15; }
+.nb-home text { fill: #fff0ca; font-size: 22px; letter-spacing: -0.01em; }
+.nb-pulse { fill: #bc6f45; opacity: 0.35; transform-origin: 560px 560px; animation: nbPulse 2.8s ease-out infinite; }
+@keyframes nbPulse { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.9); opacity: 0; } }
+.nb-tip { display: none; text-align: center; font-size: 16px; margin-top: 10px; min-height: 1.4em; }
+.nb-side { display: flex; flex-direction: column; gap: 26px; }
+.nb-legend { display: flex; flex-direction: column; }
+.nb-key { all: unset; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); font-size: 17px; }
+.nb-key:last-child { border-bottom: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); }
+.nb-key i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.nb-key span { margin-left: auto; font-size: 13px; opacity: 0.55; }
+.nb-key:hover, .nb-key.is-on { color: var(--terra); }
+.nb-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nb-highlights div { padding: 16px; border-radius: 3px; background: color-mix(in srgb, var(--terra) 11%, transparent); display: flex; flex-direction: column; gap: 6px; }
+.nb-highlights strong { font-weight: 400; font-size: clamp(30px, 2.6vw, 44px); letter-spacing: -0.03em; line-height: 1; }
+.nb-highlights small { font-size: 14px; letter-spacing: 0; }
+.nb-highlights span { font-size: 13px; opacity: 0.7; }
+.nb-all .f-list { padding-bottom: 14px; }
+@media (max-width: 1100px) { .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .nb-wrap { grid-template-columns: minmax(0, 1fr); }
+  .s-near .sec-head .note { text-align: left; }
+}
+@media (max-width: 760px) {
+  .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nb-label { display: none; }
+  .nb-dot { r: 11; }
+  .nb-pt.is-on .nb-dot { r: 15; }
+  .nb-rings text { font-size: 26px; }
+  .nb-home text { font-size: 26px; }
+  .nb-tip { display: block; }
+}

@@ -1,6 +1,6 @@
 // Real street map for each stay page (OpenStreetMap tiles), tinted into the
 // Varna palette: cream land, biscuit roads, olive labels, a terracotta pin for the stay and
-// small brown dots for the other Varna homes. Scroll-zoom is off so page scrolling stays smooth.
+// small brown dots for the other Varna homes. Works like a real map: scroll or pinch to zoom, drag to move.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { stays } from './data.js';
@@ -8,10 +8,9 @@ import { stays } from './data.js';
 export function stayMaps(root = '') {
   document.querySelectorAll('.vmap').forEach((el) => {
     const lat = +el.dataset.lat, lng = +el.dataset.lng;
-    const touch = matchMedia('(pointer: coarse)').matches;
     const map = L.map(el, {
       center: [lat, lng], zoom: 14, minZoom: 11, maxZoom: 17,
-      scrollWheelZoom: false, dragging: !touch, tap: false, zoomControl: false, attributionControl: true,
+      scrollWheelZoom: true, wheelPxPerZoomLevel: 90, dragging: true, touchZoom: true, doubleClickZoom: true, tap: false, zoomControl: false, attributionControl: true,
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.attributionControl.setPrefix(false);
@@ -27,12 +26,6 @@ export function stayMaps(root = '') {
       const ic = L.divIcon({ className: 'vmap-other', html: `<span></span><a href="${root}stays/${s.slug}">${s.name}</a>`, iconSize: [12, 12], iconAnchor: [6, 6] });
       L.marker(s.geo, { icon: ic, keyboard: false }).addTo(map);
     });
-    // a touch hint on phones: two fingers to move the map, one finger keeps scrolling the page
-    if (touch) {
-      el.insertAdjacentHTML('beforeend', '<span class="vmap-hint">Use two fingers to move the map</span>');
-      el.addEventListener('touchstart', (e) => { if (e.touches.length > 1) { map.dragging.enable(); el.classList.remove('show-hint'); } else { map.dragging.disable(); el.classList.add('show-hint'); clearTimeout(el._h); el._h = setTimeout(() => el.classList.remove('show-hint'), 1400); } }, { passive: true });
-      el.addEventListener('touchend', () => map.dragging.disable(), { passive: true });
-    }
     setTimeout(() => map.invalidateSize(), 400);
   });
 }

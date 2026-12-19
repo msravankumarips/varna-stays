@@ -477,8 +477,39 @@ function stay() {
     gsap.fromTo(g, { yPercent: 8 + (i % 3) * 6 }, { yPercent: -(8 + (i % 3) * 6), ease: 'none', scrollTrigger: { trigger: g, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
   stayBooking();
+  nearbyChart();
   const cta = $('.sticky-cta');
   ScrollTrigger.create({ trigger: '.footer', start: 'top bottom', onToggle: (s) => cta.classList.toggle('is-hidden', s.isActive) });
+}
+
+/* nearby diagram: rings open out, dots ripple in by drive time; tap or hover a dot, or a legend group */
+function nearbyChart() {
+  const chart = $('[data-nb]');
+  if (!chart) return;
+  const svg = $('svg', chart), tip = $('.nb-tip', chart), pts = $$('.nb-pt', svg);
+  const rings = $$('.nb-rings circle', svg);
+  gsap.set(rings, { scale: 0, transformOrigin: '560px 560px' });
+  gsap.set($$('.nb-rings text, .nb-spokes line', svg), { opacity: 0 });
+  gsap.set(pts, { opacity: 0, scale: 0.4, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+  const order = [...pts].sort((a, b) => (Math.hypot($('.nb-dot', a).getAttribute('cx') - 560, $('.nb-dot', a).getAttribute('cy') - 560) - Math.hypot($('.nb-dot', b).getAttribute('cx') - 560, $('.nb-dot', b).getAttribute('cy') - 560)));
+  const tl = gsap.timeline({ paused: true })
+    .to(rings, { scale: 1, duration: 1.4, ease: 'expo.out', stagger: 0.12 })
+    .to($$('.nb-rings text, .nb-spokes line', svg), { opacity: 1, duration: 0.8 }, 0.5)
+    .to(order, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.045 }, 0.35);
+  ScrollTrigger.create({ trigger: chart, start: 'top 75%', once: true, onEnter: () => tl.play() });
+  const show = (pt) => { pts.forEach((p) => p.classList.toggle('is-on', p === pt)); if (tip) tip.textContent = pt ? pt.dataset.label : 'Tap a dot to see the place'; };
+  pts.forEach((pt) => {
+    pt.addEventListener('mouseenter', () => show(pt));
+    pt.addEventListener('focus', () => show(pt));
+    pt.addEventListener('click', () => show(pt));
+  });
+  svg.addEventListener('mouseleave', () => show(null));
+  $$('.nb-key').forEach((k) => {
+    const on = (yes) => { svg.classList.toggle('is-filter', yes); pts.forEach((p) => p.classList.toggle('is-hl', yes && p.dataset.g === k.dataset.g)); $$('.nb-key').forEach((x) => x.classList.toggle('is-on', yes && x === k)); };
+    k.addEventListener('mouseenter', () => on(true));
+    k.addEventListener('mouseleave', () => on(false));
+    k.addEventListener('click', () => on(!k.classList.contains('is-on')));
+  });
 }
 
 function stayBooking() {
