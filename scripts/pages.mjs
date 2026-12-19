@@ -145,9 +145,9 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <div class="hero-media"><div class="hero-slides">
       <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high" decoding="async">
       <img class="hs" src="images/bedroom-door.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/gachibowli-1bhk-1.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/sunleaf-1.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-2.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/gachibowli-1bhk-3.webp" alt="" decoding="async">
+      <img class="hs" src="images/stays/sunleaf-3.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-1.webp" alt="" decoding="async">
     </div></div>
     <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>

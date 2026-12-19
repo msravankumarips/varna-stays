@@ -17,9 +17,9 @@ export const site = {
 
 export const stays = [
   {
-    slug: 'gachibowli-1bhk',
-    name: 'Gachibowli 1BHK',
-    short: 'Gachibowli N°1',
+    slug: 'sunleaf',
+    name: 'Sunleaf',
+    short: 'Sunleaf N°1',
     type: '1BHK',
     size: null, // add the size in m² if you want it shown
     guests: 3,
@@ -32,24 +32,24 @@ export const stays = [
     blurb:
       'A spacious, private 1BHK in Gachibowli where the entire home is yours. Teal sofa, warm lamps, a calm bedroom and a private balcony, minutes from the US Consulate, ISB and the IT offices.',
     intro:
-      'Welcome to Varna Stays. A spacious, private and comfortable 1BHK where the entire home is yours. Suitable for short and long stays.',
+      'Welcome to Sunleaf by Varna Stays. A spacious, private and comfortable 1BHK where the entire home is yours. Suitable for short and long stays.',
     description:
-      'Tucked into Urmila Enclave in Gachibowli, this home is set up the way we would want it ourselves. A bright living room with a teal sofa and soft lamps, a quiet bedroom with fresh linen and a big wardrobe, a little olive-green dining nook, a practical kitchen and a sunny balcony for your morning chai. Nothing is shared, so you can settle in, unpack properly and feel at home, whether you are here for two nights or two months.',
+      'Tucked into Urmila Enclave in Gachibowli, this home is set up the way we would want it ourselves. A bright living room with a teal sofa and soft lamps, a quiet bedroom with fresh linen and a big wardrobe, a little olive-green dining nook, a practical kitchen and a sunny balcony for your morning chai. Nothing is shared, so you can settle in, unpack properly and feel at home, whether you are here for two nights or two months. We call it Sunleaf for the two things you notice first: warm golden light and green plants in every room.',
     images: [
-      ['Living Room', 'gachibowli-1bhk-1', 'Living room with teal sofa and smart TV at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Living Room, Wide View', 'gachibowli-1bhk-2', 'Spacious living room with sofa, coffee table and plants at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Bedroom', 'gachibowli-1bhk-3', 'Bedroom with double bed, fresh linen and AC at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Dining Nook', 'gachibowli-1bhk-4', 'Dining table with two olive-green chairs at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Bedroom and Wardrobe', 'gachibowli-1bhk-5', 'Bedroom with double bed and large 4-door wardrobe at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Kitchen', 'gachibowli-1bhk-6', 'Kitchen with fridge, induction cooktop and sink at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Private Balcony', 'gachibowli-1bhk-7', 'Private balcony with two chairs and hanging plants at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Reading Corner', 'gachibowli-1bhk-8', 'Floor lamp and plants in the living room corner at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Smart TV and Lamp', 'gachibowli-1bhk-9', 'Smart TV, floor lamp and coffee table in the living room at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Kitchen Counter', 'gachibowli-1bhk-10', 'Kitchen counter with rice cooker, induction cooktop and plates at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Full-length Mirror', 'gachibowli-1bhk-11', 'Full-length mirror with plants at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Bedside Lamp', 'gachibowli-1bhk-12', 'Mosaic bedside lamp glowing in the bedroom at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Wall Art', 'gachibowli-1bhk-13', 'Warm abstract wall art in the living room at Varna Stays 1BHK, Gachibowli, Hyderabad'],
-      ['Kitchen Shelf', 'gachibowli-1bhk-14', 'Open kitchen shelf with plates, bowls and mugs at Varna Stays 1BHK, Gachibowli, Hyderabad'],
+      ['Living Room', 'sunleaf-1', 'Living room with teal sofa and smart TV at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Living Room, Wide View', 'sunleaf-2', 'Spacious living room with sofa, coffee table and plants at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Bedroom', 'sunleaf-3', 'Bedroom with double bed, fresh linen and AC at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Dining Nook', 'sunleaf-4', 'Dining table with two olive-green chairs at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Bedroom and Wardrobe', 'sunleaf-5', 'Bedroom with double bed and large 4-door wardrobe at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Kitchen', 'sunleaf-6', 'Kitchen with fridge, induction cooktop and sink at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Private Balcony', 'sunleaf-7', 'Private balcony with two chairs and hanging plants at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Reading Corner', 'sunleaf-8', 'Floor lamp and plants in the living room corner at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Smart TV and Lamp', 'sunleaf-9', 'Smart TV, floor lamp and coffee table in the living room at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Kitchen Counter', 'sunleaf-10', 'Kitchen counter with rice cooker, induction cooktop and plates at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Full-length Mirror', 'sunleaf-11', 'Full-length mirror with plants at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Bedside Lamp', 'sunleaf-12', 'Mosaic bedside lamp glowing in the bedroom at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Wall Art', 'sunleaf-13', 'Warm abstract wall art in the living room at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
+      ['Kitchen Shelf', 'sunleaf-14', 'Open kitchen shelf with plates, bowls and mugs at Sunleaf, Varna Stays 1BHK in Gachibowli, Hyderabad'],
     ],
     // Key facts
     features: [
@@ -128,7 +128,7 @@ export const stays = [
 ];
 
 // Guest reviews: REAL reviews only, copied from Airbnb or Booking.com. Never write or invent reviews.
-// Format: { rating: 5, name: 'Guest first name', stay: 'Gachibowli 1BHK', source: 'Airbnb', text: '...' }
+// Format: { rating: 5, name: 'Guest first name', stay: 'Sunleaf', source: 'Airbnb', text: '...' }
 // The home page shows the reviews section only when this list has reviews in it.
 export const reviews = [];
 
