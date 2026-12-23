@@ -1,0 +1,92 @@
+// Guide pages: one page per real search guests make, written only from facts in src/data.js.
+// Only add a page for an area where Varna Stays really has a home. Thin "area" pages hurt rankings.
+// `places` are full names from the stay's `nearby` list, so drive times always match the stay page.
+
+export const guides = [
+  {
+    slug: 'service-apartments-gachibowli',
+    stay: 'sunleaf',
+    nav: 'Gachibowli Apartment',
+    title: 'Service Apartment in Gachibowli, Hyderabad | Varna Stays',
+    description:
+      'Looking for service apartments in Gachibowli? The Sunleaf is a private, fully furnished 1BHK with kitchen, Wi-Fi, AC and free parking. Short and long stays.',
+    h1: ['Service Apartment', 'in Gachibowli'],
+    crumb: 'Service Apartment in Gachibowli',
+    image: ['sunleaf-2', 'Living Room'],
+    intro: [
+      'The Sunleaf is our furnished 1BHK in Gachibowli, Hyderabad. You get the whole home: living room, bedroom, kitchen, bathroom and a private balcony, with nothing shared.',
+      'It works like a service apartment, but it feels like somebody’s home. Cook when you want to, do your laundry, work at the dining table, and sit out on the balcony with your chai.',
+    ],
+    sections: [
+      {
+        title: 'What you get',
+        rows: [
+          ['The home', 'Entire 1BHK, up to 3 guests'],
+          ['Bedroom', 'Double bed, fresh linen, AC and a 4-door wardrobe'],
+          ['Kitchen', 'Fridge, induction cooktop, rice cooker, pans and plates'],
+          ['Laundry', 'Washing machine'],
+          ['Wi-Fi and TV', 'High-speed Wi-Fi and a smart TV'],
+          ['Parking', 'Free'],
+          ['Check-in', 'Self check-in from 12:00 pm'],
+          ['Length of stay', 'Nights, weeks or months'],
+        ],
+      },
+      {
+        title: 'Close to work',
+        note: 'Approx. midday drive times. Allow extra time at peak hours.',
+        places: ['Wipro', 'Infosys', 'Microsoft', 'Amazon (HYD13)', 'DLF Cyber City', 'Mindspace', 'Indian School of Business (ISB)', 'IIIT Hyderabad', 'Continental Hospitals', 'AIG Hospitals'],
+      },
+    ],
+    faqs: [
+      ['Is The Sunleaf a full apartment or a room?', 'A full apartment. You get the entire 1BHK to yourself, including the kitchen, bathroom and balcony.'],
+      ['Can I book for a month or longer?', 'Yes. Weekly and monthly stays are welcome. The kitchen, washing machine and large wardrobe make longer stays easy.'],
+      ['Can I cook in the apartment?', 'Yes. There is a fridge, an induction cooktop, a rice cooker, non-stick pans, plates and cutlery. There is no gas stove.'],
+      ['How far is the apartment from the Gachibowli IT offices?', 'At midday, Infosys, Wipro and Microsoft are each about 9 minutes by car, and DLF Cyber City is about 15 minutes. Peak hours take longer.'],
+    ],
+    also: ['stay-near-us-consulate-hyderabad', 'Here for a US visa interview? Read our consulate guide'],
+  },
+  {
+    slug: 'stay-near-us-consulate-hyderabad',
+    stay: 'sunleaf',
+    nav: 'Near US Consulate',
+    title: 'Stay near the US Consulate, Hyderabad | Varna Stays',
+    description:
+      'A private 1BHK about 9 minutes by car from the US Consulate in Nanakramguda, Hyderabad. A homely option next to hotels, for visa interviews and families.',
+    h1: ['Stay near the', 'US Consulate'],
+    crumb: 'Stay near the US Consulate, Hyderabad',
+    image: ['sunleaf-3', 'Bedroom'],
+    intro: [
+      'Coming to Hyderabad for a US visa interview? The Sunleaf is a private 1BHK in Gachibowli, about 9 minutes by car from the US Consulate in Nanakramguda at midday.',
+      'If you have been comparing hotels near the US Consulate, this is the homely option: a quiet bedroom the night before, a kitchen for an early breakfast, and space for the family to wait together.',
+    ],
+    sections: [
+      {
+        title: 'Your two visa stops',
+        note: 'Approx. midday drive times from The Sunleaf. Always follow the address and time on your own appointment letter.',
+        places: ['US Consulate, Nanakramguda', 'HITEC City Metro Station (US visa biometrics centre)'],
+      },
+      {
+        title: 'Good for interview day',
+        rows: [
+          ['Sleep', 'Quiet bedroom with a double bed, fresh linen and AC'],
+          ['Breakfast', 'Your own kitchen, at any hour'],
+          ['Get ready', 'Hot water, a full-length mirror and a large wardrobe'],
+          ['Paperwork', 'High-speed Wi-Fi and a dining table to spread out on'],
+          ['Family', 'Up to 3 guests in the entire home'],
+          ['Arrival', 'Self check-in from 12:00 pm, free parking'],
+        ],
+      },
+      {
+        title: 'Also nearby',
+        places: ['Rajiv Gandhi International Airport', 'Continental Hospitals', 'IKEA Hyderabad', 'Golconda Fort'],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from the US Consulate in Hyderabad?', 'About 9 minutes by car at midday. The consulate is in Nanakramguda. Leave extra time in the morning rush.'],
+      ['Is the US visa biometrics centre in the same place as the consulate?', 'No. The visa application centre is at HITEC City Metro Station, about 22 minutes by car from The Sunleaf at midday. Check your appointment letter for the address of each visit.'],
+      ['Can my family stay with me?', 'Yes, up to 3 guests can stay. Every guest needs a valid government photo ID before check-in.'],
+      ['What time can I check in?', 'Self check-in is from 12:00 pm and check-out is by 10:00 am.'],
+    ],
+    also: ['service-apartments-gachibowli', 'Staying longer? See our service apartment in Gachibowli'],
+  },
+];

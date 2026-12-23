@@ -716,3 +716,8 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .nb-label { font-size: 20px; }
 .nb-min { font-size: 16px; }
 .nb-rings text { font-size: 15px; }
+
+/* ---------- GUIDE PAGES ---------- */
+.g-title { font-size: clamp(44px, 8vw, 140px); }
+.g-intro { padding-bottom: 10vh; }
+.footer-cols .footer-guides { margin-top: 18px; font-size: 16px; }

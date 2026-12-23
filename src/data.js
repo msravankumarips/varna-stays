@@ -9,6 +9,8 @@ export const site = {
   instagram: 'https://www.instagram.com/',
   // Your WhatsApp number: country code + number, digits only (e.g. 919876543210). Bookings and enquiries are sent here.
   whatsappNumber: '910000000000', // placeholder: replace with your real WhatsApp number
+  // Set to true once email, phone and Instagram above are real. Until then they are kept out of Google's structured data.
+  contactConfirmed: false,
   get whatsapp() { return `https://wa.me/${this.whatsappNumber}`; },
   // Casa Momo plays its animations for everyone. Set to true to switch animations off
   // for visitors whose device asks for reduced motion (accessibility setting).
@@ -173,6 +175,15 @@ export const stays = [
       ['How far is the US Consulate?', 'The US Consulate in Nanakramguda is about a 9 minute drive at midday. The HITEC City Metro Station, home to the US visa biometrics centre, is about 22 minutes. Allow extra time at peak hours.'],
       ['Do you allow long stays?', 'Yes. Weekly and monthly stays are very welcome, and the kitchen, washing machine and big wardrobe make longer stays easy.'],
     ],
+    // Same facts in the format Google reads (scripts/seo.mjs). Keep in step with the text above.
+    booking: {
+      checkin: '12:00:00+05:30',
+      checkout: '10:00:00+05:30',
+      bedrooms: 1,
+      bathrooms: 1,
+      beds: [['Double', 1]],
+      amenities: { ac: true, balcony: true, kitchen: true, selfCheckinCheckout: true, tv: true, wifi: true, internetType: 'Free', parkingType: 'Free' },
+    },
     pin: [95, 300],
     geo: [17.4396035, 78.3267957], // Urmila Enclave, from the Google Business Profile pin
     mapsUrl: 'https://maps.app.goo.gl/1wgzB68oBH3YEnDv6',
@@ -181,7 +192,7 @@ export const stays = [
 ];
 
 // Guest reviews: REAL reviews only, copied from Airbnb or Booking.com. Never write or invent reviews.
-// Format: { rating: 5, name: 'Guest first name', stay: 'The Sunleaf', source: 'Airbnb', text: '...' }
+// Format: { rating: 5, name: 'Guest first name', stay: 'The Sunleaf', source: 'Airbnb', date: '2026-01-31', text: '...' }
 // The home page shows the reviews section only when this list has reviews in it.
 export const reviews = [];
 

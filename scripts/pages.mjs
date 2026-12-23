@@ -1,5 +1,7 @@
 const VER = Date.now().toString(36);
 import { site, stays, landmarks, apartmentTypes, reviews as reviewData } from '../src/data.js';
+import { guides } from '../src/guides.js';
+import { SITE, jsonLd, organization, website, breadcrumbs, faqPage, stayList, vacationRental } from './seo.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 const WM = JSON.parse(readFileSync(new URL('../src/wordmark.json', import.meta.url)));
 const mark = (n, cls = '') => `<svg class="wm wm-${n} ${cls}" viewBox="0 0 ${WM[n].w} ${WM[n].h}" aria-hidden="true" focusable="false" overflow="visible">${WM[n].letters.map((d) => `<path class="ch" fill="currentColor" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
@@ -10,8 +12,7 @@ const arrow = '↗';
 const icoArea = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>';
 const icoGuest = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>';
 
-const SITE = 'https://varnastays.com';
-const head = (title, desc, root, path = '/', image = 'default') => {
+const head = (title, desc, root, path = '/', image = 'default', { schema = [], noindex = false, imageAlt = 'Varna Stays: warm, design-led apartment stays in Hyderabad' } = {}) => {
   const url = SITE + path, img = `${SITE}/images/og/${image}.jpg`;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -20,6 +21,7 @@ const head = (title, desc, root, path = '/', image = 'default') => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${noindex ? 'noindex, follow' : 'max-image-preview:large'}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Varna Stays">
@@ -32,15 +34,15 @@ const head = (title, desc, root, path = '/', image = 'default') => {
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Varna Stays: warm, design-led apartment stays in Hyderabad">
+<meta property="og:image:alt" content="${esc(imageAlt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${img}">
 <meta name="theme-color" content="#0e1201">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${SITE}/images/og/default.jpg">
-<link rel="stylesheet" href="${root}assets/app.css?v=${VER}">
+<link rel="apple-touch-icon" href="${root}images/brand/touch-icon-180.png">
+<link rel="stylesheet" href="${root}assets/app.css?v=${VER}">${schema.length ? `\n${jsonLd(schema)}` : ''}
 </head>`;
 };
 
@@ -80,7 +82,8 @@ const footer = (root) => `
 <footer class="footer" data-bg="terracotta">
   <div class="footer-cols">
     <div><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-      <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul></div>
+      <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul>
+      <ul class="footer-guides">${guides.map((g) => `<li><a data-roll href="${root}${g.slug}">${esc(g.nav)}</a></li>`).join('')}</ul></div>
     <div><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
       <ul><li><a data-roll href="${site.instagram}">Instagram</a></li><li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
     <div class="right"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -137,7 +140,7 @@ export function home() {
     <article class="rev-card"><div class="rev-stars"><span class="stars">${'★'.repeat(r.rating)}<i>${'★'.repeat(5 - r.rating)}</i></span><span>${r.rating}.0/5</span></div>
       <blockquote>“${esc(r.text)}”</blockquote>
       <div class="rev-who"><span>${esc(r.name[0])}</span><span>${esc(r.name)}</span><span class="rev-stay">${esc(r.stay)}</span>${r.sample ? '<span class="rev-sample">Sample</span>' : r.source ? `<span class="rev-src">${esc(r.source)}</span>` : ''}</div></article>`).join('');
-  return `${head('Varna Stays • Boutique Apartment Stays in Hyderabad', 'Warm, design-led 1BHK, 2BHK and 3BHK apartment stays in Hyderabad. 100% booking confirmation, self check-in any time from 11 AM. Book on WhatsApp.', root, '/')}
+  return `${head('Varna Stays | Boutique Service Apartments in Hyderabad', 'Warm, fully furnished apartment stays in Hyderabad with self check-in and 100% booking confirmation. Stay at The Sunleaf, a private 1BHK in Gachibowli.', root, '/', 'default', { schema: [organization(), website()] })}
 <body data-theme="olive">
 ${chrome(root, { hideLogo: true, intro: true })}
 <main id="main">
@@ -150,7 +153,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
       <img class="hs" src="images/stays/sunleaf-3.webp" alt="" decoding="async">
       <img class="hs" src="images/parallax-1.webp" alt="" decoding="async">
     </div></div>
-    <h1 class="sr-only">Varna Stays: boutique apartment stays in Hyderabad</h1>
+    <h1 class="sr-only">Varna Stays: boutique service apartments in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
     <div class="hero-word w2" aria-hidden="true">${mark('stays')}</div>
     <div class="hero-tag fade-up"><p>Boutique apartment stays in the heart of Hyderabad</p><a class="btn btn-cream" data-roll href="book">Book Your Stay ${arrow}</a></div>
@@ -368,12 +371,9 @@ export function stay(s) {
   const linkBtns = links.map(([t, u]) => `<a class="btn" data-roll target="_blank" rel="noopener" href="${esc(u)}">${t} ${arrow}</a>`).join('');
   const reviews = reviewData.filter((r) => r.stay === s.name && r.source && !r.sample);
   const faqs = s.faqs || [];
-  const schema = faqs.length ? `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  }).replace(/</g, '\\u003c')}</script>\n</head>` : '</head>';
+  const schema = [vacationRental(s), breadcrumbs([['Stays', '/stays'], [s.name, `/stays/${s.slug}`]]), ...(faqs.length ? [faqPage(faqs)] : [])];
   const title = s.seoTitle || `${s.name} • Boutique Stay in Hyderabad • Varna Stays`;
-  return `${head(title, s.seoDescription || s.blurb, root, `/stays/${s.slug}`, s.slug).replace('</head>', schema)}
+  return `${head(title, s.seoDescription || s.blurb, root, `/stays/${s.slug}`, s.slug, { schema, imageAlt: s.images[0][2] })}
 <body data-theme="olive">
 ${chrome(root)}
 <a class="btn btn-lg sticky-cta" data-roll href="#book">Book This Stay ${arrow}</a>
@@ -458,11 +458,48 @@ ${chrome(root)}
 ${tail(root, 'stay')}`;
 }
 
+/* ---------------- GUIDES (one page per real guest search) ---------------- */
+export function guide(g) {
+  const root = '';
+  const s = stays.find((x) => x.slug === g.stay);
+  const [img, label] = g.image;
+  const photo = s.images.find((x) => x[1] === img);
+  const place = (name) => { const n = s.nearby.find((x) => x[0] === name); if (!n) throw new Error(`${g.slug}: "${name}" is not in ${s.slug}'s nearby list`); return [n[0], minTxt(n[1])]; };
+  const rows = (x) => (x.rows || x.places.map(place)).map(([k, v]) => `<div class="f-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+  return `${head(g.title, g.description, root, `/${g.slug}`, s.slug, { schema: [breadcrumbs([[g.crumb, `/${g.slug}`]]), faqPage(g.faqs)], imageAlt: s.images[0][2] })}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title g-title fade-up">${g.h1.map(esc).join('<br>')}</h1></section>
+  <section class="prose g-intro" data-bg="olive">
+    <div class="fade-in"><span class="label">${esc(s.area)}, Hyderabad</span></div>
+    <div class="fade-in">${g.intro.map((p) => `<p>${esc(p)}</p>`).join('')}<a class="btn btn-lg" data-roll href="${root}stays/${s.slug}">See ${esc(s.name)} ${arrow}</a></div>
+  </section>
+  ${pimg(`images/stays/${img}.webp`, photo[2], s.name, label, 'olive')}
+  ${g.sections.map((x) => `
+  <section class="s-features" data-bg="cream">
+    <div><h2 class="sec-title fade-in">${esc(x.title)}</h2>${x.note ? `<p class="note">${esc(x.note)}</p>` : ''}</div>
+    <div class="f-list one fade-in">${rows(x)}</div>
+  </section>`).join('')}
+  <section class="s-features" data-bg="cream">
+    <div><h2 class="sec-title fade-in">FAQs</h2></div>
+    <div class="faq faq-compact">${g.faqs.map(([q, a], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>
+  </section>
+  <section class="sx-end" data-bg="terracotta">
+    <p class="sx-end-kicker fade-in"><a href="${root}${g.also[0]}">${esc(g.also[1])} ${arrow}</a></p>
+    <h2 class="sx-end-title fade-in">Stay at ${esc(s.name)}.</h2>
+    <a class="btn btn-lg fade-in" data-roll href="${root}stays/${s.slug}#book">Check Dates ${arrow}</a>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'guide')}`;
+}
+
 /* ---------------- BOOK ---------------- */
 export function book() {
   const root = '';
   const purposes = ['US visa interview', 'Work trip', 'Hospital visit', 'Relocating to Hyderabad', 'Family visit', 'Holiday', 'Long stay', 'Other'];
-  return `${head('Book Your Stay • Varna Stays Hyderabad', 'Tell us your purpose, guests and the home you need. Varna Stays suggests the right apartment in Hyderabad and sends the details on WhatsApp.', root, '/book')}
+  return `${head('Book a Short or Long Stay in Hyderabad | Varna Stays', 'Tell us your dates, guests and reason for visiting. Varna Stays suggests the right furnished apartment in Hyderabad and sends the details on WhatsApp.', root, '/book', 'default', { schema: [breadcrumbs([['Book', '/book']])] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -497,7 +534,7 @@ ${tail(root, 'book')}`;
 /* ---------------- ABOUT ---------------- */
 export function about() {
   const root = '';
-  return `${head('About • Varna Stays Hyderabad', 'How Varna Stays began with one apartment and a family wedding, and why every stay should feel like coming home.', root, '/about')}
+  return `${head('About Varna Stays | Homely Apartment Stays in Hyderabad', 'Varna Stays offers design-led, homely apartments in Hyderabad for short and long stays. Warm lamps, honest materials and a home that is all yours.', root, '/about', 'default', { schema: [organization(), breadcrumbs([['About', '/about']])] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -517,7 +554,7 @@ ${tail(root, 'about')}`;
 /* ---------------- CONTACT ---------------- */
 export function contact() {
   const root = '';
-  return `${head('Contact • Varna Stays Hyderabad', 'Ask about a stay, dates or an apartment type. Varna Stays replies on WhatsApp within minutes.', root, '/contact')}
+  return `${head('Contact Varna Stays | Apartment Stays in Hyderabad', 'Ask Varna Stays about dates, long stays or the right apartment in Hyderabad. Send your enquiry and get a reply on WhatsApp.', root, '/contact', 'default', { schema: [organization(), breadcrumbs([['Contact', '/contact']])] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -575,7 +612,7 @@ export function staysPage() {
         </div>
       </div>
     </article>`;
-  return `${head('Our Stays • Varna Stays Hyderabad', 'All Varna Stays apartments in Hyderabad: 1BHK, 2BHK and 3BHK homes with 100% booking confirmation.', root, '/stays')}
+  return `${head('Short Stay Apartments in Hyderabad | Varna Stays', 'See our furnished apartments in Hyderabad for short and long stays, starting with The Sunleaf, a private 1BHK in Gachibowli near the US Consulate.', root, '/stays', 'default', { schema: [stayList(), breadcrumbs([['Stays', '/stays']])] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
@@ -604,9 +641,10 @@ ${chrome(root)}
 ${tail(root, 'stays')}`;
 }
 
+// noindex until these pages have their real text; then remove it and add them to the sitemap in scripts/seo.mjs
 export function legal(title) {
   const root = '';
-  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root, '/' + title.toLowerCase())}
+  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root, '/' + title.toLowerCase(), 'default', { noindex: true })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
