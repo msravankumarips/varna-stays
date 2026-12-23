@@ -148,12 +148,12 @@ ${chrome(root, { hideLogo: true, intro: true })}
 <main id="main">
   <section class="hero" data-bg="olive" data-hero>
     <div class="hero-media"><div class="hero-slides">
-      <img class="hs is-on" src="images/hero.webp" alt="Sunlit living room with a teak sofa, brass lamp and carved jaali screen" fetchpriority="high" decoding="async">
-      <img class="hs" src="images/bedroom-door.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/sunleaf-1.webp" alt="" decoding="async">
-      <img class="hs" src="images/parallax-2.webp" alt="" decoding="async">
-      <img class="hs" src="images/stays/sunleaf-3.webp" alt="" decoding="async">
-      <img class="hs" src="images/parallax-1.webp" alt="" decoding="async">
+      <img class="hs is-on" src="images/home/hero-1.webp" alt="Living room with a teal sofa, mustard throw and warm wall art at The Sunleaf by Varna Stays, Hyderabad" fetchpriority="high" decoding="async">
+      <img class="hs" src="images/home/hero-2.webp" alt="" decoding="async">
+      <img class="hs" src="images/home/hero-3.webp" alt="" decoding="async">
+      <img class="hs" src="images/home/hero-4.webp" alt="" decoding="async">
+      <img class="hs" src="images/home/hero-5.webp" alt="" decoding="async">
+      <img class="hs" src="images/home/hero-6.webp" alt="" decoding="async">
     </div></div>
     <h1 class="sr-only">Varna Stays: boutique service apartments in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
@@ -163,7 +163,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
 
   ${statement([[0, 'Between'], [0, 'heritage charm and warm'], [0, 'comfort, a home appears'], [0, 'where you can unwind,'], [0, 'slow down and stay.']], 'olive')}
 
-  ${pimg('images/parallax-1.webp', 'Teak writing desk with a cane chair and brass lamp in afternoon light', 'Varna', 'Reading Corner', 'olive')}
+  ${pimg('images/home/corner.webp', 'Warm living room with a teal sofa, floor lamp and plants at The Sunleaf, Varna Stays', 'Varna', 'Living Room', 'olive')}
 
   <section class="stays" id="stays" data-bg="olive">
     <div class="sec-head"><div class="chips fade-in"><span class="chip chip-n">${stays.length}</span><span class="chip">Stays</span></div><h2 class="sec-title fade-in">Stays</h2></div>
@@ -178,7 +178,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
       <p>Our apartments sit on leafy residential streets, a short ride from the lakes, cafés and old-city lanes. Step out for biryani and Irani chai, come back to a quiet room with good light.</p>
       <a class="btn" data-roll href="about">About Varna ${arrow}</a>
     </div>
-    <div class="hood-img" data-par><img src="images/dusk-2.webp" alt="Cane armchair and brass floor lamp beside a window with the Charminar at dusk" loading="lazy" decoding="async"></div>
+    <div class="hood-img" data-par><img src="images/home/balcony.webp" alt="Private balcony with two olive-green chairs and hanging plants at The Sunleaf, Varna Stays" loading="lazy" decoding="async"></div>
   </section>
 
   <section class="tunnel" data-bg="olive" data-tunnel>
@@ -208,7 +208,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
 
   ${statement([[0, 'Every'], [0, 'corner chosen slowly:'], [0, 'brass that glows at dusk,'], [0, 'cotton that softens and'], [0, 'a window on the city.']], 'cream')}
 
-  ${pimg('images/parallax-2.webp', 'Bedroom with block-printed linen and a window view of the Charminar at dusk', 'Varna', 'Bedroom View', 'cream')}
+  ${pimg('images/home/bedroom.webp', 'Bedroom with floral bedding, a warm bedside lamp and a big wardrobe at The Sunleaf, Varna Stays', 'Varna', 'The Bedroom', 'cream')}
 
   ${philosophy()}
 
@@ -225,7 +225,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
   </section>
 
   <section class="cta" data-bg="cream">
-    <div class="cta-img" data-par><img src="images/bedroom-door.webp" alt="Warm bedroom glimpsed through an open teak door" loading="lazy" decoding="async"></div>
+    <div class="cta-img" data-par><img src="images/home/bedroom-wide.webp" alt="Calm bedroom with fresh linen and a mosaic lamp at The Sunleaf, Varna Stays" loading="lazy" decoding="async"></div>
     <div class="cta-text fade-in"><h2>Your room is ready when you are.</h2><a class="btn btn-lg" data-roll href="book">Check Availability ${arrow}</a></div>
   </section>
   ${footer(root)}
@@ -542,7 +542,7 @@ ${chrome(root)}
 <main id="main">
   <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">About<br>Varna</h1></section>
   ${statement([[0, 'Varna'], [0, 'began with one wish:'], [0, 'to give every visitor'], [0, 'to Hyderabad a home,'], [0, 'not just a room.']], 'olive')}
-  ${pimg('images/bedroom-door.webp', 'Warm bedroom glimpsed through an open teak door', 'Varna', 'Our Stays', 'olive')}
+  ${pimg('images/home/living-wide.webp', 'Open living room with a teal sofa, dining nook and mirror at The Sunleaf, Varna Stays', 'Varna', 'Our Stays', 'olive')}
   <section class="prose" data-bg="cream">
     <h2 class="sec-title fade-in">Our story</h2>
     <div class="fade-in"><p>Varna Stays is a small stay business in Hyderabad. We offer private, furnished apartments, with the kitchen, the lamps and the quiet that a hotel room rarely gives you.</p><p>Our first home on this site is <a href="stays/sunleaf">The Sunleaf</a>, a 1BHK in Gachibowli with a teal sofa, a practical kitchen and a private balcony. It suits US visa interviews, hospital visits, work trips and longer stays.</p><p>You message us directly on WhatsApp, and we help you find the right home for your dates.</p></div>
