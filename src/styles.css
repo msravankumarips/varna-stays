@@ -7,6 +7,7 @@ TYPE   Gloock (wordmark) + Hanken Grotesk 400 (everything else)
 */
 @import '@fontsource/gloock/400.css';
 @import '@fontsource/hanken-grotesk/400.css';
+@import '@fontsource/hanken-grotesk/500.css';
 @import 'lenis/dist/lenis.css';
 
 :root {
@@ -721,3 +722,61 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .g-title { font-size: clamp(44px, 8vw, 140px); }
 .g-intro { padding-bottom: 10vh; }
 .footer-cols .footer-guides { margin-top: 18px; font-size: 16px; }
+
+/* ---------- BLOG ---------- */
+.blog-hero { padding-bottom: 5vh; }
+.blog-sub { margin-top: 26px; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.3; max-width: 26em; }
+.blog { padding: 0 var(--pad) 16vh; }
+.blog-note { font-size: clamp(20px, 1.8vw, 28px); line-height: 1.3; margin-bottom: 8vh; }
+.blog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5vw 1.6vw; }
+.post-card { display: block; }
+.post-card-img { aspect-ratio: 16 / 10; overflow: hidden; margin-bottom: 18px; }
+.post-card-img img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--ease); }
+.post-card:hover .post-card-img img { scale: 1.035; }
+.post-date { font-size: 15px; padding-left: 4px; }
+.post-card h2 { margin: 14px 0 10px; font-size: clamp(24px, 2.3vw, 38px); line-height: 1.06; letter-spacing: -0.022em; max-width: 18em; text-wrap: balance; }
+.post-card p { line-height: 1.4; max-width: 34em; }
+.post-card.is-lead { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 3vw; margin-bottom: 7vw; }
+.is-lead .post-card-img { grid-row: 1 / -1; margin: 0; }
+.is-lead h2 { font-size: clamp(32px, 3.5vw, 62px); line-height: 1; margin: 22px 0 18px; }
+.is-lead p { font-size: clamp(17px, 1.25vw, 20px); }
+.blog-pages { display: flex; justify-content: center; gap: 10px; margin-top: 7vw; }
+.blog-pages:empty { display: none; }
+.post-hero { padding: 20vh var(--pad) 0; }
+.post-back { display: inline-block; margin-bottom: 26px; }
+.post-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.post-title { font-size: clamp(40px, 6.4vw, 112px); line-height: 0.96; letter-spacing: -0.035em; max-width: 13em; margin-bottom: 30px; text-wrap: balance; }
+.post-cover { margin-top: 6vh; max-height: 86vh; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; }
+.post-cover img { width: 100%; height: 100%; object-fit: cover; }
+.post-wrap { padding: 12vh var(--pad) 14vh; }
+.post-body { max-width: 700px; margin: 0 auto; font-size: clamp(18px, 1.3vw, 20px); line-height: 1.55; }
+.post-body > :first-child { margin-top: 0; }
+.post-body p, .post-body ul, .post-body ol { margin: 0 0 1.15em; }
+.post-body > p:first-child { font-size: 1.28em; line-height: 1.4; letter-spacing: -0.01em; }
+.post-body h2 { font-size: clamp(30px, 2.9vw, 46px); line-height: 1.05; letter-spacing: -0.025em; margin: 1.6em 0 0.55em; text-wrap: balance; }
+.post-body h3 { font-size: 1.2em; font-weight: 500; line-height: 1.25; margin: 1.7em 0 0.4em; }
+.post-body strong { font-weight: 500; }
+.post-body a { text-decoration: underline; text-decoration-color: var(--terra); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.post-body a:hover { color: var(--rust); }
+.post-body ul, .post-body ol { padding-left: 1.2em; }
+.post-body li { margin-bottom: 0.45em; padding-left: 0.2em; }
+.post-body li::marker { color: var(--terra); }
+.post-body blockquote { margin: 1.8em 0; padding: 22px 26px; background: var(--sand); color: var(--olive); }
+.post-body blockquote p { margin: 0; }
+.post-body figure { margin: 2em 0; }
+.post-body figure img { width: 100%; height: auto; }
+.post-table { overflow-x: auto; margin: 1.6em 0; }
+.post-table table { width: 100%; border-collapse: collapse; }
+.post-table th, .post-table td { text-align: left; vertical-align: top; padding: 13px 18px 13px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.post-table th { font-weight: 500; }
+.blog-more { padding: 0 var(--pad) 16vh; }
+.blog-more .sec-title { margin-bottom: 5vh; }
+@media (max-width: 810px) {
+  .blog-grid, .post-card.is-lead { grid-template-columns: minmax(0, 1fr); }
+  .blog-grid { gap: 52px; }
+  .post-card.is-lead { grid-template-rows: none; margin-bottom: 52px; }
+  .is-lead .post-card-img { grid-row: auto; margin-bottom: 18px; }
+  .is-lead h2 { margin: 14px 0 10px; }
+  .post-hero { padding-top: 16vh; }
+  .post-cover { margin-inline: calc(var(--pad) * -1); width: auto; aspect-ratio: 4 / 3; }
+}

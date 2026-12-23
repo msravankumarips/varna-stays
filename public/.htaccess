@@ -11,6 +11,15 @@ RewriteRule ^(.*)$ https://varnastays.com/$1 [R=301,L,NE]
 # Google Search Console ownership file: serve it exactly as named, no clean-URL redirect. Do not delete the file.
 RewriteRule ^google[0-9a-f]+\.html$ - [L]
 
+# blog: pages are made by blog.php from the posts in the dashboard
+RewriteRule ^_blog(/|$) - [F]
+RewriteRule ^(blog|blog/[^/]+)/$ /$1 [R=301,L]
+RewriteRule ^blog-sitemap\.xml$ blog.php?sitemap=1 [END]
+RewriteRule ^blog$ blog.php [END,QSA]
+RewriteRule ^blog/([a-z0-9-]+)$ blog.php?slug=$1 [END]
+RewriteCond %{THE_REQUEST} \s/+blog\.php[\s?] [NC]
+RewriteRule ^ /blog? [R=301,L]
+
 # old sample stays now point to The Sunleaf (permanent)
 RewriteRule ^stays/(courtyard-studio|palm-suite|terrace-residence)(\.html)?/?$ /stays/sunleaf [R=301,L]
 

@@ -62,6 +62,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
     <nav class="nav-links" aria-label="Main">
       <a data-roll href="${root}stays">Stays</a>
       <a data-roll href="${root}about">About</a>
+      <a data-roll href="${root}blog">Blog</a>
       <a data-roll href="${root}contact">Contact</a>
     </nav>
     <a class="btn" data-roll href="${root}book">Book Now ${arrow}</a>
@@ -71,7 +72,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="menu" aria-hidden="true">
   <button class="btn btn-cream menu-close" data-menu-close>Close</button>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
+    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}blog">Blog</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
     <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -82,7 +83,7 @@ const footer = (root) => `
 <footer class="footer" data-bg="terracotta">
   <div class="footer-cols">
     <div><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-      <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul>
+      <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}blog">Blog</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul>
       <ul class="footer-guides">${guides.map((g) => `<li><a data-roll href="${root}${g.slug}">${esc(g.nav)}</a></li>`).join('')}</ul></div>
     <div><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
       <ul><li><a data-roll href="${site.instagram}">Instagram</a></li><li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
@@ -653,4 +654,53 @@ ${chrome(root)}
   ${footer(root)}
 </main>
 ${tail(root, 'legal')}`;
+}
+
+/* ---------------- BLOG ----------------
+   Page designs for public/blog.php, which fills in every %%PLACEHOLDER%% when a guest opens the page. */
+export function blogList() {
+  const root = '/';
+  return `${head('Hyderabad Travel Blog: Local Guides for Guests | Varna Stays', 'Simple, honest Hyderabad guides from Varna Stays: getting around, visa interview trips, sights, food and staying in Gachibowli.', root, '%%PATH%%').replace('</head>', '%%SCHEMA%%\n</head>')}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero blog-hero" data-bg="olive"><h1 class="page-title fade-up">%%HEADING%%</h1><p class="blog-sub fade-up">Little guides to Hyderabad, from the people who look after your stay.</p></section>
+  <section class="blog" data-bg="olive">%%NOTE%%%%LEAD%%<div class="blog-grid">%%CARDS%%</div><div class="blog-pages">%%OLDER%%</div></section>
+  ${footer(root)}
+</main>
+${tail(root, 'blog')}`;
+}
+
+export function blogPost() {
+  const root = '/';
+  const s = stays[0];
+  const top = head('%%SEO_TITLE%%', '%%DESCRIPTION%%', root, '/blog/%%SLUG%%', 'default', { imageAlt: '%%COVER_ALT%%' })
+    .replaceAll(`${SITE}/images/og/default.jpg`, '%%COVER_URL%%')
+    .replace('og:type" content="website"', 'og:type" content="article"')
+    .replace('og:image:type" content="image/jpeg"', 'og:image:type" content="%%COVER_TYPE%%"')
+    .replace('og:image:width" content="1200"', 'og:image:width" content="%%COVER_W%%"')
+    .replace('og:image:height" content="630"', 'og:image:height" content="%%COVER_H%%"')
+    .replace('</head>', '%%SCHEMA%%\n</head>');
+  return `${top}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <article>
+    <header class="post-hero" data-bg="olive">
+      <a class="post-back fade-up" href="/blog">← All stories</a>
+      <h1 class="post-title fade-up">%%TITLE%%</h1>
+      <div class="chips fade-up">%%META%%</div>
+      <div class="post-cover fade-up"><img src="%%COVER%%" alt="%%COVER_ALT%%" width="%%COVER_W%%" height="%%COVER_H%%" fetchpriority="high" decoding="async"></div>
+    </header>
+    <div class="post-wrap" data-bg="cream"><div class="post-body">%%BODY%%%%UPDATED%%</div></div>
+  </article>
+  %%MORE%%
+  <section class="sx-end" data-bg="terracotta">
+    <p class="sx-end-kicker fade-in">${esc(s.type)} in Gachibowli, all yours</p>
+    <h2 class="sx-end-title fade-in">Stay at ${esc(s.name)}.</h2>
+    <a class="btn btn-lg fade-in" data-roll href="${root}stays/${s.slug}#book">Check Dates ${arrow}</a>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'blog')}`;
 }

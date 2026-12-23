@@ -34,6 +34,8 @@ write('contact.html', P.contact());
 write('imprint.html', P.legal('Imprint'));
 write('terms.html', P.legal('Terms'));
 write('privacy.html', P.legal('Privacy'));
+write('_blog/list.html', P.blogList());
+write('_blog/post.html', P.blogPost());
 for (const s of stays) write(`stays/${s.slug}.html`, P.stay(s));
 // keep this last: it works on every page written above
 write('sitemap.xml', sitemap(finishImages(out)));
