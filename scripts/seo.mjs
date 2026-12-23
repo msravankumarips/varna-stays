@@ -85,19 +85,20 @@ export const vacationRental = (s) => {
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Pages worth finding on Google. Imprint, Terms and Privacy join once they have real text.
-export const sitemap = () => {
+// photos: { '/page': ['images/...'] } from scripts/images.mjs
+export const sitemap = (photos) => {
   const pages = [
-    ['/', []],
-    ['/stays', []],
-    ...stays.map((s) => [`/stays/${s.slug}`, s.images.map(([, img]) => `/images/stays/${img}.webp`)]),
-    ...guides.map((g) => [`/${g.slug}`, [`/images/stays/${g.image[0]}.webp`]]),
-    ['/about', []],
-    ['/contact', []],
-    ['/book', []],
+    '/',
+    '/stays',
+    ...stays.map((s) => `/stays/${s.slug}`),
+    ...guides.map((g) => `/${g.slug}`),
+    '/about',
+    '/contact',
+    '/book',
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${pages.map(([p, imgs]) => `  <url><loc>${xml(SITE + p)}</loc>${imgs.map((i) => `<image:image><image:loc>${xml(SITE + i)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
+${pages.map((p) => `  <url><loc>${xml(SITE + p)}</loc>${(photos[p] || []).map((i) => `<image:image><image:loc>${xml(`${SITE}/${i}`)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `;
 };

@@ -392,6 +392,8 @@ function slideshow() {
 function tunnel() {
   const tun = $('[data-tunnel]');
   if (!tun) return;
+  // the flying objects wait until the opening is over, then load ahead of time so none pops in late
+  $$('img', tun).forEach((im) => { im.loading = 'eager'; });
   const objs = $$('.tobj', tun);
   const words = $$('.tw', tun);
   const arch = $('.tunnel-arch', tun);

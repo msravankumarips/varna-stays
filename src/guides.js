@@ -89,4 +89,44 @@ export const guides = [
     ],
     also: ['service-apartments-gachibowli', 'Staying longer? See our service apartment in Gachibowli'],
   },
+  {
+    slug: 'stay-near-aig-hospital-gachibowli',
+    stay: 'sunleaf',
+    nav: 'For Hospital Visits',
+    title: 'Stay near AIG Hospitals, Gachibowli | Varna Stays',
+    description:
+      'A private 1BHK for hospital visits in Gachibowli, about 19 minutes by car from AIG Hospitals. Own kitchen, washing machine and room for family.',
+    h1: ['Stay near', 'AIG Hospitals'],
+    crumb: 'Stay near AIG Hospitals, Gachibowli',
+    image: ['sunleaf-6', 'Kitchen'],
+    intro: [
+      'Hospital trips are easier when you have a proper home to come back to. The Sunleaf is a private 1BHK in Gachibowli, about 19 minutes by car from AIG Hospitals at midday.',
+      'Hotels near AIG Hospitals may be closer to the door. What you get here is space and quiet: a kitchen for simple home food, a washing machine, and a living room where family can rest between visits.',
+    ],
+    sections: [
+      {
+        title: 'Hospitals nearby',
+        note: 'Approx. midday drive times from The Sunleaf. Allow extra time at peak hours.',
+        places: ['Continental Hospitals', 'Rainbow Children’s Hospital, Financial District', 'AIG Hospitals', 'CARE Hospitals, HITEC City'],
+      },
+      {
+        title: 'Good for longer care',
+        rows: [
+          ['Food', 'Your own kitchen with fridge, induction cooktop and rice cooker'],
+          ['Rest', 'Bedroom with a double bed, fresh linen and AC'],
+          ['Laundry', 'Washing machine in the home'],
+          ['Family', 'Up to 3 guests, entire home, nothing shared'],
+          ['Coming and going', 'Self check-in from 12:00 pm, free parking'],
+          ['Length of stay', 'Nights, weeks or months'],
+        ],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from AIG Hospitals, Gachibowli?', 'About 19 minutes by car at midday. Allow extra time at peak hours.'],
+      ['Can we extend if treatment takes longer?', 'Yes, if the home is free on those dates. Message us on WhatsApp as early as you can and we will check.'],
+      ['Can we cook for the patient?', 'Yes. The kitchen has a fridge, an induction cooktop, a rice cooker, pans and plates. There is no gas stove.'],
+      ['Is the home suitable for someone with limited mobility?', 'Please ask us on WhatsApp before you book. Tell us what you need and we will tell you honestly if the home suits.'],
+    ],
+    also: ['service-apartments-gachibowli', 'See everything in our Gachibowli service apartment'],
+  },
 ];

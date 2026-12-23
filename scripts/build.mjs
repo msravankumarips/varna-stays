@@ -4,6 +4,7 @@ import { stays } from '../src/data.js';
 import { guides } from '../src/guides.js';
 import * as P from './pages.mjs';
 import { sitemap, robots } from './seo.mjs';
+import { finishImages } from './images.mjs';
 
 const out = 'dist';
 if (existsSync(out)) rmSync(out, { recursive: true, force: true });
@@ -25,7 +26,6 @@ await build({
 const write = (p, html) => writeFileSync(`${out}/${p}`, html);
 write('index.html', P.home());
 for (const g of guides) write(`${g.slug}.html`, P.guide(g));
-write('sitemap.xml', sitemap());
 write('robots.txt', robots());
 write('book.html', P.book());
 write('stays.html', P.staysPage());
@@ -35,4 +35,6 @@ write('imprint.html', P.legal('Imprint'));
 write('terms.html', P.legal('Terms'));
 write('privacy.html', P.legal('Privacy'));
 for (const s of stays) write(`stays/${s.slug}.html`, P.stay(s));
+// keep this last: it works on every page written above
+write('sitemap.xml', sitemap(finishImages(out)));
 console.log('pages written');

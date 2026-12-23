@@ -103,7 +103,7 @@ const tail = (root, page) => `
 
 const card = (s, root) => `
 <a class="stay-card" href="${root}stays/${s.slug}" data-cursor="Stay Details" data-type="${s.type}">
-  <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.name)}: ${esc(s.images[0][0])}" loading="lazy" decoding="async"></div>
+  <div class="stay-card-img" data-par><img src="${root}images/stays/${s.slug}-1.webp" alt="${esc(s.images[0][2] || `${s.name}: ${s.images[0][0]}`)}" loading="lazy" decoding="async"></div>
   <div class="stay-card-meta"><h3>${esc(s.name)}</h3>
     <div class="chips"><span class="chip">${esc(s.type)}</span>${s.size ? `<span class="chip">${icoArea}${s.size} m²</span>` : ''}<span class="chip">${icoGuest}${s.guests}</span><span class="chip">${esc(s.tag)}</span></div></div>
 </a>`;
@@ -593,8 +593,8 @@ export function staysPage() {
   const item = (x, i) => `
     <article class="sx-item${i % 2 ? ' is-flip' : ''}" data-type="${x.type}">
       <a class="sx-media" href="${root}stays/${x.slug}" data-cursor="View Stay" aria-label="${esc(x.name)}">
-        <div class="sx-big"><img src="${root}images/stays/${x.slug}-1.webp" alt="${esc(x.name)}: ${esc(x.images[0][0])}" loading="lazy" decoding="async"></div>
-        <div class="sx-small"><img src="${root}images/stays/${x.slug}-3.webp" alt="${esc(x.name)}: ${esc((x.images[2] || x.images[0])[0])}" loading="lazy" decoding="async"></div>
+        <div class="sx-big"><img src="${root}images/stays/${x.slug}-1.webp" alt="${esc(x.images[0][2] || `${x.name}: ${x.images[0][0]}`)}" loading="lazy" decoding="async"></div>
+        <div class="sx-small"><img src="${root}images/stays/${x.slug}-3.webp" alt="${esc((x.images[2] || x.images[0])[2] || x.name)}" loading="lazy" decoding="async"></div>
       </a>
       <div class="sx-text">
         <div class="sx-top"><span class="sx-num">${String(i + 1).padStart(2, '0')}</span><span class="sx-area">${esc(x.area || 'Hyderabad')}</span></div>
