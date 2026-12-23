@@ -1,6 +1,7 @@
 const VER = Date.now().toString(36);
 import { site, stays, landmarks, apartmentTypes, reviews as reviewData } from '../src/data.js';
 import { guides } from '../src/guides.js';
+import { legalText } from '../src/legal.js';
 import { SITE, jsonLd, organization, website, breadcrumbs, faqPage, stayList, vacationRental } from './seo.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 const WM = JSON.parse(readFileSync(new URL('../src/wordmark.json', import.meta.url)));
@@ -546,7 +547,7 @@ ${chrome(root)}
   ${pimg('images/bedroom-door.webp', 'Warm bedroom glimpsed through an open teak door', 'Varna', 'Our Stays', 'olive')}
   <section class="prose" data-bg="cream">
     <h2 class="sec-title fade-in">Our story</h2>
-    <div class="fade-in"><p>It started with one apartment and a family wedding. Our relatives flew into Hyderabad, and every option was either a cold hotel room or a rental that looked nothing like its photos.</p><p>So we set up a spare 1BHK the way we would want it: soft lamps, cotton sheets, a stocked kitchen, chai things by the stove. Guests stayed longer than planned. Friends of friends started asking for it.</p><p>Today Varna Stays is a small family of homes across the city, from studios to 3BHKs, still looked after by us and by people who live nearby. The idea has not changed: a stay in Hyderabad should feel like coming home.</p></div>
+    <div class="fade-in"><p>Varna Stays is a small stay business in Hyderabad. We offer private, furnished apartments, with the kitchen, the lamps and the quiet that a hotel room rarely gives you.</p><p>Our first home on this site is <a href="stays/sunleaf">The Sunleaf</a>, a 1BHK in Gachibowli with a teal sofa, a practical kitchen and a private balcony. It suits US visa interviews, hospital visits, work trips and longer stays.</p><p>You message us directly on WhatsApp, and we help you find the right home for your dates.</p></div>
   </section>
   ${philosophy()}
   ${footer(root)}
@@ -644,15 +645,19 @@ ${chrome(root)}
 ${tail(root, 'stays')}`;
 }
 
-// noindex until these pages have their real text; then remove it and add them to the sitemap in scripts/seo.mjs
+// Text for these pages lives in src/legal.js.
+// noindex until Sravan approves the text; then remove it and add the pages to the sitemap in scripts/seo.mjs
 export function legal(title) {
   const root = '';
-  return `${head(`${title} • Varna Stays`, `${title} for Varna Stays.`, root, '/' + title.toLowerCase(), 'default', { noindex: true })}
+  const { desc, sections } = legalText[title];
+  return `${head(`${title} | Varna Stays`, desc, root, '/' + title.toLowerCase(), 'default', { noindex: true })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
   <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">${title}</h1></section>
-  <section class="prose" data-bg="olive"><div></div><div><p>This page will hold the ${title.toLowerCase()} for Varna Stays. Add the final text before launch.</p></div></section>
+  <section class="legal" data-bg="cream">
+    ${sections.map(([h, ps]) => `<div class="legal-row"><h2>${esc(h)}</h2><div>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>`).join('\n    ')}
+  </section>
   ${footer(root)}
 </main>
 ${tail(root, 'legal')}`;
