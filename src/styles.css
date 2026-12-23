@@ -799,3 +799,8 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 
 .s-guides{margin-top:18px;font-size:17px;line-height:1.5}
 .s-guides a{text-decoration:underline;text-underline-offset:.15em}
+
+/* Stays page: short text about our service apartments */
+.sx-copy p{font-size:clamp(18px,1.4vw,22px);line-height:1.4;margin:0 0 1em;max-width:36em}
+.sx-copy a{text-decoration:underline;text-underline-offset:.15em}
+.sx-about{padding-top:14vh}

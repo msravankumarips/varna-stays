@@ -608,6 +608,14 @@ ${tail(root, 'legal')}`;
 }
 
 /* ---------------- STAYS ---------------- */
+// Answers use only facts from src/data.js.
+const staysFaqs = [
+  ['How much does a service apartment in Hyderabad cost?', 'At Varna Stays, The Sunleaf is about ₹2,600 a night for the entire 1BHK. The price can change with your dates, so we confirm it on WhatsApp before you book.'],
+  ['What is the difference between a service apartment and a hotel?', 'In a hotel you usually get one room. In our service apartment you get the whole home: living room, bedroom, kitchen, bathroom and balcony. There is no front desk, so you let yourself in with self check-in.'],
+  ['Do you have 2BHK or 3BHK apartments?', 'The home you can see and book here is a 1BHK. For a 2BHK or 3BHK, send us a request with your dates and we will look for the right home.'],
+  ['How do I book?', 'Pick your dates on this site and send them to us on WhatsApp. We confirm the home and the exact price with you directly.'],
+];
+
 export function staysPage() {
   const root = '';
   const types = ['Studio', '1BHK', '2BHK', '3BHK'];
@@ -637,12 +645,12 @@ export function staysPage() {
         </div>
       </div>
     </article>`;
-  return `${head('Short Stay Apartments in Hyderabad | Varna Stays', 'See our furnished apartments in Hyderabad for short and long stays, starting with The Sunleaf, a private 1BHK in Gachibowli near the US Consulate.', root, '/stays', 'default', { schema: [stayList(), breadcrumbs([['Stays', '/stays']])] })}
+  return `${head('Furnished Service Apartments in Hyderabad | Varna Stays', 'Furnished service apartments in Hyderabad for short and long stays. See The Sunleaf, a private 1BHK in Gachibowli near the US Consulate, about ₹2,600 a night.', root, '/stays', 'default', { schema: [stayList(), breadcrumbs([['Stays', '/stays']]), faqPage(staysFaqs)] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
   <section class="sx-hero" data-bg="olive">
-    <h1 class="page-title fade-up">Our<br>Stays</h1>
+    <h1 class="page-title g-title fade-up">Service Apartments<br>in Hyderabad</h1>
     <div class="sx-intro fade-up">
       <p>1BHK · 2BHK · 3BHK. 100% booking confirmation.</p>
       <div class="sx-filter" role="group" aria-label="Filter stays by type">${pills}</div>
@@ -655,6 +663,18 @@ ${chrome(root)}
       <p>Just send us a request. We’ll find the right home and send you the details on WhatsApp.</p>
       <a class="btn btn-lg" data-roll data-empty-link href="${root}book">Send a Request ${arrow}</a>
     </article>
+  </section>
+  <section class="s-features sx-about" data-bg="cream">
+    <div><h2 class="sec-title fade-in">Your own home for the trip</h2></div>
+    <div class="sx-copy fade-in">
+      <p>A service apartment gives you a whole furnished home in place of one room. At Varna Stays that means your own kitchen, washing machine, Wi-Fi and front door, with self check-in and nothing shared.</p>
+      <p>Our home is in Gachibowli, on the west side of the city. It is the handy side for the <a href="${root}stay-near-us-consulate-hyderabad">US Consulate</a>, <a href="${root}stay-near-isb-hyderabad">ISB</a>, the <a href="${root}stay-near-financial-district-hyderabad">Financial District offices</a> and <a href="${root}stay-near-aig-hospital-gachibowli">AIG Hospitals</a>. Charminar and the old city are about an hour away by car.</p>
+      <p>Here for longer? Read how <a href="${root}monthly-stays-hyderabad">monthly stays in Hyderabad</a> work.</p>
+    </div>
+  </section>
+  <section class="s-features" data-bg="cream">
+    <div><h2 class="sec-title fade-in">Good to know</h2></div>
+    <div class="faq faq-compact">${staysFaqs.map(([q, a], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(q)}<span aria-hidden="true">+</span></summary><p>${esc(a)}</p></details>`).join('')}</div>
   </section>
   <section class="sx-end" data-bg="terracotta">
     <p class="sx-end-kicker fade-in">Bigger group? Longer stay?</p>

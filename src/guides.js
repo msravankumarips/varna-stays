@@ -222,4 +222,53 @@ export const guides = [
     ],
     also: ['service-apartments-gachibowli', 'See everything in our Gachibowli service apartment'],
   },
+  {
+    slug: 'monthly-stays-hyderabad',
+    stay: 'sunleaf',
+    nav: 'Monthly Stays',
+    title: 'Service Apartment for Monthly Rent, Hyderabad | Varna Stays',
+    description:
+      'Need a service apartment in Hyderabad for a month or longer? The Sunleaf is a furnished 1BHK in Gachibowli with kitchen, washing machine, Wi-Fi and parking.',
+    h1: ['Monthly Stays', 'in Hyderabad'],
+    crumb: 'Service Apartment for Monthly Rent in Hyderabad',
+    image: ['sunleaf-5', 'Bedroom and Wardrobe'],
+    intro: [
+      'Staying in Hyderabad for a month or more? The Sunleaf is a furnished 1BHK service apartment in Gachibowli that you can take by the week or the month. The entire home is yours, up to 3 guests.',
+      'It suits the weeks when a hotel room feels too small and an empty flat is too much work: a new job, a long project, a hospital stay in the family, or time to look for your own place.',
+    ],
+    sections: [
+      {
+        title: 'Ready to live in',
+        rows: [
+          ['Cooking', 'Fridge, induction cooktop, rice cooker, pans, plates and cutlery'],
+          ['Laundry', 'Washing machine in the home'],
+          ['Storage', 'Large 4-door wardrobe'],
+          ['Work', 'High-speed Wi-Fi and a dining table to work at'],
+          ['Rest', 'Double bed, AC, smart TV and a private balcony'],
+          ['Vehicle', 'Free parking'],
+        ],
+      },
+      {
+        title: 'How a monthly stay works',
+        rows: [
+          ['1. Send your dates', 'Tell us on WhatsApp when you arrive, how long you need and how many guests'],
+          ['2. Get your price', 'Single nights are about ₹2,600. For a week or a month, we send you a long stay price for your dates'],
+          ['3. Share your ID', 'Every guest needs a valid government photo ID before check-in'],
+          ['4. Let yourself in', 'Self check-in from 12:00 pm'],
+        ],
+      },
+      {
+        title: 'Everyday places nearby',
+        note: 'Approx. drive times. Allow extra time at peak hours.',
+        places: ['Ratnadeep Super Market, Gowlidoddi', 'DMart, Nallagandla', 'Infosys', 'Microsoft', 'Continental Hospitals', 'Raidurg Metro Station'],
+      },
+    ],
+    faqs: [
+      ['How much is a service apartment in Hyderabad for a month?', 'It depends on the area, the size and your dates. At The Sunleaf a single night is about ₹2,600, and we give a separate long stay price for a month. Send us your dates on WhatsApp and we will confirm the amount and what it includes before you book.'],
+      ['Do I need to bring furniture or kitchen things?', 'No. The home is fully furnished, with linen, a fridge, an induction cooktop, a rice cooker, pans, plates and a washing machine. There is no gas stove.'],
+      ['Can my family stay with me for the month?', 'Yes, up to 3 guests can stay. It is a 1BHK with one bedroom and one bathroom. For a bigger group, send us a request and we will look for the right home.'],
+      ['Can I start with a week and stay longer?', 'Yes, if the next dates are still free. Tell us early so we can keep them for you.'],
+    ],
+    also: ['service-apartments-gachibowli', 'Staying a few nights? See our service apartment in Gachibowli'],
+  },
 ];

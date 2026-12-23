@@ -85,7 +85,7 @@ export const vacationRental = (s) => {
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Blog posts have their own always up-to-date sitemap: /blog-sitemap.xml, made by public/blog.php.
-// Pages worth finding on Google. Imprint, Terms and Privacy join once they have real text.
+// Pages worth finding on Google.
 // photos: { '/page': ['images/...'] } from scripts/images.mjs
 export const sitemap = (photos) => {
   const pages = [
