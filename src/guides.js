@@ -93,9 +93,9 @@ export const guides = [
     slug: 'stay-near-aig-hospital-gachibowli',
     stay: 'sunleaf',
     nav: 'For Hospital Visits',
-    title: 'Stay near AIG Hospitals, Gachibowli | Varna Stays',
+    title: 'Stay near AIG & Continental Hospitals, Gachibowli | Varna Stays',
     description:
-      'A private 1BHK for hospital visits in Gachibowli, about 19 minutes by car from AIG Hospitals. Own kitchen, washing machine and room for family.',
+      'A private 1BHK for hospital visits in Gachibowli: about 13 minutes from Continental Hospitals and 19 from AIG Hospitals. Kitchen, washing machine, family space.',
     h1: ['Stay near', 'AIG Hospitals'],
     crumb: 'Stay near AIG Hospitals, Gachibowli',
     image: ['sunleaf-6', 'Kitchen'],
@@ -123,6 +123,8 @@ export const guides = [
     ],
     faqs: [
       ['How far is The Sunleaf from AIG Hospitals, Gachibowli?', 'About 19 minutes by car at midday. Allow extra time at peak hours.'],
+      ['Which other hospitals are near The Sunleaf?', 'Continental Hospitals is about 13 minutes by car, Rainbow Children’s Hospital in the Financial District about 17, and CARE Hospitals in HITEC City about 20, all at midday. Going to a different hospital? Send us its name on WhatsApp and we will tell you how far it is.'],
+      ['Is it a hospital friendly stay?', 'It is set up for families on hospital trips: a kitchen for home food, a washing machine, a quiet bedroom, self check-in and stays of a night, a week or longer. It is a private home, so there are no nurses or medical equipment.'],
       ['Can we extend if treatment takes longer?', 'Yes, if the home is free on those dates. Message us on WhatsApp as early as you can and we will check.'],
       ['Can we cook for the patient?', 'Yes. The kitchen has a fridge, an induction cooktop, a rice cooker, pans and plates. There is no gas stove.'],
       ['Is the home suitable for someone with limited mobility?', 'Please ask us on WhatsApp before you book. Tell us what you need and we will tell you honestly if the home suits.'],
@@ -178,7 +180,7 @@ export const guides = [
     slug: 'stay-near-financial-district-hyderabad',
     stay: 'sunleaf',
     nav: 'For Work Trips',
-    title: 'Stay near Financial District, Hyderabad | Varna Stays',
+    title: 'Stay near Wipro, Infosys & Financial District | Varna Stays',
     description:
       'On a work trip to the Financial District or Nanakramguda? Stay in a private 1BHK about 9 minutes from Infosys, Wipro and Microsoft, with kitchen and Wi-Fi.',
     h1: ['Stay near the', 'Financial District'],
@@ -186,7 +188,7 @@ export const guides = [
     image: ['sunleaf-4', 'Dining Nook'],
     intro: [
       'Working in the Financial District or Nanakramguda for a few days or a few months? The Sunleaf is a private 1BHK in Gachibowli, about 9 minutes by car from Infosys, Wipro and Microsoft at midday.',
-      'Hotels near the Financial District give you a room. Here you come back to a living room, a kitchen and a balcony, for about ₹2,600 a night for the entire home.',
+      'Hotels in Nanakramguda and the Financial District give you a room. Here you come back to a living room, a kitchen and a balcony, for about ₹2,600 a night for the entire home.',
     ],
     sections: [
       {
@@ -216,6 +218,7 @@ export const guides = [
     ],
     faqs: [
       ['How far is The Sunleaf from the Financial District offices?', 'At midday, Infosys, Wipro and Microsoft are each about 9 minutes by car, and Amazon (HYD13) is about 12 minutes. Office hours take longer.'],
+      ['Is there a stay near Wipro and Infosys in Gachibowli?', 'Yes. The Sunleaf is an entire 1BHK in Gachibowli, about 9 minutes by car from the Wipro campus and about 9 minutes from the Infosys campus at midday.'],
       ['Can I arrive late at night?', 'Yes. It is self check-in, so you can let yourself in any time after 12:00 pm. Please send photo ID for every guest first.'],
       ['Can I stay for a month?', 'Yes. Monthly stays are welcome. Ask us on WhatsApp for a long stay price.'],
       ['Is Nanakramguda close?', 'Yes. The US Consulate in Nanakramguda is about 9 minutes by car at midday.'],
@@ -270,5 +273,96 @@ export const guides = [
       ['Can I start with a week and stay longer?', 'Yes, if the next dates are still free. Tell us early so we can keep them for you.'],
     ],
     also: ['service-apartments-gachibowli', 'Staying a few nights? See our service apartment in Gachibowli'],
+  },
+  {
+    slug: 'stay-near-gachibowli-stadium',
+    stay: 'sunleaf',
+    nav: 'Near the Stadium',
+    title: 'Stay near Gachibowli Stadium (GMC Balayogi) | Varna Stays',
+    description:
+      'A private 1BHK about 11 minutes by car from Gachibowli Stadium, the GMC Balayogi sports complex. For concerts, matches, runs and training camps.',
+    h1: ['Stay near', 'Gachibowli Stadium'],
+    crumb: 'Stay near Gachibowli Stadium, Hyderabad',
+    image: ['sunleaf-2', 'Living Room'],
+    intro: [
+      'Coming for a concert, a match, a run or a training camp? The Sunleaf is a private 1BHK in Gachibowli, about 11 minutes by car from Gachibowli Stadium at midday.',
+      'The stadium’s full name is the G M C Balayogi Athletic Stadium. It is part of a sports complex beside IIIT Hyderabad, and the G M C Balayogi Indoor Stadium is beside IIIT too. If your ticket or entry form says GMC Balayogi, this is the area.',
+    ],
+    sections: [
+      {
+        title: 'Around the stadium',
+        note: 'Approx. midday drive times from The Sunleaf. Event traffic is much slower.',
+        places: ['Gachibowli Stadium', 'IIIT Hyderabad', 'University of Hyderabad', 'Raidurg Metro Station', 'Sarath City Capital Mall', 'Rajiv Gandhi International Airport'],
+      },
+      {
+        title: 'For event nights',
+        rows: [
+          ['Before', 'Self check-in from 12:00 pm, so you can drop your bags and rest first'],
+          ['After', 'Come back whenever the show ends and let yourself in'],
+          ['Car', 'Free parking at the home'],
+          ['Next day', 'Check-out by 11:00 am'],
+        ],
+      },
+      {
+        title: 'For players and parents',
+        rows: [
+          ['Food', 'Kitchen with fridge, induction cooktop and rice cooker'],
+          ['Kit', 'Washing machine in the home'],
+          ['Rest', 'Double bed, AC and hot water'],
+          ['Length of stay', 'A weekend, a week or a whole camp'],
+          ['Teams', 'The Sunleaf takes up to 3 guests. For more, ask us and we will look for the right home'],
+        ],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from Gachibowli Stadium?', 'About 11 minutes by car at midday. On an event night the last stretch is slow, so leave early.'],
+      ['Is GMC Balayogi Stadium the same as Gachibowli Stadium?', 'Yes. Gachibowli Stadium is the everyday name for the G M C Balayogi Athletic Stadium. The G M C Balayogi Indoor Stadium, once called Gachibowli Indoor Stadium, is a separate hall in the same area. Check your ticket for which one you need.'],
+      ['Can we come back late after a concert?', 'Yes. You have the whole home to yourself and let yourself in. Please keep the noise low so the neighbours can sleep.'],
+      ['How many people can stay?', 'Up to 3 guests. Every guest needs a valid government photo ID before check-in.'],
+    ],
+    also: ['blog/gachibowli-stadium-guide', 'What is on, gates and getting home: read our stadium guide'],
+  },
+  {
+    slug: 'stay-near-iiit-university-of-hyderabad',
+    stay: 'sunleaf',
+    nav: 'Near IIIT and UoH',
+    title: 'Stay near IIIT & University of Hyderabad | Varna Stays',
+    description:
+      'Visiting IIIT Hyderabad or the University of Hyderabad? A private 1BHK in Gachibowli, about 9 minutes from IIIT and 13 from the university by car.',
+    h1: ['Stay near IIIT', 'and the University', 'of Hyderabad'],
+    crumb: 'Stay near IIIT and University of Hyderabad',
+    image: ['sunleaf-4', 'Dining Nook'],
+    intro: [
+      'Two of the city’s big campuses are close to Gachibowli. The Sunleaf, our private 1BHK, is about 9 minutes by car from IIIT Hyderabad and about 13 minutes from the University of Hyderabad, often called HCU or UoH.',
+      'Families stay for admissions, exams and move-in days. Researchers and visiting speakers stay for conferences and longer projects. Either way you get the entire home, not a room.',
+    ],
+    sections: [
+      {
+        title: 'Campus by campus',
+        note: 'Approx. midday drive times from The Sunleaf. Large campuses have more than one gate, so check yours.',
+        places: ['IIIT Hyderabad', 'University of Hyderabad', 'Indian School of Business (ISB)', 'Gachibowli Stadium', 'Botanical Garden', 'Raidurg Metro Station'],
+      },
+      {
+        title: 'Helpful on campus trips',
+        rows: [
+          ['Exam morning', 'Quiet bedroom, hot water and your own kitchen for an early breakfast'],
+          ['Move-in day', 'Free parking for the car and space to sort the bags'],
+          ['Conference', 'High-speed Wi-Fi and a dining table to finish the slides'],
+          ['Parents', 'Up to 3 guests in the entire home'],
+        ],
+      },
+      {
+        title: 'Shopping for a hostel room',
+        note: 'Approx. drive times.',
+        places: ['DMart, Nallagandla', 'Ratnadeep Super Market, Nallagandla', 'IKEA Hyderabad', 'Sarath City Capital Mall'],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from IIIT Hyderabad?', 'About 9 minutes by car at midday.'],
+      ['How far is it from the University of Hyderabad?', 'About 13 minutes by car at midday. The campus is large, so the time depends on your gate and department.'],
+      ['Is this campus accommodation?', 'No. It is a private home run by Varna Stays. We have no link with IIIT Hyderabad or the University of Hyderabad.'],
+      ['Can I book for a semester project?', 'Ask us. Weekly and monthly stays are welcome when the dates are free, and we give a long stay price.'],
+    ],
+    also: ['stay-near-isb-hyderabad', 'Going to ISB instead? Read our ISB guide'],
   },
 ];

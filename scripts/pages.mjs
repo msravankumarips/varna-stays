@@ -2,7 +2,7 @@ const VER = Date.now().toString(36);
 import { site, stays, landmarks, apartmentTypes, reviews as reviewData } from '../src/data.js';
 import { guides } from '../src/guides.js';
 import { legalText } from '../src/legal.js';
-import { SITE, jsonLd, organization, website, breadcrumbs, faqPage, stayList, vacationRental } from './seo.mjs';
+import { SITE, jsonLd, organization, website, breadcrumbs, faqPage, stayList, vacationRental, nearbyPlaces, guidePage } from './seo.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 const WM = JSON.parse(readFileSync(new URL('../src/wordmark.json', import.meta.url)));
 const mark = (n, cls = '') => `<svg class="wm wm-${n} ${cls}" viewBox="0 0 ${WM[n].w} ${WM[n].h}" aria-hidden="true" focusable="false" overflow="visible">${WM[n].letters.map((d) => `<path class="ch" fill="currentColor" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
@@ -362,6 +362,14 @@ const nearbySection = (s) => `
     </div>
   </section>`;
 
+// The same drive times as readable text. The diagram above keeps the names in attributes, which Google does not read as page text.
+const NEAR_GUIDE = { work: 'stay-near-financial-district-hyderabad', gov: 'stay-near-us-consulate-hyderabad', edu: 'stay-near-iiit-university-of-hyderabad', health: 'stay-near-aig-hospital-gachibowli', sights: 'stay-near-gachibowli-stadium' };
+const NEAR_TITLE = { work: 'Stay near offices and IT parks', gov: 'Stay near the US Consulate and visa centre', edu: 'Stay near ISB, IIIT and the University of Hyderabad', health: 'Stay near hospitals', food: 'Restaurants close by', cafe: 'Cafes close by', mart: 'Supermarkets close by', shop: 'Malls and shopping', travel: 'Metro and airport', sights: 'Stay near Gachibowli Stadium and the sights' };
+const distances = (s, block, root) => block('How Far Is It?', `<div class="faq faq-compact">${NB_GROUPS.filter(([g]) => s.nearby.some((n) => n[3] === g)).map(([g], i) => {
+    const guide = guides.find((x) => x.slug === NEAR_GUIDE[g] && x.stay === s.slug);
+    return `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(NEAR_TITLE[g])}<span aria-hidden="true">+</span></summary><div class="far-list">${s.nearby.filter((n) => n[3] === g).map((n) => `<div class="f-row"><span>${esc(n[0])}</span><span>${minTxt(n[1])}</span></div>`).join('')}${guide ? `<a href="${root}${guide.slug}">${esc(guide.crumb)}</a>` : ''}</div></details>`;
+  }).join('')}</div>`, `Drive times from ${esc(s.name)}. Approx. at midday, so allow extra time at peak hours.`);
+
 export function stay(s) {
   const root = '../';
   const others = stays.filter((o) => o.slug !== s.slug);
@@ -376,7 +384,7 @@ export function stay(s) {
   const linkBtns = links.map(([t, u]) => `<a class="btn" data-roll target="_blank" rel="noopener" href="${esc(u)}">${t} ${arrow}</a>`).join('');
   const reviews = reviewData.filter((r) => r.stay === s.name && r.source && !r.sample);
   const faqs = s.faqs || [];
-  const schema = [vacationRental(s), breadcrumbs([['Stays', '/stays'], [s.name, `/stays/${s.slug}`]]), ...(faqs.length ? [faqPage(faqs)] : [])];
+  const schema = [vacationRental(s), ...(s.nearby ? [nearbyPlaces(s)] : []), breadcrumbs([['Stays', '/stays'], [s.name, `/stays/${s.slug}`]]), ...(faqs.length ? [faqPage(faqs)] : [])];
   const title = s.seoTitle || `${s.name} • Boutique Stay in Hyderabad • Varna Stays`;
   return `${head(title, s.seoDescription || s.blurb, root, `/stays/${s.slug}`, s.slug, { schema, imageAlt: s.images[0][2] })}
 <body data-theme="olive">
@@ -420,7 +428,7 @@ ${chrome(root)}
     </article>`).join('')}
   </section>` : ''}
   ${s.space ? block('The Space', `<div class="faq">${s.space.map(([k, v], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${esc(k)}<span aria-hidden="true">+</span></summary><p>${esc(v)}</p></details>`).join('')}</div>`, 'Everything in the home, room by room. Tap to open.') : ''}
-  ${s.nearby ? nearbySection(s) : ''}
+  ${s.nearby ? nearbySection(s) + distances(s, block, root) : ''}
   ${s.rules ? block('House Rules', `<div class="rules">
       <div class="glance rules-times">${s.rules.slice(0, 2).map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
       ${list(s.rules.slice(2), ' one')}</div>`) : ''}
@@ -472,7 +480,7 @@ export function guide(g) {
   const photo = s.images.find((x) => x[1] === img);
   const place = (name) => { const n = s.nearby.find((x) => x[0] === name); if (!n) throw new Error(`${g.slug}: "${name}" is not in ${s.slug}'s nearby list`); return [n[0], minTxt(n[1])]; };
   const rows = (x) => (x.rows || x.places.map(place)).map(([k, v]) => `<div class="f-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
-  return `${head(g.title, g.description, root, `/${g.slug}`, s.slug, { schema: [breadcrumbs([[g.crumb, `/${g.slug}`]]), faqPage(g.faqs)], imageAlt: s.images[0][2] })}
+  return `${head(g.title, g.description, root, `/${g.slug}`, s.slug, { schema: [guidePage(g, s), breadcrumbs([[g.crumb, `/${g.slug}`]]), faqPage(g.faqs)], imageAlt: s.images[0][2] })}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">

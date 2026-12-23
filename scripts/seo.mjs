@@ -82,6 +82,35 @@ export const vacationRental = (s) => {
   };
 };
 
+// Nearby places by name and type, with the drive time from the stay. No coordinates: ours are only approximate.
+const PLACE = { edu: 'CollegeOrUniversity', health: 'Hospital', food: 'Restaurant', cafe: 'CafeOrCoffeeShop', mart: 'GroceryStore', shop: 'ShoppingCenter', sights: 'TouristAttraction', gov: 'GovernmentOffice' };
+const TYPE = { 'Gachibowli Stadium': 'StadiumOrArena', 'Rajiv Gandhi International Airport': 'Airport', 'Raidurg Metro Station': 'SubwayStation', 'HITEC City Metro Station (US visa biometrics centre)': 'SubwayStation' };
+const ALSO = { 'Gachibowli Stadium': ['G. M. C. Balayogi Athletic Stadium', 'GMC Balayogi Sports Complex'], 'University of Hyderabad': ['HCU', 'UoH'], 'Indian School of Business (ISB)': ['ISB'], 'US Consulate, Nanakramguda': ['U.S. Consulate General Hyderabad'] };
+const placeNode = (n) => ({ '@type': TYPE[n[0]] || PLACE[n[3]] || 'Place', name: n[0], ...(ALSO[n[0]] ? { alternateName: ALSO[n[0]] } : {}), address: { '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressCountry: 'IN' } });
+
+export const nearbyPlaces = (s) => ({
+  '@type': 'ItemList',
+  '@id': `${SITE}/stays/${s.slug}#nearby`,
+  name: `Places near ${s.name}`,
+  numberOfItems: s.nearby.length,
+  itemListElement: [...s.nearby].sort((a, b) => a[1] - b[1]).map((n, i) => ({ '@type': 'ListItem', position: i + 1, description: `About ${n[1]} minutes by car from ${s.name}`, item: placeNode(n) })),
+});
+
+export const guidePage = (g, s) => {
+  const names = [...new Set(g.sections.flatMap((x) => x.places || []))];
+  return {
+    '@type': 'WebPage',
+    '@id': `${SITE}/${g.slug}`,
+    url: `${SITE}/${g.slug}`,
+    name: g.crumb,
+    description: g.description,
+    inLanguage: 'en-IN',
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE, name: site.name, url: `${SITE}/` },
+    about: { '@id': `${SITE}/stays/${s.slug}#stay`, '@type': 'Place', name: `${s.name} by ${site.name}`, url: `${SITE}/stays/${s.slug}` },
+    mentions: names.map((x) => placeNode(s.nearby.find((n) => n[0] === x))),
+  };
+};
+
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Blog posts have their own always up-to-date sitemap: /blog-sitemap.xml, made by public/blog.php.

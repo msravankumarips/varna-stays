@@ -176,6 +176,8 @@ export const stays = [
       ['How many guests can stay?', 'Up to 3 guests. Every guest needs a valid government photo ID before check-in.'],
       ['Is the whole flat private?', 'Yes. You get the entire home, with nothing shared: living room, bedroom, kitchen, bathroom and the private balcony.'],
       ['How far is the US Consulate?', 'The US Consulate in Nanakramguda is about a 9 minute drive at midday. The HITEC City Metro Station, home to the US visa biometrics centre, is about 22 minutes. Allow extra time at peak hours.'],
+      ['Which hospitals are near The Sunleaf?', 'By car at midday, Continental Hospitals is about 13 minutes away, Rainbow Children’s Hospital in the Financial District about 17, AIG Hospitals about 19 and CARE Hospitals in HITEC City about 20.'],
+      ['Is it close to Wipro, Infosys and ISB?', 'Yes. At midday ISB is about 7 minutes by car, and Wipro, Infosys, Microsoft and IIIT Hyderabad are each about 9 minutes. Gachibowli Stadium, also called GMC Balayogi Stadium, is about 11 minutes.'],
       ['What is the cancellation policy?', 'For direct bookings, you get a refund if you cancel at least 14 hours before check-in time, so by 10:00 pm the night before. After that there is no refund. If you booked on Airbnb or Booking.com, their cancellation terms apply.'],
       ['Do you allow long stays?', 'Yes. Weekly and monthly stays are very welcome, and the kitchen, washing machine and big wardrobe make longer stays easy.'],
     ],

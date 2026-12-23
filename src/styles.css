@@ -805,3 +805,7 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .sx-copy p{font-size:clamp(18px,1.4vw,22px);line-height:1.4;margin:0 0 1em;max-width:36em}
 .sx-copy a{text-decoration:underline;text-underline-offset:.15em}
 .sx-about{padding-top:14vh}
+
+/* Drive times as text on the stay page */
+.far-list{padding:0 0 20px}
+.far-list a{display:inline-block;margin-top:14px;text-decoration:underline;text-underline-offset:.15em}
