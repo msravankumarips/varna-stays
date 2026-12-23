@@ -788,3 +788,11 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
   body:has(.post-body) .nav { position: absolute; }
   .blog-ask .rs-form .field { grid-column: auto; }
 }
+/* legal pages */
+.legal{padding:10vh var(--pad) 14vh}
+.legal-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:12px 4vw;padding:28px 0;border-top:1px solid color-mix(in srgb,var(--fg) 20%,transparent)}
+.legal-row h2{font-size:clamp(24px,2.1vw,34px);letter-spacing:-.02em;line-height:1.1}
+.legal-row p{font-size:17px;line-height:1.5;max-width:42em}
+.legal-row p+p{margin-top:.8em}
+@media(max-width:810px){.legal-row{grid-template-columns:minmax(0,1fr)}}
+.prose p a{text-decoration:underline;text-underline-offset:.15em}
