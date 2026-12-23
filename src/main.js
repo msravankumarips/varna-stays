@@ -384,13 +384,16 @@ function slideshow() {
   let i = 0;
   // continue from wherever the intro left the first slide (no jump), then drift slowly like the rest
   gsap.to(slides[0], { scale: 1.06, duration: 7, ease: 'none' });
-  // warm every slide up front so none of them pops in half-decoded
-  slides.forEach((im) => { if (im.decode) im.decode().catch(() => {}); });
+  // the later slides load only now, after the opening. Phones get the lighter upright crop (scripts/phone-photos.py)
+  const phone = matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
+  const load = (im) => { if (im && im.dataset.slide) { im.src = `${im.dataset.slide}${phone ? '-p' : ''}.webp`; delete im.dataset.slide; } };
+  load(slides[1]);
   let busy = false;
   const next = async () => {
     if (busy) return;
     const cur = slides[i]; const ni = (i + 1) % slides.length; const nx = slides[ni];
     busy = true;
+    load(nx); load(slides[(ni + 1) % slides.length]); // always one slide ahead
     try { if (nx.decode) await nx.decode(); } catch (e) { /* show it anyway */ }
     i = ni;
     gsap.killTweensOf(nx);

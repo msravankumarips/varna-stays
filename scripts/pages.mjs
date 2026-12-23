@@ -151,12 +151,12 @@ ${chrome(root, { hideLogo: true, intro: true })}
 <main id="main">
   <section class="hero" data-bg="olive" data-hero>
     <div class="hero-media"><div class="hero-slides">
-      <img class="hs is-on" src="images/home/hero-1.webp" alt="Living room with a teal sofa, mustard throw and warm wall art at The Sunleaf by Varna Stays, Hyderabad" fetchpriority="high" decoding="async">
-      <img class="hs" src="images/home/hero-2.webp" alt="" decoding="async">
-      <img class="hs" src="images/home/hero-3.webp" alt="" decoding="async">
-      <img class="hs" src="images/home/hero-4.webp" alt="" decoding="async">
-      <img class="hs" src="images/home/hero-5.webp" alt="" decoding="async">
-      <img class="hs" src="images/home/hero-6.webp" alt="" decoding="async">
+      <picture><source media="(max-width: 760px) and (orientation: portrait)" srcset="images/home/hero-1-p.webp"><img class="hs is-on" src="images/home/hero-1.webp" alt="Living room with a teal sofa, mustard throw and warm wall art at The Sunleaf by Varna Stays, Hyderabad" fetchpriority="high" decoding="async"></picture>
+      <img class="hs" data-slide="images/home/hero-2" alt="" decoding="async">
+      <img class="hs" data-slide="images/home/hero-3" alt="" decoding="async">
+      <img class="hs" data-slide="images/home/hero-4" alt="" decoding="async">
+      <img class="hs" data-slide="images/home/hero-5" alt="" decoding="async">
+      <img class="hs" data-slide="images/home/hero-6" alt="" decoding="async">
     </div></div>
     <h1 class="sr-only">Varna Stays: boutique service apartments in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
@@ -390,7 +390,7 @@ ${chrome(root)}
       <h1 class="s-sub fade-up">${esc(s.heading || 'Boutique apartment stay in Hyderabad')}</h1>
     </div>
     <div class="s-gallery">
-      ${(s.gallery ? s.gallery.map((k) => s.images[k]) : s.images).map(([cap, img, alt], i, arr) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(alt || `${s.name}: ${cap}`)}" loading="lazy" decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${arr.length}</span></figcaption></figure>`).join('')}
+      ${(s.gallery ? s.gallery.map((k) => s.images[k]) : s.images).map(([cap, img, alt], i, arr) => `<figure class="g-item" data-gitem><div data-par style="position:relative;overflow:hidden"><img src="../images/stays/${img}.webp" alt="${esc(alt || `${s.name}: ${cap}`)}" loading="lazy"${i ? '' : ' data-full'} decoding="async"></div><figcaption><span>${esc(cap)}</span><span>${i + 1} / ${arr.length}</span></figcaption></figure>`).join('')}
     </div>
   </section>
   <section class="s-desc" data-bg="cream">

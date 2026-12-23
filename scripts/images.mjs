@@ -1,5 +1,6 @@
 // Image SEO, run on the finished pages in dist/ so every page (new ones too) is covered automatically:
 //  - width and height on every local <img> (no layout jumps while loading), lazy loading for the flying objects
+//  - the lighter 800px copy for phones, where there is one
 //  - schema.org ImageObject data for each photo with a real description
 //  - description, credit and copyright written inside the photo files themselves (XMP, no re-compression)
 //  - returns the photos of each page for the sitemap
@@ -55,7 +56,7 @@ export function finishImages(out) {
   const text = new Map(), pages = {};
   for (const file of walk(out).filter((f) => f.endsWith('.html'))) {
     const seen = new Map();
-    let html = readFileSync(file, 'utf8').replace(/<img\b[^>]*>/g, (tag) => {
+    let html = readFileSync(file, 'utf8').replace(/<img\b[^>]*>/g, (tag, at, all) => {
       const src = attr(tag, 'src');
       if (!src || /^(https?:|data:|\/\/)/.test(src)) return tag;
       const path = relative(out, join(dirname(file), src.split('?')[0])), s = sizeOf(join(out, path));
@@ -63,7 +64,11 @@ export function finishImages(out) {
       let add = '';
       if (!attr(tag, 'width')) add += ` width="${s.w}" height="${s.h}"`;
       if (path.startsWith('images/objects/') && !attr(tag, 'loading')) add += ' loading="lazy"';
-      if (attr(tag, 'class') === 'hs') add += ' fetchpriority="low"'; // later slides must not slow the first one down
+      // Phones load the 800px copy (scripts/phone-photos.py), except where a photo fills a tall frame and would look soft.
+      const small = path.replace(/\.webp$/, '-800.webp');
+      if (!/ data-full\b/.test(tag) && !/class="(pimg-frame|s-desc-img)"[^]*$/.test(all.slice(Math.max(0, at - 110), at)) && existsSync(join(out, small))) {
+        add += ` srcset="${src.replace(/\.webp$/, '-800.webp')} 800w, ${src} ${s.w}w" sizes="(max-width: 760px) 62vw, 100vw"`;
+      }
       const alt = unesc(attr(tag, 'alt') || '');
       if (alt && !CONCEPT.test(path)) { if (!seen.has(path)) seen.set(path, { alt, ...s }); if (!text.has(path)) text.set(path, alt); }
       return tag.replace(/\s*\/?>$/, `${add}>`);
@@ -73,7 +78,7 @@ export function finishImages(out) {
     if (seen.size && !/name="robots" content="noindex/.test(html)) {
       const nodes = [...seen].map(([p, i]) => ({
         '@type': 'ImageObject', contentUrl: `${SITE}/${p}`, name: i.alt, caption: i.alt, width: i.w, height: i.h,
-        creditText: site.name, copyrightNotice: NOTICE, creator: { '@type': 'Organization', name: site.name, url: `${SITE}/` },
+        creditText: site.name, copyrightNotice: NOTICE, license: `${SITE}/imprint`, acquireLicensePage: `${SITE}/contact`, creator: { '@type': 'Organization', name: site.name, url: `${SITE}/` },
       }));
       html = html.replace('</head>', () => `${jsonLd(nodes)}\n</head>`);
     }
