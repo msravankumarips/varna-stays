@@ -129,4 +129,97 @@ export const guides = [
     ],
     also: ['service-apartments-gachibowli', 'See everything in our Gachibowli service apartment'],
   },
+  {
+    slug: 'stay-near-isb-hyderabad',
+    stay: 'sunleaf',
+    nav: 'Near ISB',
+    title: 'Stay near ISB Hyderabad: Private 1BHK | Varna Stays',
+    description:
+      'A private 1BHK about 7 minutes by car from the Indian School of Business (ISB), Hyderabad. Room for up to 3, with a kitchen, Wi-Fi and free parking.',
+    h1: ['Stay near', 'ISB Hyderabad'],
+    crumb: 'Stay near ISB, Hyderabad',
+    image: ['sunleaf-8', 'Reading Corner'],
+    intro: [
+      'Visiting the Indian School of Business? The Sunleaf is a private 1BHK in Gachibowli, about 7 minutes by car from the ISB campus at midday.',
+      'It suits an interview, a short course, a convocation or a family visit. If you have been looking at hotels near ISB, here you get a whole home for up to 3 guests at about ₹2,600 a night.',
+    ],
+    sections: [
+      {
+        title: 'Around the campus',
+        note: 'Approx. midday drive times from The Sunleaf. Allow extra time at peak hours.',
+        places: ['Indian School of Business (ISB)', 'IIIT Hyderabad', 'University of Hyderabad', 'Gachibowli Stadium', 'Raidurg Metro Station', 'Rajiv Gandhi International Airport'],
+      },
+      {
+        title: 'For your visit',
+        rows: [
+          ['Interview day', 'A quiet bedroom, a full-length mirror and hot water'],
+          ['Study', 'High-speed Wi-Fi and a dining table to work at'],
+          ['Parents', 'Up to 3 guests in the entire home'],
+          ['Meals', 'Your own kitchen with fridge and induction cooktop'],
+          ['Laundry', 'Washing machine, handy for longer courses'],
+          ['Arrival', 'Self check-in from 12:00 pm, free parking'],
+        ],
+      },
+      {
+        title: 'Food and daily needs',
+        note: 'Approx. drive times.',
+        places: ['Ratnadeep Super Market, Gowlidoddi', 'Pista House, Gachibowli', 'Third Wave Coffee, The Platina, Gachibowli', 'IKEA Hyderabad'],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from ISB Hyderabad?', 'About 7 minutes by car at midday. Peak hours can take longer.'],
+      ['Is The Sunleaf part of ISB?', 'No. It is a private home run by Varna Stays, not campus housing. We have no link with ISB.'],
+      ['Can my parents stay with me?', 'Yes, up to 3 guests can stay. There is one bedroom with a double bed, so ask us on WhatsApp about sleeping plans for a third guest.'],
+      ['Can I stay for the length of a course?', 'Yes. Weekly and monthly stays are welcome. Ask us for a long stay price.'],
+    ],
+    also: ['stay-near-financial-district-hyderabad', 'Here for work instead? Read our Financial District guide'],
+  },
+  {
+    slug: 'stay-near-financial-district-hyderabad',
+    stay: 'sunleaf',
+    nav: 'For Work Trips',
+    title: 'Stay near Financial District, Hyderabad | Varna Stays',
+    description:
+      'On a work trip to the Financial District or Nanakramguda? Stay in a private 1BHK about 9 minutes from Infosys, Wipro and Microsoft, with kitchen and Wi-Fi.',
+    h1: ['Stay near the', 'Financial District'],
+    crumb: 'Stay near the Financial District, Hyderabad',
+    image: ['sunleaf-4', 'Dining Nook'],
+    intro: [
+      'Working in the Financial District or Nanakramguda for a few days or a few months? The Sunleaf is a private 1BHK in Gachibowli, about 9 minutes by car from Infosys, Wipro and Microsoft at midday.',
+      'Hotels near the Financial District give you a room. Here you come back to a living room, a kitchen and a balcony, for about ₹2,600 a night for the entire home.',
+    ],
+    sections: [
+      {
+        title: 'Your commute',
+        note: 'Approx. midday drive times from The Sunleaf. Office hours are slower, so leave extra time.',
+        places: ['Infosys', 'Wipro', 'Microsoft', 'Amazon (HYD13)', 'DLF Cyber City', 'Mindspace', 'Raidurg Metro Station', 'Rajiv Gandhi International Airport'],
+      },
+      {
+        title: 'After work',
+        rows: [
+          ['Work from home', 'High-speed Wi-Fi and a dining table'],
+          ['Dinner', 'Fridge, induction cooktop, rice cooker and pans'],
+          ['Clothes', 'Washing machine and a 4-door wardrobe'],
+          ['Rest', 'AC bedroom, smart TV and a private balcony'],
+          ['Car', 'Free parking'],
+          ['Late arrival', 'Self check-in any time after 12:00 pm'],
+        ],
+      },
+      {
+        title: 'Moving to Hyderabad?',
+        rows: [
+          ['First weeks', 'Weekly and monthly stays while you look for a home'],
+          ['Family', 'Up to 3 guests'],
+          ['Bigger home', 'Ask us for a 2BHK or 3BHK and we will look for one'],
+        ],
+      },
+    ],
+    faqs: [
+      ['How far is The Sunleaf from the Financial District offices?', 'At midday, Infosys, Wipro and Microsoft are each about 9 minutes by car, and Amazon (HYD13) is about 12 minutes. Office hours take longer.'],
+      ['Can I arrive late at night?', 'Yes. It is self check-in, so you can let yourself in any time after 12:00 pm. Please send photo ID for every guest first.'],
+      ['Can I stay for a month?', 'Yes. Monthly stays are welcome. Ask us on WhatsApp for a long stay price.'],
+      ['Is Nanakramguda close?', 'Yes. The US Consulate in Nanakramguda is about 9 minutes by car at midday.'],
+    ],
+    also: ['service-apartments-gachibowli', 'See everything in our Gachibowli service apartment'],
+  },
 ];
