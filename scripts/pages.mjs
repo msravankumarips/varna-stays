@@ -218,7 +218,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <div class="rev-stats">
       <div><strong>1–7</strong>Guests per stay</div>
       <div><strong>100%</strong>Booking confirmation</div>
-      <div><strong>24/7</strong>Self check-in, any time from 11 AM</div>
+      <div><strong>24/7</strong>Self check-in, any time from 12 PM</div>
     </div>
   </section>
 
@@ -560,7 +560,7 @@ ${chrome(root)}
 <main id="main">
   <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Say<br>Hello</h1></section>
   <section class="prose" data-bg="olive">
-    <div class="contact-list fade-in"><a data-roll href="mailto:${site.email}">${site.email}</a><a data-roll href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><a data-roll href="${site.whatsapp}">WhatsApp ${arrow}</a><p class="note">Placeholder contact details. Replace in src/data.js.</p></div>
+    <div class="contact-list fade-in"><a data-roll href="mailto:${site.email}">${site.email}</a><a data-roll href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a><a data-roll href="${site.whatsapp}">WhatsApp ${arrow}</a></div>
     <form class="form fade-in" id="contact-form" novalidate>
       <div class="form-row"><div class="field"><label for="c-name">NAME</label><input id="c-name" required autocomplete="name"></div>
       <div class="field"><label for="c-phone">PHONE / WHATSAPP</label><input id="c-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>

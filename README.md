@@ -42,7 +42,7 @@ npx serve dist       # preview locally
 
 ## Before launch
 
-1. Replace the placeholder email/phone/socials in `src/data.js`.
+1. Replace the placeholder Instagram link in `src/data.js`.
 2. Confirm each stay's features (marked as sample on the page).
 3. Add real guest reviews (the review cards are placeholders; never publish invented ones).
 4. Connect real availability in `api/availability.js` (iCal feeds from Airbnb/Booking, or Smoobu, Hostaway, Beds24).

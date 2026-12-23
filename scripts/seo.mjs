@@ -18,11 +18,11 @@ export const organization = () => ({
   logo: { '@type': 'ImageObject', url: `${SITE}/images/brand/logo-512.png`, width: 512, height: 512 },
   description: 'Boutique, fully furnished apartment stays in Hyderabad, India.',
   areaServed: { '@type': 'City', name: 'Hyderabad' },
-  // placeholders in src/data.js are never sent to Google: set contactConfirmed to true once they are real
   ...(site.contactConfirmed ? {
     email: site.email,
     telephone: site.phone,
-    sameAs: [site.instagram],
+    // only a real profile link, never the bare instagram.com placeholder
+    ...(new URL(site.instagram).pathname.length > 1 ? { sameAs: [site.instagram] } : {}),
     contactPoint: { '@type': 'ContactPoint', contactType: 'reservations', telephone: site.phone, email: site.email, areaServed: 'IN' },
   } : {}),
 });

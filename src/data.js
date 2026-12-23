@@ -4,13 +4,13 @@
 export const site = {
   name: 'Varna Stays',
   city: 'Hyderabad',
-  email: 'hello@varnastays.com', // placeholder: replace with your real address
-  phone: '+91 00000 00000', // placeholder: replace with your real number
-  instagram: 'https://www.instagram.com/',
+  email: 'varnastays1@gmail.com',
+  phone: '+91 90327 70725',
+  instagram: 'https://www.instagram.com/', // placeholder: replace with your real profile link
   // Your WhatsApp number: country code + number, digits only (e.g. 919876543210). Bookings and enquiries are sent here.
-  whatsappNumber: '910000000000', // placeholder: replace with your real WhatsApp number
-  // Set to true once email, phone and Instagram above are real. Until then they are kept out of Google's structured data.
-  contactConfirmed: false,
+  whatsappNumber: '919032770725',
+  // Email and phone above are real, so they are included in Google's structured data (scripts/seo.mjs).
+  contactConfirmed: true,
   get whatsapp() { return `https://wa.me/${this.whatsappNumber}`; },
   // Casa Momo plays its animations for everyone. Set to true to switch animations off
   // for visitors whose device asks for reduced motion (accessibility setting).
@@ -156,7 +156,7 @@ export const stays = [
     ],
     rules: [
       ['Check-in from', '12:00 pm'],
-      ['Check-out by', '10:00 am'],
+      ['Check-out by', '11:00 am'],
       ['Photo ID', 'Valid government photo ID for every guest before check-in'],
       ['Security Camera', 'One exterior camera covers the main entrance door and corridor only, never inside the home'],
       ['Parties, events & shoots', 'Welcome, with music at a decent volume so neighbours are not disturbed'],
@@ -167,7 +167,7 @@ export const stays = [
     airbnb: '', // e.g. 'https://www.airbnb.co.in/rooms/123456'
     bookingCom: '', // e.g. 'https://www.booking.com/hotel/in/....html'
     faqs: [
-      ['What are the check-in and check-out times?', 'Check-in is from 12:00 pm and check-out is by 10:00 am. Check-in is self check-in, so you can let yourself in any time after 12:00 pm.'],
+      ['What are the check-in and check-out times?', 'Check-in is from 12:00 pm and check-out is by 11:00 am. Check-in is self check-in, so you can let yourself in any time after 12:00 pm.'],
       ['Is parking available?', 'Yes. Parking is free for guests.'],
       ['Is there Wi-Fi?', 'Yes. The home has free high-speed Wi-Fi.'],
       ['How many guests can stay?', 'Up to 3 guests. Every guest needs a valid government photo ID before check-in.'],
@@ -178,7 +178,7 @@ export const stays = [
     // Same facts in the format Google reads (scripts/seo.mjs). Keep in step with the text above.
     booking: {
       checkin: '12:00:00+05:30',
-      checkout: '10:00:00+05:30',
+      checkout: '11:00:00+05:30',
       bedrooms: 1,
       bathrooms: 1,
       beds: [['Double', 1]],

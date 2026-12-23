@@ -85,7 +85,7 @@ export const guides = [
       ['How far is The Sunleaf from the US Consulate in Hyderabad?', 'About 9 minutes by car at midday. The consulate is in Nanakramguda. Leave extra time in the morning rush.'],
       ['Is the US visa biometrics centre in the same place as the consulate?', 'No. The visa application centre is at HITEC City Metro Station, about 22 minutes by car from The Sunleaf at midday. Check your appointment letter for the address of each visit.'],
       ['Can my family stay with me?', 'Yes, up to 3 guests can stay. Every guest needs a valid government photo ID before check-in.'],
-      ['What time can I check in?', 'Self check-in is from 12:00 pm and check-out is by 10:00 am.'],
+      ['What time can I check in?', 'Self check-in is from 12:00 pm and check-out is by 11:00 am.'],
     ],
     also: ['service-apartments-gachibowli', 'Staying longer? See our service apartment in Gachibowli'],
   },
