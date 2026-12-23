@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { stays } from '../src/data.js';
 import { guides } from '../src/guides.js';
 import * as P from './pages.mjs';
@@ -23,7 +23,15 @@ await build({
   logLevel: 'info',
 });
 
-const write = (p, html) => writeFileSync(`${out}/${p}`, html);
+// the map, as its own file: only pages with a map load it (see loadMaps in src/main.js)
+await build({ entryPoints: { map: 'src/stay-map.js' }, bundle: true, minify: true, format: 'iife', globalName: 'varnaMap', target: 'es2019', outdir: `${out}/assets` });
+
+// the two main fonts, fetched first so text shows sooner
+const fonts = readdirSync(`${out}/assets`).filter((f) => /^(gloock|hanken-grotesk)-latin-400-normal-.*\.woff2$/.test(f));
+if (fonts.length !== 2) throw new Error(`expected 2 main fonts, found ${fonts.length}`);
+
+const withFonts = (p, html) => html.replace('<link rel="stylesheet"', `${fonts.map((f) => `<link rel="preload" href="${p.startsWith('stays/') ? '../' : ''}assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}\n<link rel="stylesheet"`);
+const write = (p, html) => writeFileSync(`${out}/${p}`, p.endsWith('.html') ? withFonts(p, html) : html);
 write('index.html', P.home());
 for (const g of guides) write(`${g.slug}.html`, P.guide(g));
 write('robots.txt', robots());

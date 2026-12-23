@@ -2,9 +2,9 @@
 // Varna palette: cream land, biscuit roads, olive labels, a terracotta pin for the stay and
 // small brown dots for the other Varna homes. Zoom with + / −, double-click or pinch; drag to move. The mouse wheel scrolls the page, not the map.
 import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { stays } from './data.js';
 
+// built as its own file (assets/map.js); its styles are imported in main.js
 export function stayMaps(root = '') {
   document.querySelectorAll('.vmap').forEach((el) => {
     const lat = +el.dataset.lat, lng = +el.dataset.lng;

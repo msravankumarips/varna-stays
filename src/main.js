@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { stays, site } from './data.js';
 import { datePickers } from './datepicker.js';
-import { stayMaps } from './stay-map.js';
+import 'leaflet/dist/leaflet.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +16,20 @@ const reduce = !!site.respectReducedMotion && matchMedia('(prefers-reduced-motio
 if (reduce) document.documentElement.classList.add('rm');
 const fine = matchMedia('(any-pointer: fine)').matches || matchMedia('(any-hover: hover)').matches;
 const mobile = () => innerWidth <= 810;
+// The map code is big, so only pages with a map fetch it, a little before the map scrolls into view
+const loadMaps = (root) => {
+  const el = $('.vmap');
+  if (!el) return;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const s = document.createElement('script');
+    s.src = `${root}assets/map.js${($('script[src*="assets/app.js"]')?.src.match(/\?.*/) || [''])[0]}`;
+    s.onload = () => window.varnaMap.stayMaps(root);
+    document.head.append(s);
+  }, { rootMargin: '1200px' });
+  io.observe(el);
+};
 const store = {
   get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } },
@@ -779,7 +793,7 @@ function staysPage() {
 function boot() {
   navOnScroll();
   datePickers();
-  stayMaps(ROOT);
+  loadMaps(ROOT);
   sharedEffects();
   if (PAGE === 'home') home();
   else if (PAGE === 'stay') stay();
