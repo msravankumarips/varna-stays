@@ -49,3 +49,11 @@ npx serve dist       # preview locally
 5. Swap AI concept images for real photos of each flat, or label them as concept renders.
 6. Regenerate images at higher resolution (hero/parallax ≥ 2400px wide, objects ≥ 1500px) for sharper full-screen effects.
 7. Write the imprint, terms and privacy pages.
+
+## Guest login and host dashboard
+
+- Guests must log in (or sign up) before a booking request is sent. Each request is saved with an ID like `VS-1001`, then handed to WhatsApp.
+- `/account` shows a guest their bookings. `/admin` is the host dashboard: overview, bookings, guests, guest profiles (bookings count, total booked, paid, balance), add booking (for OTA, WhatsApp or walk-in guests) and create guest (with an optional booking in the same form).
+- Data lives in the Supabase project `varna-stays` (Mumbai). Keys are in `src/config.js` (public by design; row-level security protects the data). Code: `src/backend.js`, `src/auth.js`, `src/admin/`.
+- Make a user an admin: in Supabase SQL, `insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';`
+- Try everything with sample data and no database: `VARNA_PREVIEW=1 npm run build && npx serve dist`, then log in at `/admin` with `admin@varnastays.com` / `varna`.

@@ -64,6 +64,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
       <a data-roll href="${root}about">About</a>
       <a data-roll href="${root}blog">Blog</a>
       <a data-roll href="${root}contact">Contact</a>
+      <a data-roll data-account-link href="${root}account">Log in</a>
     </nav>
     <a class="btn" data-roll href="${root}book">Book Now ${arrow}</a>
     <button class="btn nav-menu-btn" data-menu-open aria-expanded="false">Menu</button>
@@ -72,7 +73,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
 <div class="menu" aria-hidden="true">
   <button class="btn btn-cream menu-close" data-menu-close>Close</button>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
-    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}blog">Blog</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
+    <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}blog">Blog</a><a href="${root}contact">Contact</a><a data-account-link href="${root}account">Log in</a><a href="${root}book">Book Now ${arrow}</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
     <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
@@ -98,7 +99,7 @@ const footer = (root) => `
 </footer>`;
 
 const tail = (root, page) => `
-<script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};</script>
+<script>window.__PAGE__=${JSON.stringify(page)};window.__ROOT__=${JSON.stringify(root)};window.__VER__=${JSON.stringify(VER)};</script>
 <script src="${root}assets/app.js?v=${VER}" defer></script>
 </body></html>`;
 
@@ -445,10 +446,11 @@ ${chrome(root)}
       <h2 class="sec-title">Stay at<br>The Sunleaf.</h2>
       <p>Pick your dates and guests. We’ll confirm on WhatsApp within minutes. Weekly and monthly stays welcome.</p>
     </div>
-    <form class="rs-form fade-in" id="stay-book" data-name="${esc(s.name)}" data-type="${s.type}" data-area="${esc(s.area)}" data-max="${s.guests}" novalidate>
+    <form class="rs-form fade-in" id="stay-book" data-slug="${esc(s.slug)}" data-name="${esc(s.name)}" data-type="${s.type}" data-area="${esc(s.area)}" data-max="${s.guests}" novalidate>
       <div class="field"><label for="b-from">CHECK-IN</label><input id="b-from" type="date" required></div>
       <div class="field"><label for="b-to">CHECK-OUT</label><input id="b-to" type="date" required></div>
       <div class="field"><label for="b-guests">GUESTS</label><select id="b-guests">${Array.from({ length: s.guests }, (_, i) => `<option value="${i + 1}"${i === Math.min(1, s.guests - 1) ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="rs-quote" id="b-quote" aria-live="polite" hidden></div>
       <button class="btn btn-lg btn-cream" data-roll type="submit">Book Now ${arrow}</button>
       <p class="rs-msg" id="b-msg-out" role="status"></p>
     </form>
@@ -523,7 +525,7 @@ ${chrome(root)}
       <div class="form-row"><div class="field"><label for="r-name">YOUR NAME</label><input id="r-name" required autocomplete="name"></div>
       <div class="field"><label for="r-phone">PHONE / WHATSAPP</label><input id="r-phone" type="tel" required autocomplete="tel" placeholder="+91"></div></div>
       <div class="field"><label for="r-msg">ANYTHING ELSE (OPTIONAL)</label><textarea id="r-msg" placeholder="Preferred area, arrival time, special requests"></textarea></div>
-      <button class="btn btn-lg" data-roll type="submit">Send Request on WhatsApp ${arrow}</button>
+      <button class="btn btn-lg" data-roll type="submit">Send Request ${arrow}</button>
       <p class="form-msg" id="r-out" role="status"></p>
     </form>
   </section>
@@ -719,4 +721,77 @@ ${chrome(root)}
   ${footer(root)}
 </main>
 ${tail(root, 'blog')}`;
+}
+
+/* ---------------- ACCOUNT (guest) ---------------- */
+export function account() {
+  const root = '';
+  return `${head('Your Account • Varna Stays', 'Log in to see your Varna Stays bookings.', root, '/account', 'default', { noindex: true })}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero acc-hero" data-bg="olive"><h1 class="page-title fade-up">Your<br>Account</h1></section>
+  <section class="acc" data-bg="olive"><div id="account" class="fade-in"><p class="acc-loading">Loading…</p></div></section>
+  ${footer(root)}
+</main>
+${tail(root, 'account')}`;
+}
+
+/* ---------------- ADMIN DASHBOARD ---------------- */
+// pictures to choose from when writing a blog post: our drawings, then the real photos of the homes
+const BLOG_ART = {
+  'golconda-fort': 'Illustration of a hill fort in front of a setting sun',
+  'numaish-fair': 'Illustration of a giant wheel, string lights and market stalls at night',
+  'new-year-bridge': 'Illustration of fireworks over a cable bridge at night',
+  'kite-festival': 'Illustration of colourful kites over city rooftops at sunset',
+  'stadium-lights': 'Illustration of a stadium with floodlights and a running track',
+  'campus-arches': 'Illustration of a campus building with arches between trees',
+  'hospital-visit': 'Illustration of a hospital building beside a home with a heart between them',
+  'visa-day': 'Illustration of a passport and papers on a table beside an arched window',
+  'airport-road': 'Illustration of a plane flying over a winding road and rocky hills',
+  'irani-chai': 'Illustration of a steaming cup of chai with two biscuits',
+  'home-evening': 'Illustration of a living room with a sofa, a lamp and a plant in the evening',
+};
+const blogCovers = () => [
+  ...Object.entries(BLOG_ART).map(([n, alt]) => ({ src: `/images/blog/${n}.jpg`, alt })),
+  ...stays.flatMap((s) => s.images.map(([, img, alt]) => ({ src: `/images/stays/${img}.webp`, alt }))),
+];
+
+export function admin() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard • Varna Stays</title>
+<meta name="theme-color" content="#0e1201">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/admin.css?v=${VER}">
+</head>
+<body>
+<div id="app" class="ad-boot"><div class="ad-mark">${logo()}</div></div>
+<script>window.__STAYS__=${JSON.stringify(stays.map((x) => ({ slug: x.slug, name: x.name, type: x.type, guests: x.guests })))};window.__MARK__=${JSON.stringify(logo())};window.__COVERS__=${JSON.stringify(blogCovers())};</script>
+<script src="assets/admin.js?v=${VER}" defer></script>
+</body></html>`;
+}
+
+/* ---------------- CHECKOUT (Airbnb-style confirm and book) ---------------- */
+export function checkout() {
+  const root = '';
+  const data = stays.map((x) => ({ slug: x.slug, name: x.name, type: x.type, area: x.area, guests: x.guests, tag: x.tag, img: `images/stays/${x.slug}-1.webp` }));
+  return `${head('Confirm and book • Varna Stays', 'Confirm your Varna Stays booking.', root, '/checkout', 'default', { noindex: true })}
+<body data-theme="cream">
+${chrome(root)}
+<main id="main">
+  <section class="co" data-bg="cream">
+    <div class="co-top fade-up"><a class="co-back" href="javascript:history.back()" aria-label="Back">←</a><h1>Confirm and book</h1></div>
+    <div class="co-grid">
+      <div class="co-steps" id="co-steps"><p class="acc-loading">Loading…</p></div>
+      <aside class="co-sum" id="co-sum"></aside>
+    </div>
+  </section>
+</main>
+<script>window.__CO_STAYS__=${JSON.stringify(data)};</script>
+${tail(root, 'checkout')}`;
 }
