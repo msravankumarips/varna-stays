@@ -8,6 +8,9 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.varnastays\.com$ [NC]
 RewriteRule ^(.*)$ https://varnastays.com/$1 [R=301,L,NE]
 
+# Google Search Console ownership file: serve it exactly as named, no clean-URL redirect. Do not delete the file.
+RewriteRule ^google[0-9a-f]+\.html$ - [L]
+
 # old sample stays now point to The Sunleaf (permanent)
 RewriteRule ^stays/(courtyard-studio|palm-suite|terrace-residence)(\.html)?/?$ /stays/sunleaf [R=301,L]
 
