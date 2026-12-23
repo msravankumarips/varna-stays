@@ -29,12 +29,19 @@ function rows(string $query): ?array {
   if (!is_array($data)) {
     error_log('Varna blog: database not reachable, using the saved copy');
     if (is_file($file)) @touch($file, time() - FRESH + 15); // try again in 15 seconds, not on every visit
-    return $read();
+    return $read() ?? saved($query);
   }
   if (!is_dir($dir)) @mkdir($dir, 0700, true);
   $tmp = "$file." . getmypid();
   if (@file_put_contents($tmp, $body) !== false) @rename($tmp, $file);
   return $data;
+}
+
+/** The first posts, shipped with the site, for when the database can't be read and nothing is saved yet. */
+function saved(string $query): ?array {
+  $posts = json_decode((string) @file_get_contents(__DIR__ . '/_blog/saved.json'), true);
+  if (!is_array($posts)) return null;
+  return preg_match('/slug=eq\.([a-z0-9-]+)/', $query, $m) ? array_values(array_filter($posts, fn($p) => $p['slug'] === $m[1])) : $posts;
 }
 
 function day(string $iso, string $format = 'j F Y'): string {
