@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://varnastays.com/sitemap.xml
+Sitemap: https://varnastays.com/blog-sitemap.xml
