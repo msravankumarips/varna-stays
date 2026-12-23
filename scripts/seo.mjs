@@ -94,6 +94,9 @@ export const sitemap = (photos) => {
     ...stays.map((s) => `/stays/${s.slug}`),
     ...guides.map((g) => `/${g.slug}`),
     '/about',
+    '/terms',
+    '/privacy',
+    '/imprint',
     '/contact',
     '/book',
   ];

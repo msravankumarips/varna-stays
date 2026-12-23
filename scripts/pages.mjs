@@ -644,11 +644,10 @@ ${tail(root, 'stays')}`;
 }
 
 // Text for these pages lives in src/legal.js.
-// noindex until Sravan approves the text; then remove it and add the pages to the sitemap in scripts/seo.mjs
 export function legal(title) {
   const root = '';
   const { desc, sections } = legalText[title];
-  return `${head(`${title} | Varna Stays`, desc, root, '/' + title.toLowerCase(), 'default', { noindex: true })}
+  return `${head(`${title} | Varna Stays`, desc, root, '/' + title.toLowerCase(), 'default')}
 <body data-theme="olive">
 ${chrome(root)}
 <main id="main">
