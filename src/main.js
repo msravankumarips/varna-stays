@@ -374,7 +374,8 @@ function home() {
     // 4. nav and tagline
     .to(navR, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.2)
     .to(tag, { opacity: 1, y: 0, duration: 1, ease: APPEAR }, 4.3);
-  if (seen) tl.timeScale(1.15);
+  // phones play the same opening a little quicker, so guests on mobile data see the home sooner
+  tl.timeScale(mobile() ? 1.45 : seen ? 1.15 : 1);
 }
 
 function slideshow() {

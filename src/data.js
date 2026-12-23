@@ -30,7 +30,7 @@ export const stays = [
     heading: 'Spacious Furnished 1BHK in Gachibowli, Hyderabad',
     seoTitle: 'Spacious 1BHK in Gachibowli near US Consulate | Varna Stays',
     seoDescription:
-      'Spacious, fully furnished 1BHK in Gachibowli, Hyderabad. Near the US Consulate, Infosys and ISB. Self check-in, free parking, short and long stays.',
+      'Entire furnished 1BHK in Gachibowli, Hyderabad, about ₹2,600 a night. Near the US Consulate, Infosys and ISB. Self check-in and free parking.',
     blurb:
       'A spacious, private 1BHK in Gachibowli where the entire home is yours. Teal sofa, warm lamps, a calm bedroom and a private balcony, minutes from the US Consulate, ISB and the IT offices.',
     intro:
@@ -97,9 +97,10 @@ export const stays = [
       ] },
     ],
     // Key facts
+    // Standard price in rupees, shown on this page and the Stays page. The FAQ and seoDescription repeat it: change them together.
+    price: 2600,
     features: [
-      ['Bedrooms', '1'],
-      ['Bathrooms', '1'],
+      ['Rooms', '1 bedroom, 1 bathroom'],
       ['Maximum Guests', 'Up to 3'],
       ['The Home', 'Entire home, nothing shared'],
       ['Check-in', 'Self check-in'],
@@ -168,6 +169,7 @@ export const stays = [
     airbnb: '', // e.g. 'https://www.airbnb.co.in/rooms/123456'
     bookingCom: '', // e.g. 'https://www.booking.com/hotel/in/....html'
     faqs: [
+      ['How much does The Sunleaf cost?', 'About ₹2,600 a night for the entire home. The price can change with your dates, so we confirm the exact amount on WhatsApp before you book. Staying a week or a month? Ask us for a long stay price.'],
       ['What are the check-in and check-out times?', 'Check-in is from 12:00 pm and check-out is by 11:00 am. Check-in is self check-in, so you can let yourself in any time after 12:00 pm.'],
       ['Is parking available?', 'Yes. Parking is free for guests.'],
       ['Is there Wi-Fi?', 'Yes. The home has free high-speed Wi-Fi.'],

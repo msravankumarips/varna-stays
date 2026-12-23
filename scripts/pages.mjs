@@ -10,6 +10,7 @@ const logo = () => `${mark('varna')}${mark('stays')}`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const arrow = '↗';
+const perNight = (s) => `About ₹${s.price.toLocaleString('en-IN')} a night`;
 // only a real profile link, never the bare instagram.com placeholder
 const insta = new URL(site.instagram).pathname.length > 1 ? site.instagram : '';
 const icoArea = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>';
@@ -402,7 +403,7 @@ ${chrome(root)}
     <div class="s-desc-img" data-par><img src="../images/stays/${s.images[2][1]}.webp" alt="${esc(s.images[2][2] || s.name)}" loading="lazy" decoding="async"></div>
   </section>
   <section class="s-glance" data-bg="cream">
-    <div class="glance fade-in">${s.features.map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
+    <div class="glance fade-in">${[...(s.price ? [['Price', perNight(s)]] : []), ...s.features].map(([k, v]) => `<div class="g-tile"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
   </section>
   ${s.rooms ? `
   <section class="s-rooms" data-bg="cream">
@@ -625,8 +626,9 @@ export function staysPage() {
         <p class="sx-blurb">${esc(x.blurb)}</p>
         <dl class="sx-facts">
           <div><dt>Type</dt><dd>${esc(x.type)}</dd></div>
-          ${x.size ? `<div><dt>Space</dt><dd>${x.size} m²</dd></div>` : '<div><dt>Home</dt><dd>Entire home</dd></div>'}
+          ${x.size ? `<div><dt>Space</dt><dd>${x.size} m²</dd></div>` : x.price ? '' : '<div><dt>Home</dt><dd>Entire home</dd></div>'}
           <div><dt>Guests</dt><dd>Up to ${x.guests}</dd></div>
+          ${x.price ? `<div><dt>Price</dt><dd>${perNight(x)}</dd></div>` : ''}
           <div><dt>Best bit</dt><dd>${esc(x.tag)}</dd></div>
         </dl>
         <div class="sx-actions">
