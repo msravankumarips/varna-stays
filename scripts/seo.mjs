@@ -47,7 +47,8 @@ export const stayList = () => ({
 
 export const vacationRental = (s) => {
   const url = `${SITE}/stays/${s.slug}`;
-  const real = reviews.filter((r) => r.stay === s.name && r.source && !r.sample && r.date);
+  // Google does not allow review markup for reviews copied from other sites, so Airbnb and Booking.com ones are shown on the page only.
+  const real = reviews.filter((r) => r.stay === s.name && r.source === 'Direct' && !r.sample && r.date);
   const b = s.booking;
   return {
     '@type': 'VacationRental',

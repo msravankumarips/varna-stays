@@ -114,7 +114,7 @@ export const stays = [
       ['Bathroom', 'Western toilet, washbasin with mirror and a geyser for hot water'],
       ['Laundry', 'Washing machine'],
       ['Balcony', 'Private balcony'],
-      ['Also', 'High-speed Wi-Fi, full-length mirror and free parking'],
+      ['Also', 'High-speed Wi-Fi, full-length mirror, a lift in the building and free parking'],
     ],
     suits: ['US visa interviews', 'Work trips', 'Hospital visits', 'Relocating to Hyderabad', 'Long stays'],
     // Approx. midday drive times (Google Maps). [full name, minutes, short label for the diagram, group, [lat, lng] (approx.)]
@@ -172,6 +172,7 @@ export const stays = [
       ['How much does The Sunleaf cost?', 'About ₹2,600 a night for the entire home. The price can change with your dates, so we confirm the exact amount on WhatsApp before you book. Staying a week or a month? Ask us for a long stay price.'],
       ['What are the check-in and check-out times?', 'Check-in is from 12:00 pm and check-out is by 11:00 am. Check-in is self check-in, so you can let yourself in any time after 12:00 pm.'],
       ['Is parking available?', 'Yes. Parking is free for guests.'],
+      ['Is there a lift?', 'Yes, the building has a lift.'],
       ['Is there Wi-Fi?', 'Yes. The home has free high-speed Wi-Fi.'],
       ['How many guests can stay?', 'Up to 3 guests. Every guest needs a valid government photo ID before check-in.'],
       ['Is the whole flat private?', 'Yes. You get the entire home, with nothing shared: living room, bedroom, kitchen, bathroom and the private balcony.'],
@@ -188,7 +189,7 @@ export const stays = [
       bedrooms: 1,
       bathrooms: 1,
       beds: [['Double', 1]],
-      amenities: { ac: true, balcony: true, kitchen: true, selfCheckinCheckout: true, tv: true, wifi: true, internetType: 'Free', parkingType: 'Free' },
+      amenities: { ac: true, balcony: true, elevator: true, kitchen: true, selfCheckinCheckout: true, tv: true, wifi: true, internetType: 'Free', parkingType: 'Free' },
     },
     pin: [95, 300],
     geo: [17.4396035, 78.3267957], // Urmila Enclave, from the Google Business Profile pin
@@ -200,7 +201,10 @@ export const stays = [
 // Guest reviews: REAL reviews only, copied from Airbnb or Booking.com. Never write or invent reviews.
 // Format: { rating: 5, name: 'Guest first name', stay: 'The Sunleaf', source: 'Airbnb', date: '2026-01-31', text: '...' }
 // The home page shows the reviews section only when this list has reviews in it.
-export const reviews = [];
+export const reviews = [
+  // Short extract from the public Airbnb review
+  { rating: 5, name: 'Gummerla', stay: 'The Sunleaf', source: 'Airbnb', date: '2026-12-20', text: 'One of the best stays I’ve experienced so far!' },
+];
 
 export const apartmentTypes = ['Studio', '1BHK', '2BHK', '3BHK'];
 
