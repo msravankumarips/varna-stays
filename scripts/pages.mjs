@@ -695,6 +695,22 @@ ${chrome(root)}
     <div class="post-wrap" data-bg="cream"><div class="post-body">%%BODY%%%%UPDATED%%</div></div>
   </article>
   %%MORE%%
+  <section class="s-reserve blog-ask" id="enquire" data-bg="cream">
+    <div class="rs-intro">
+      <h2 class="sec-title">Need a 2BHK or 3BHK?</h2>
+      <p>Travelling with family, a team or for longer? Tell us your dates and how many you are. We’ll send photos of homes that fit and arrange the stay for you.</p>
+    </div>
+    <form class="rs-form" id="blog-ask" novalidate>
+      <div class="field"><label for="k-type">HOME</label><select id="k-type">${apartmentTypes.map((t) => `<option${t === '2BHK' ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label for="k-from">CHECK-IN</label><input id="k-from" type="date"></div>
+      <div class="field"><label for="k-to">CHECK-OUT</label><input id="k-to" type="date"></div>
+      <div class="field"><label for="k-guests">GUESTS</label><select id="k-guests">${Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}"${i === 3 ? ' selected' : ''}>${i + 1} guest${i ? 's' : ''}</option>`).join('')}</select></div>
+      <div class="field"><label for="k-name">YOUR NAME</label><input id="k-name" required autocomplete="name"></div>
+      <div class="field"><label for="k-phone">PHONE / WHATSAPP</label><input id="k-phone" type="tel" required autocomplete="tel" placeholder="+91"></div>
+      <button class="btn btn-lg" data-roll type="submit">Ask on WhatsApp ${arrow}</button>
+      <p class="rs-msg" id="k-out" role="status"></p>
+    </form>
+  </section>
   <section class="sx-end" data-bg="terracotta">
     <p class="sx-end-kicker fade-in">${esc(s.type)} in Gachibowli, all yours</p>
     <h2 class="sx-end-title fade-in">Stay at ${esc(s.name)}.</h2>

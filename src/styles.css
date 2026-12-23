@@ -780,3 +780,11 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
   .post-hero { padding-top: 16vh; }
   .post-cover { margin-inline: calc(var(--pad) * -1); width: auto; aspect-ratio: 4 / 3; }
 }
+.blog-ask { padding-top: 0; align-items: start; }
+.blog-ask .field input, .blog-ask .field select { color-scheme: light; }
+.blog-ask .rs-msg.err { color: var(--rust); }
+@media (max-width: 810px) {
+  /* long reading on a phone: the menu stays at the top of the page instead of covering the text */
+  body:has(.post-body) .nav { position: absolute; }
+  .blog-ask .rs-form .field { grid-column: auto; }
+}

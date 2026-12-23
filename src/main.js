@@ -733,6 +733,32 @@ function contact() {
   });
 }
 
+/* ---------- BLOG: ask for a bigger home at the end of a post ---------- */
+function blog() {
+  reveal();
+  fadeUps(0.45);
+  const f = $('#blog-ask');
+  if (!f) return;
+  const from = $('#k-from'), to = $('#k-to'), out = $('#k-out');
+  from.min = to.min = iso(new Date());
+  from.addEventListener('change', () => { to.min = from.value; });
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const problem = !v('#k-name') || !v('#k-phone') ? 'Please add your name and phone number.'
+      : from.value && to.value && to.value <= from.value ? 'Check-out must be after check-in.' : '';
+    out.classList.toggle('err', !!problem);
+    if (problem) { out.textContent = problem; return; }
+    sendWhatsApp([
+      '*New enquiry from the blog: Varna Stays*', '',
+      `Home: ${v('#k-type')}`,
+      `Dates: ${fmtDate(from.value)} → ${fmtDate(to.value)}${from.value && to.value ? ` (${nightsBetween(from.value, to.value)} nights)` : ''}`,
+      `Guests: ${v('#k-guests')}`, `Name: ${v('#k-name')}`, `Phone: ${v('#k-phone')}`,
+      `Reading: ${location.origin}${location.pathname}`, '', 'Please send me photos of homes that fit.',
+    ].join('\n'), out);
+  });
+}
+
 /* ---------- STAYS PAGE ---------- */
 function staysPage() {
   reveal();
@@ -786,6 +812,7 @@ function boot() {
   else if (PAGE === 'book') book();
   else if (PAGE === 'contact') contact();
   else if (PAGE === 'stays') staysPage();
+  else if (PAGE === 'blog') blog();
   else { reveal(); fadeUps(0.45); }
   // when the last images finish loading, re-measure only if the page height really changed,
   // and wait until scrolling has come to rest so nothing jumps under the visitor
