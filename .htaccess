@@ -4,6 +4,10 @@ DirectorySlash Off
 DirectoryIndex index.html
 RewriteEngine On
 
+# one address for Google: www.varnastays.com -> varnastays.com (permanent)
+RewriteCond %{HTTP_HOST} ^www\.varnastays\.com$ [NC]
+RewriteRule ^(.*)$ https://varnastays.com/$1 [R=301,L,NE]
+
 # old sample stays now point to The Sunleaf (permanent)
 RewriteRule ^stays/(courtyard-studio|palm-suite|terrace-residence)(\.html)?/?$ /stays/sunleaf [R=301,L]
 
