@@ -10,6 +10,8 @@ const logo = () => `${mark('varna')}${mark('stays')}`;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const arrow = '↗';
+// only a real profile link, never the bare instagram.com placeholder
+const insta = new URL(site.instagram).pathname.length > 1 ? site.instagram : '';
 const icoArea = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5V1.5H5M11 1.5h3.5V5M14.5 11v3.5H11M5 14.5H1.5V11"/></svg>';
 const icoGuest = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="5" r="2.6"/><path d="M2.8 14.5c.6-3 2.6-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/></svg>';
 
@@ -75,7 +77,7 @@ const chrome = (root, { hideLogo = false, intro = false } = {}) => `
   <div class="menu-group"><div class="chips"><span class="chip chip-n">1</span><span class="chip">Menu</span></div>
     <a href="${root}stays">Stays</a><a href="${root}about">About</a><a href="${root}blog">Blog</a><a href="${root}contact">Contact</a><a href="${root}book">Book Now ${arrow}</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
-    <a href="${site.instagram}">Instagram</a><a href="${site.whatsapp}">WhatsApp</a></div>
+    ${insta ? `<a href="${insta}">Instagram</a>` : ''}<a href="${site.whatsapp}">WhatsApp</a></div>
   <div class="menu-group"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
     <a href="mailto:${site.email}" style="font-size:22px">${site.email}</a><a href="tel:${site.phone.replace(/\s/g, '')}" style="font-size:22px">${site.phone}</a></div>
 </div>`;
@@ -87,7 +89,7 @@ const footer = (root) => `
       <ul><li><a data-roll href="${root}stays">Stays</a></li><li><a data-roll href="${root}about">About</a></li><li><a data-roll href="${root}blog">Blog</a></li><li><a data-roll href="${root}contact">Contact</a></li></ul>
       <ul class="footer-guides">${guides.map((g) => `<li><a data-roll href="${root}${g.slug}">${esc(g.nav)}</a></li>`).join('')}</ul></div>
     <div><div class="chips"><span class="chip chip-n">2</span><span class="chip">Socials</span></div>
-      <ul><li><a data-roll href="${site.instagram}">Instagram</a></li><li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
+      <ul>${insta ? `<li><a data-roll href="${insta}">Instagram</a></li>` : ''}<li><a data-roll href="${site.whatsapp}">WhatsApp</a></li></ul></div>
     <div class="right"><div class="chips"><span class="chip chip-n">3</span><span class="chip">Contact</span></div>
       <ul><li><a data-roll href="mailto:${site.email}">${site.email}</a></li><li><a data-roll href="tel:${site.phone.replace(/\s/g, '')}">${site.phone}</a></li></ul></div>
   </div>
@@ -158,7 +160,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <h1 class="sr-only">Varna Stays: boutique service apartments in Hyderabad</h1>
     <div class="hero-word w1" aria-hidden="true">${mark('varna')}</div>
     <div class="hero-word w2" aria-hidden="true">${mark('stays')}</div>
-    <div class="hero-tag fade-up"><p>Boutique apartment stays in the heart of Hyderabad</p><a class="btn btn-cream" data-roll href="book">Book Your Stay ${arrow}</a></div>
+    <div class="hero-tag fade-up"><p>Private furnished apartment stays in Gachibowli, Hyderabad</p><a class="btn btn-cream" data-roll href="book">Book Your Stay ${arrow}</a></div>
   </section>
 
   ${statement([[0, 'Between'], [0, 'heritage charm and warm'], [0, 'comfort, a home appears'], [0, 'where you can unwind,'], [0, 'slow down and stay.']], 'olive')}
@@ -175,7 +177,7 @@ ${chrome(root, { hideLogo: true, intro: true })}
     <div class="hood-text fade-in">
       <div class="chips"><span class="chip chip-n">HYD</span><span class="chip">Neighbourhood</span></div>
       <h2 class="sec-title">Close to everything, far from the noise</h2>
-      <p>Our apartments sit on leafy residential streets, a short ride from the lakes, cafés and old-city lanes. Step out for biryani and Irani chai, come back to a quiet room with good light.</p>
+      <p>The Sunleaf is in Gachibowli, about 9 minutes by car from the US Consulate and the Infosys campus, and 7 from ISB. Step out for biryani and Irani chai, come back to a home that is all yours.</p>
       <a class="btn" data-roll href="about">About Varna ${arrow}</a>
     </div>
     <div class="hood-img" data-par><img src="images/home/balcony.webp" alt="Private balcony with two olive-green chairs and hanging plants at The Sunleaf, Varna Stays" loading="lazy" decoding="async"></div>
@@ -434,6 +436,7 @@ ${chrome(root)}
     <div class="sec-head"><h2 class="sec-title fade-in">Location</h2></div>
     <div class="map-wrap fade-in"><div class="vmap" data-lat="${s.geo[0]}" data-lng="${s.geo[1]}" data-name="${esc(s.name)}" data-area="${esc(s.area)}" role="img" aria-label="Map of ${esc(s.area)}, Hyderabad, showing ${esc(s.name)}"></div><a class="btn map-btn" data-roll target="_blank" rel="noopener" href="${s.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${s.geo[0]},${s.geo[1]}`}">Open in Maps ${arrow}</a></div>
     <p class="note">Approximate area. The exact address is shared after booking.</p>
+    ${guides.some((g) => g.stay === s.slug) ? `<p class="s-guides">Guides for your trip: ${guides.filter((g) => g.stay === s.slug).map((g) => `<a href="${root}${g.slug}">${esc(g.crumb)}</a>`).join(', ')}, and our <a href="${root}blog">Hyderabad blog</a>.</p>` : ''}
   </section>
   ${others.length ? `
   <section class="s-others" data-bg="olive">
@@ -583,6 +586,24 @@ ${chrome(root)}
   ${footer(root)}
 </main>
 ${tail(root, 'contact')}`;
+}
+
+/* ---------------- PAGE NOT FOUND ---------------- */
+// Shown for any wrong address, however deep, so its links start with / instead of being relative
+export function notFound() {
+  const root = '/';
+  return `${head('Page Not Found | Varna Stays', 'This page is not here. See our furnished apartments in Hyderabad instead.', root, '/404', 'default', { noindex: true }).replace(/<link rel="canonical"[^>]*>\n/, '')}
+<body data-theme="olive">
+${chrome(root)}
+<main id="main">
+  <section class="page-hero" data-bg="olive"><h1 class="page-title fade-up">Page not<br>found</h1></section>
+  <section class="prose" data-bg="olive">
+    <div></div>
+    <div class="fade-in"><p>This address does not lead anywhere, but our homes are easy to find.</p><a class="btn btn-lg" data-roll href="/stays">See Our Stays ${arrow}</a></div>
+  </section>
+  ${footer(root)}
+</main>
+${tail(root, 'legal')}`;
 }
 
 /* ---------------- STAYS ---------------- */

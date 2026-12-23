@@ -30,7 +30,7 @@ await build({ entryPoints: { map: 'src/stay-map.js' }, bundle: true, minify: tru
 const fonts = readdirSync(`${out}/assets`).filter((f) => /^(gloock|hanken-grotesk)-latin-400-normal-.*\.woff2$/.test(f));
 if (fonts.length !== 2) throw new Error(`expected 2 main fonts, found ${fonts.length}`);
 
-const withFonts = (p, html) => html.replace('<link rel="stylesheet"', `${fonts.map((f) => `<link rel="preload" href="${p.startsWith('stays/') ? '../' : ''}assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}\n<link rel="stylesheet"`);
+const withFonts = (p, html) => html.replace('<link rel="stylesheet"', `${fonts.map((f) => `<link rel="preload" href="${p.startsWith('stays/') ? '../' : p === '404.html' ? '/' : ''}assets/${f}" as="font" type="font/woff2" crossorigin>`).join('\n')}\n<link rel="stylesheet"`);
 const write = (p, html) => writeFileSync(`${out}/${p}`, p.endsWith('.html') ? withFonts(p, html) : html);
 write('index.html', P.home());
 for (const g of guides) write(`${g.slug}.html`, P.guide(g));
@@ -39,6 +39,7 @@ write('book.html', P.book());
 write('stays.html', P.staysPage());
 write('about.html', P.about());
 write('contact.html', P.contact());
+write('404.html', P.notFound());
 write('imprint.html', P.legal('Imprint'));
 write('terms.html', P.legal('Terms'));
 write('privacy.html', P.legal('Privacy'));

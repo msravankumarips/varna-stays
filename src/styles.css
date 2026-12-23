@@ -796,3 +796,6 @@ html:not(.booted) .hero-word .ch, html:not(.booted) .hero-media, html:not(.boote
 .legal-row p+p{margin-top:.8em}
 @media(max-width:810px){.legal-row{grid-template-columns:minmax(0,1fr)}}
 .prose p a{text-decoration:underline;text-underline-offset:.15em}
+
+.s-guides{margin-top:18px;font-size:17px;line-height:1.5}
+.s-guides a{text-decoration:underline;text-underline-offset:.15em}

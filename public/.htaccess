@@ -4,6 +4,9 @@ DirectorySlash Off
 DirectoryIndex index.html
 RewriteEngine On
 
+# our own page for wrong addresses
+ErrorDocument 404 /404.html
+
 # one address for Google: www.varnastays.com -> varnastays.com (permanent)
 RewriteCond %{HTTP_HOST} ^www\.varnastays\.com$ [NC]
 RewriteRule ^(.*)$ https://varnastays.com/$1 [R=301,L,NE]
